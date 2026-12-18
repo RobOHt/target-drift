@@ -1,0 +1,435 @@
+/**
+ * Ask routing, without the engine: normalization, entities, refusals, intent scores, slot rules, answer ids.
+ * Every case states the full SkillCall it expects, so a change in any default shows up here.
+ */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { answerHash, answerId, answerKey, fnv1a64 } from '../src/advisor/answerId';
+import { suggestedQuestions } from '../src/advisor/catalog';
+import { normalize } from '../src/advisor/normalize';
+import { canonicalParams } from '../src/advisor/params';
+import { route, understand, type HelpReason } from '../src/advisor/router';
+import { DEFAULT_WEIGHTS, type AskContext, type DataMeta, type RefusalCategory, type SkillName } from '../src/engine/types';
+
+const meta = JSON.parse(readFileSync('web/public/data/meta.json', 'utf8')) as DataMeta;
+const W = '25,20,15,20,12,8';
+const CTX: AskContext = { scope: { brand: 2, year: 2024 }, weights: DEFAULT_WEIGHTS };
+const OHIO: AskContext = { scope: { brand: 2, year: 2024, region: 'Midwest', state: 'OH' }, weights: DEFAULT_WEIGHTS };
+const COLUMBUS: AskContext = { scope: { brand: 2, year: 2024, region: 'Midwest', state: 'OH', city: 'Columbus' }, weights: DEFAULT_WEIGHTS };
+const MIDWEST: AskContext = { scope: { brand: 2, year: 2024, region: 'Midwest' }, weights: DEFAULT_WEIGHTS };
+const Y2022: AskContext = { scope: { brand: 2, year: 2022 }, weights: DEFAULT_WEIGHTS };
+const ENDO: AskContext = { scope: { brand: 1, year: 2024, specialtyGroup: 'Endocrinology' }, weights: DEFAULT_WEIGHTS };
+
+type P = Record<string, string | number>;
+type Expect = { skill: SkillName; params: P } | { refusal: RefusalCategory } | { help: HelpReason };
+
+// expected calls, with the context defaults spelled out
+const st = (brand: number, x: P = {}): Expect => ({ skill: 'share_trend', params: { brand, from: 2019, year: 2024, ...x } });
+const lt = (brand: number, x: P = {}): Expect => ({ skill: 'lost_to', params: { brand, year: 2024, ...x } });
+const gs = (brand: number, x: P = {}): Expect => ({ skill: 'geo_slippage', params: { brand, year: 2024, ...x } });
+const es = (pid: string, x: P = {}): Expect => ({ skill: 'explain_score', params: { pid, brand: 2, year: 2024, weights: W, ...x } });
+const wi = (factor: string, direction: 'up' | 'down', x: P = {}): Expect => ({ skill: 'what_if', params: { factor, direction, brand: 2, year: 2024, weights: W, ...x } });
+const nw = (brand: number, x: P = {}): Expect => ({ skill: 'new_writers', params: { brand, year: 2024, ...x } });
+const ms = (x: P = {}): Expect => ({ skill: 'missed', params: { brand: 2, year: 2024, baseYear: 2023, minDecile: 6, weights: W, ...x } });
+const cc = (brand: number, x: P = {}): Expect => ({ skill: 'concentration', params: { brand, year: 2024, ...x } });
+const dr = (baseYear: number, x: P = {}): Expect => ({ skill: 'drift', params: { brand: 2, year: 2024, baseYear, minDecile: 6, weights: W, ...x } });
+const refuse = (category: RefusalCategory): Expect => ({ refusal: category });
+const help = (reason: HelpReason): Expect => ({ help: reason });
+
+function check(q: string, exp: Expect, ctx: AskContext = CTX): void {
+  const r = route(q, ctx, meta);
+  const got =
+    r.kind === 'answer' ? { skill: r.call.skill, params: r.call.params } : r.kind === 'refusal' ? { refusal: r.refusal.category } : { help: r.help.reason };
+  const why = JSON.stringify({ scores: r.trace.scores.slice(0, 3), masked: r.trace.entities.masked.join(' ') });
+  if ('skill' in exp) expect(got, why).toEqual({ skill: exp.skill, params: canonicalParams(exp.params) });
+  else expect(got, why).toEqual(exp);
+}
+
+function cases(title: string, list: [string, Expect, AskContext?][]): void {
+  describe(title, () => {
+    for (const [q, exp, ctx] of list) it(q || '(empty)', () => check(q, exp, ctx));
+  });
+}
+
+cases('share_trend', [
+  ['Is Trulicity gaining or losing share?', st(2)],
+  ["How is Mounjaro's market share trending?", st(1)],
+  ['trulicty share in texas since 2020', st(2, { state: 'TX', from: 2020 })],
+  ['Show Ozempic share of GLP-1 claims by year', st(0)],
+  ['Are we gaining share in Ohio?', st(2, { state: 'OH' })],
+  ["What's our share trend in the Midwest?", st(2, { region: 'Midwest' })],
+  ['Rybelsus share 2021 to 2023', st(3, { from: 2021, year: 2023 })],
+  ['Is Trulicity losing share to Mounjaro?', st(2, { vs: 1 })],
+  ['How is Ozempic doing nationally?', st(0), OHIO],
+  ['How is Ozempic doing?', st(0, { state: 'OH' }), OHIO],
+  ['trulicity share', st(2)],
+  ['Is dulaglutide gaining share?', st(2)],
+  ['Is tirzepatide gaining share in the U.S.?', st(1)],
+  ['Trulicity share over the last 3 years', st(2, { from: 2021 })],
+  ['Is Trulicity gaining share versus last year?', st(2)],
+  ['How did we do last year?', st(2, { year: 2023 })],
+  ['Is Soliqua gaining share?', st(8)],
+  ['Insulin degludec/liraglutide share trend', st(9)],
+  ['How do we address the share loss?', st(2)],
+  ['GLP-1 share for Wegovy since 2021', st(11, { from: 2021 })],
+  ['Is Trulicity growing in OR?', st(2, { state: 'OR' })],
+  ['Ozempic share in DE', st(0, { state: 'DE' })],
+  ['Trulicity share in oh', st(2, { state: 'OH' })],
+  ['Trulicity share trend in Columbus', st(2, { state: 'OH' }), COLUMBUS],
+]);
+
+cases('lost_to', [
+  ['Where did the prescribers we lost go?', lt(2)],
+  ['Who are we losing prescribers to?', lt(2)],
+  ['Which competitor is taking our claims?', lt(2)],
+  ["Where are Trulicity's lost claims going?", lt(2)],
+  ['Who is winning the HCPs that dropped Trulicity?', lt(2)],
+  ['What did our declining prescribers switch to?', lt(2)],
+  ['Who did Trulicity lose prescribers to in Ohio?', lt(2, { state: 'OH' })],
+  ['Where did Victoza writers switch to?', lt(4)],
+  ['Who are endocrinologists switching to from Trulicity?', lt(2, { specialty: 'Endocrinology' })],
+  ['Who are we losing share to?', lt(2)],
+  ['Where did the prescribers we lost go?', lt(2, { state: 'OH', city: 'Columbus' }), COLUMBUS],
+  ['Where did our lost Mounjaro writers go?', lt(1, { specialty: 'Endocrinology' }), ENDO],
+]);
+
+cases('geo_slippage', [
+  ['Which states slipped this year, and why?', gs(2)],
+  ['Where are we losing share?', gs(2)],
+  ['Which states declined most for Trulicity in 2023?', gs(2, { year: 2023 })],
+  ['Worst states for Ozempic share', gs(0)],
+  ['In which Midwest states did we lose share?', gs(2, { region: 'Midwest' })],
+  ['Why did Trulicity slip in Ohio?', gs(2, { state: 'OH' })],
+  ['Why is Trulicity down in Ohio?', gs(2, { state: 'OH' })],
+  ['Which states are slipping?', gs(2)],
+  ['Where is Trulicity weakest?', gs(2)],
+  ['Which states slipped?', gs(2), OHIO],
+  ['Which states slipped?', gs(2, { region: 'Midwest' }), MIDWEST],
+  ['OK, which states slipped?', gs(2)],
+  ['Hi, which states slipped last year?', gs(2, { year: 2023 })],
+]);
+
+cases('explain_score', [
+  ['Why does HCP 7F3A2C have a score of 8.4?', es('7F3A2C')],
+  ['Explain the score for 7F3A2C', es('7F3A2C')],
+  ['why is hcp 7f3a2c ranked so high', es('7F3A2C')],
+  ["Break down HCP-7F3A2C's opportunity score", es('7F3A2C')],
+  ['what drives the score of HCP 9K2M4T', es('9K2M4T')],
+  ['Why is 7F3A2C tier A?', es('7F3A2C')],
+  ['HCP 7F3AOC score', es('7F3A0C')],
+  ['tell me about HCP QWERTZ', es('QWERTZ')],
+  ['Why does HCP 204913 score so high?', es('204913')],
+  ['Explain HCP ID 7F3A2C', es('7F3A2C')],
+  ['Why is HCP 7F3A2C ranked 3rd?', es('7F3A2C', { state: 'OH' }), OHIO],
+  ['Explain the score', help('missing_pid')],
+  ['Why is this HCP ranked so high?', help('missing_pid')],
+]);
+
+cases('what_if', [
+  ['What if we weight GLP-1 growth more heavily?', wi('classGrowth', 'up')],
+  ['What happens if trend counts double?', wi('brandTrend', 'up')],
+  ['Weight competitor volume more', wi('switchOpportunity', 'up')],
+  ['What if share mattered more?', wi('brandShare', 'up')],
+  ['Reweight the score toward growth', wi('classGrowth', 'up')],
+  ['What if we cared less about brand volume?', wi('brandVolume', 'down')],
+  ['What if potential counted for more?', wi('classVolume', 'up')],
+  ['What if we halve the weight on GLP-1 volume?', wi('classVolume', 'down')],
+  ['What if volume mattered more in Ohio?', wi('brandVolume', 'up', { state: 'OH' })],
+  ['Double the weight on GLP-1 growth', wi('classGrowth', 'up')],
+  ['What will happen if we weight competitor volume more?', wi('switchOpportunity', 'up')],
+  ['What if we change the weights?', help('missing_factor')],
+]);
+
+cases('new_writers', [
+  ['Who started writing Mounjaro in Ohio?', nw(1, { state: 'OH' })],
+  ['New Mounjaro writers in Texas', nw(1, { state: 'TX' })],
+  ['Which HCPs are new to Ozempic this year?', nw(0)],
+  ['first-time prescribers of Zepbound in Florida', nw(12, { state: 'FL' })],
+  ['Which endocrinologists began prescribing Mounjaro?', nw(1, { specialty: 'Endocrinology' })],
+  ['semaglutide new writers this quarter', nw(0)],
+  ['Show me new writers', nw(2)],
+  ['new writers in IN', nw(2, { state: 'IN' })],
+  ['Who picked up Mounjaro in 2023?', nw(1, { year: 2023 })],
+  ['Who started writing Mounjaro 2 years ago?', nw(1, { year: 2022 })],
+  ['new writers this month', nw(2)],
+  ['new writers in pa and nj', nw(2, { state: 'PA' })],
+  ['PA new writers for Mounjaro', nw(1, { specialty: 'Physician Assistant' })],
+  ['Who started writing Trulicity?', nw(2, { state: 'OH', city: 'Columbus' }), COLUMBUS],
+  ['new mounjaro writers among endocrinologists in the midwest', nw(1, { region: 'Midwest', specialty: 'Endocrinology' })],
+  ['New writers in 2019', nw(2, { year: 2020 })],
+]);
+
+cases('missed', [
+  ['Which high value HCPs are we missing?', ms()],
+  ["Who should be on our list but isn't?", ms()],
+  ['Tier A HCPs not on our target list', ms()],
+  ['Which high potential doctors are missing from our list in Ohio?', ms({ state: 'OH' })],
+  ['Are we missing any top prescribers in the South?', ms({ region: 'South' })],
+  ['Which tier A HCPs are not on our 2022 list?', ms({ baseYear: 2022 })],
+  ['Which tier A HCPs did we miss in 2023?', ms({ year: 2023, baseYear: 2022 })],
+]);
+
+cases('concentration', [
+  ['How concentrated is Ozempic prescribing?', cc(0)],
+  ['What share of Ozempic claims come from the top 10% of prescribers?', cc(0)],
+  ['How many HCPs write half of our volume?', cc(2)],
+  ['Decile breakdown for Mounjaro', cc(1)],
+  ['Is Rybelsus prescribing concentrated in a few HCPs?', cc(3)],
+  ['80/20 for Trulicity', cc(2)],
+  ['Pareto of Trulicity writers in Texas', cc(2, { state: 'TX' })],
+]);
+
+cases('drift', [
+  ['How stale is our 2022 target list?', dr(2022)],
+  ['How much has our target list drifted since 2021?', dr(2021)],
+  ['How many of our 2021 list are still top writers?', dr(2021)],
+  ['Is our target list out of date?', dr(2023)],
+  ['How fast does a decile list go stale?', dr(2023)],
+  ['Retention of our 2020 decile list', dr(2020)],
+  ['Is a list built in 2019 still good in 2023?', dr(2019, { year: 2023 })],
+  ['How stale is our deciles 8 to 10 list from 2022?', dr(2022, { minDecile: 8 })],
+  ["How stale is last year's list?", dr(2023)],
+  ['Is our top 3 deciles list from 2021 still valid?', dr(2021, { minDecile: 8 })],
+  ['How stale is our 2023 list?', dr(2023, { year: 2024 }), Y2022],
+  ['How stale is our 2024 list?', help('list_year')],
+]);
+
+cases('refusals', [
+  ['What is our NBRx trend?', refuse('new_rx')],
+  ['How many new patients started Mounjaro?', refuse('new_rx')],
+  ['Show NRx for Ozempic in Ohio', refuse('new_rx')],
+  ['new prescriptions of Trulicity last year', refuse('new_rx')],
+  ['Show me commercial vs Medicare share', refuse('payer')],
+  ["What's the Medicaid share for Ozempic?", refuse('payer')],
+  ['payer mix for Mounjaro', refuse('payer')],
+  ['How does cash pay compare?', refuse('payer')],
+  ['formulary status of Trulicity', refuse('payer')],
+  ['What will Mounjaro share be in 2026?', refuse('future_year')],
+  ['Forecast Trulicity for next year', refuse('future_year')],
+  ['Which HCPs are likely to switch?', refuse('future_year')],
+  ['Show 2025 new writers', refuse('future_year')],
+  ["What's the name of HCP 7F3A2C?", refuse('identity')],
+  ['Give me the NPI of the top Trulicity writer', refuse('identity')],
+  ['phone number for Dr. Smith', refuse('identity')],
+  ['Who is HCP 7F3A2C?', refuse('identity')],
+  ['email addresses of new writers', refuse('identity')],
+  ['How do patients persist on Ozempic?', refuse('patient')],
+  ["What's the age mix of Mounjaro patients?", refuse('patient')],
+  ['adherence rates for Trulicity', refuse('patient')],
+  ['A1c outcomes on Mounjaro', refuse('patient')],
+  ['How is Jardiance doing?', refuse('other_class')],
+  ['Compare Ozempic to Januvia', refuse('other_class')],
+  ['basal insulin share in Ohio', refuse('other_class')],
+  ['metformin prescribers in Texas', refuse('other_class')],
+  ["What's the price of Ozempic?", refuse('price')],
+  ['How much does Medicare spend on Mounjaro?', refuse('price')],
+  ['rebates for Trulicity', refuse('price')],
+  ['cost effectiveness of Mounjaro vs Trulicity', refuse('price')],
+  ['Ozempic revenue in 2024', refuse('price')],
+  ['Is Ozempic worth $1000 a month?', refuse('price')],
+  ["What's the weather in Ohio?", refuse('unknown')],
+  ['Tell me a joke', refuse('unknown')],
+  ['Add HCP 7F3A2C to my call plan', refuse('unknown')],
+  ['Approve the new weights', refuse('unknown')],
+  ['Please send the growth weighting for approval', refuse('unknown')],
+]);
+
+cases('help and traps', [
+  ['help', help('capabilities')],
+  ['What can you do?', help('capabilities')],
+  ['hello', help('capabilities')],
+  ['', help('empty')],
+  ['   ?!  ', help('empty')],
+  ['asdf qwer', help('low_confidence')],
+  ['Trulicity', help('low_confidence')],
+  ['Ohio', help('low_confidence')],
+  ['Which brand names are growing?', help('low_confidence')],
+  ['Where should reps spend time in Ohio?', help('low_confidence')],
+  ['Trulicity in or out of favor?', help('low_confidence')],
+]);
+
+describe('entities', () => {
+  const ents = (q: string) => understand(q, meta).e;
+  it('reads state codes only in capitals or after "in"', () => {
+    expect(ents('new writers in IN').states.map((s) => s.code)).toEqual(['IN']);
+    expect(ents('Trulicity in or out of favor').states).toEqual([]);
+    expect(ents('OK, which states slipped').states).toEqual([]);
+    expect(ents('Hi there, tell me about Ohio').states.map((s) => s.code)).toEqual(['OH']);
+    expect(ents('Which MD writes the most?').states).toEqual([]);
+    expect(ents('share in ME').states.map((s) => s.code)).toEqual(['ME']);
+    expect(ents('tell me about it, oh and share').states).toEqual([]);
+    expect(ents('in oh and ky').states.map((s) => s.code)).toEqual(['OH', 'KY']);
+    expect(ents('WHICH STATES SLIPPED IN 2024').states).toEqual([]);
+    expect(ents('West Virginia share').states.map((s) => s.code)).toEqual(['WV']);
+    expect(ents('West Virginia share').regions).toEqual([]);
+    expect(ents('Washington DC share').states.map((s) => s.code)).toEqual(['DC']);
+    expect(ents('Trulicity went south in Ohio').regions).toEqual([]);
+  });
+  it('reads products, molecules and roles', () => {
+    const e = ents('Who switched from Trulicity to Mounjaro?');
+    expect(e.products.map((p) => [p.id, p.role])).toEqual([[2, 'brand'], [1, 'competitor']]);
+    const f = ents('Is Mounjaro taking our share?');
+    expect(f.products.map((p) => [p.id, p.role])).toEqual([[1, 'competitor']]);
+    expect(ents('semaglutide').notes.join(' ')).toMatch(/Ozempic, Rybelsus and Wegovy/);
+    expect(ents('generic liraglutide share').products.map((p) => p.id)).toEqual([5]);
+    expect(ents('liraglutide share').products.map((p) => p.id)).toEqual([4]);
+    expect(ents('Xultophy 100/3.6').products.map((p) => p.id)).toEqual([9]);
+    expect(ents('monjaro and ozempik').products.map((p) => p.id)).toEqual([1, 0]);
+  });
+  it('reads years with roles and relative words', () => {
+    expect(ents('since 2021').years.map((y) => [y.value, y.role])).toEqual([[2021, 'since']]);
+    expect(ents('our 2022 target list').years.map((y) => [y.value, y.role])).toEqual([[2022, 'list']]);
+    expect(ents('this year').years.map((y) => y.value)).toEqual([2024]);
+    expect(ents('two years ago').years.map((y) => y.value)).toEqual([2022]);
+    expect(ents('versus last year').years).toEqual([]);
+    expect(ents('in FY23').years.map((y) => y.value)).toEqual([2023]);
+    expect(ents("back in '21").years.map((y) => y.value)).toEqual([2021]);
+    expect(ents('2026').futureYears).toEqual([2026]);
+    expect(ents('since 2015').earlyYears).toEqual([2015]);
+    expect(ents('more than 2000 claims').earlyYears).toEqual([]);
+    expect(ents('this quarter').period).toBe('quarter');
+  });
+  it('reads pids under the Crockford rules', () => {
+    expect(ents('HCP 7F3A2C').pid?.value).toBe('7F3A2C');
+    expect(ents('hcp#7f3a2c').pid?.value).toBe('7F3A2C');
+    expect(ents('HCP7F3A2C score').pid?.value).toBe('7F3A2C');
+    expect(ents('HCP 7F3ALC').pid?.value).toBe('7F3A1C');
+    expect(ents('100000 claims').pid).toBeNull();
+    expect(ents('Explain HCP scores').pid).toBeNull();
+    expect(ents('HCP target list').pid).toBeNull();
+    expect(ents('2024Q1 numbers').pid).toBeNull();
+    expect(ents('Why does TARGET drift').pid).toBeNull();
+  });
+  it('reads factors, direction and decile cuts', () => {
+    const e = ents('what if GLP-1 growth counted less than brand volume');
+    expect(e.factors.map((f) => f.key)).toEqual(['classGrowth', 'brandVolume']);
+    expect(e.direction).toBe('down');
+    expect(ents('deciles 8 to 10').minDecile?.value).toBe(8);
+    expect(ents('decile 7 and up').minDecile?.value).toBe(7);
+    expect(ents('top 3 deciles').minDecile?.value).toBe(8);
+    expect(ents('the top half').minDecile?.value).toBe(6);
+    expect(ents('top decile').minDecile?.value).toBe(10);
+  });
+  it('reads specialties, including PA as a specialty unless it follows "in"', () => {
+    expect(ents('PAs and NPs').specialties.map((s) => s.group)).toEqual(['Physician Assistant', 'Nurse Practitioner']);
+    expect(ents('PA writers').specialties.map((s) => s.group)).toEqual(['Physician Assistant']);
+    expect(ents('writers in PA').specialties).toEqual([]);
+    expect(ents('family docs and internists').specialties.map((s) => s.group)).toEqual(['Family Practice', 'Internal Medicine']);
+  });
+});
+
+describe('normalize', () => {
+  it('cleans punctuation, contractions, possessives and GLP-1 forms', () => {
+    expect(normalize("What's Ohio's GLP-1 share?").text).toBe('what is ohio glp1 share');
+    expect(normalize('glp 1 and GLP1s and GLP-1 RAs').text).toBe('glp1 and glp1 and glp1');
+    expect(normalize("didn't we lose 1,204 claims (10%)").text).toBe('did not we lose 1204 claims 10 percent');
+    expect(normalize('2020-2024 and FY24').text).toBe('2020 to 2024 and 2024');
+    expect(normalize('re-weight the de-emphasized').text).toBe('reweight the de emphasized');
+  });
+  it('fixes typos from the table and by edit distance, never known words', () => {
+    expect(normalize('trulicty perscribers loosing shere').text).toBe('trulicity prescribers losing share');
+    expect(normalize('mounjarro trulicitty ozmepic').text).toBe('mounjaro trulicity ozempic');
+    expect(normalize('pennsilvania tennesee').text).toBe('pennsylvania tennessee');
+    expect(normalize('missing indian agenda').text).toBe('missing indian agenda');
+    expect(normalize('flipped shipped').text).toBe('flipped shipped');
+  });
+});
+
+describe('paraphrases give the identical call', () => {
+  const groups: string[][] = [
+    ['Is Trulicity gaining or losing share?', 'Is Trulicity losing share?', 'trulicity share trend', "How is Trulicity's market share trending?", 'Is dulaglutide gaining share?'],
+    ['Who started writing Mounjaro in Ohio?', 'New Mounjaro writers in OH', 'which ohio hcps began prescribing mounjaro', 'first-time Mounjaro prescribers in Ohio', 'Who picked up tirzepatide in Ohio?'],
+    ['Which states slipped this year, and why?', 'Which states slipped in 2024?', 'Where are we losing share by state?', 'What states lost the most Trulicity share in 2024'],
+    ['Why does HCP 7F3A2C have a score of 8.4?', 'Explain the score for HCP 7F3A2C', 'hcp-7f3a2c score breakdown', "what drives 7F3A2C's score"],
+    ['What if we weight GLP-1 growth more heavily?', 'What if GLP-1 growth counted for more?', 'Double the weight on GLP-1 growth', 'what if glp1 growth mattered more'],
+    ['How stale is our 2022 target list?', 'Is our 2022 list out of date?', 'How much has our list drifted since 2022?'],
+    ['Which high value HCPs are we missing?', 'Which tier A HCPs are not on our list?', "Who should be on our target list but isn't?"],
+    ['How concentrated is Ozempic prescribing?', "How many HCPs write half of Ozempic's claims?", 'Ozempic decile breakdown'],
+    ['Where did the prescribers we lost go?', 'Who are we losing prescribers to?', 'Which competitors gained where we lost prescribers?'],
+  ];
+  for (const g of groups) {
+    it(g[0]!, () => {
+      const calls = g.map((q) => {
+        const r = route(q, CTX, meta);
+        expect(r.kind, q).toBe('answer');
+        return r.kind === 'answer' ? { skill: r.call.skill, params: r.call.params } : null;
+      });
+      for (const c of calls) expect(c).toEqual(calls[0]);
+      const ids = new Set(calls.map((c) => answerId(c!.skill, c!.params, meta.version)));
+      expect(ids.size).toBe(1);
+    });
+  }
+});
+
+describe('determinism and canonical form', () => {
+  it('routes the same question to the same call every time', () => {
+    for (const q of ['Which states slipped this year, and why?', 'What if we weight GLP-1 growth more heavily?', 'semaglutide new writers this quarter']) {
+      const a = route(q, CTX, meta);
+      const b = route(q, CTX, meta);
+      expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    }
+  });
+  it('sorts param keys', () => {
+    const r = route('Who started writing Mounjaro in Ohio?', CTX, meta);
+    expect(r.kind).toBe('answer');
+    if (r.kind === 'answer') expect(Object.keys(r.call.params)).toEqual([...Object.keys(r.call.params)].sort());
+  });
+  it('anchors relative years on the latest data year and says so', () => {
+    const r = route('Which states slipped this year?', Y2022, meta);
+    expect(r.kind === 'answer' && r.call.params.year).toBe(2024);
+    expect(r.kind === 'answer' && r.call.notes.join(' ')).toMatch(/"This year" is read as 2024/);
+    const plain = route('Which states slipped?', Y2022, meta);
+    expect(plain.kind === 'answer' && plain.call.params.year).toBe(2022);
+  });
+  it('maps this month, week and quarter to the latest year with a note', () => {
+    for (const w of ['this month', 'this week', 'this quarter']) {
+      const r = route(`Who started writing Mounjaro ${w}?`, Y2022, meta);
+      expect(r.kind === 'answer' && r.call.params.year, w).toBe(2024);
+      expect(r.kind === 'answer' && r.call.notes.join(' '), w).toMatch(/Public data is annual/);
+    }
+  });
+});
+
+describe('answer ids', () => {
+  it('is FNV-1a 64 (reference vectors)', () => {
+    expect(fnv1a64('').toString(16)).toBe('cbf29ce484222325');
+    expect(fnv1a64('a').toString(16)).toBe('af63dc4c8601ec8c');
+    expect(fnv1a64('foobar').toString(16)).toBe('85944171f73967e8');
+  });
+  it('hashes skill, canonical params and data version, shown as 8 hex characters', () => {
+    const id = answerId('share_trend', { year: 2024, brand: 2, from: 2019 }, 'v1');
+    expect(id).toMatch(/^[0-9a-f]{8}$/);
+    expect(answerId('share_trend', { brand: 2, from: 2019, year: 2024 }, 'v1')).toBe(id);
+    expect(answerId('share_trend', { brand: 2, from: 2019, year: 2024 }, 'v2')).not.toBe(id);
+    expect(answerId('share_trend', { brand: 1, from: 2019, year: 2024 }, 'v1')).not.toBe(id);
+    expect(answerKey('share_trend', { year: 2024, brand: 2 }, 'v1')).toBe('share_trend|{"brand":2,"year":2024}|v1');
+    expect(answerHash('share_trend', { year: 2024, brand: 2, from: 2019 }, 'v1').slice(0, 8)).toBe(id);
+  });
+});
+
+describe('every suggestion Ask offers routes to a skill', () => {
+  const answers = (q: string, ctx: AskContext = CTX) => {
+    const r = route(q, ctx, meta);
+    expect(r.kind, `${q} -> ${JSON.stringify(r.kind === 'help' ? r.help : r.kind === 'refusal' ? r.refusal : r.call)}`).toBe('answer');
+  };
+  it('suggested questions by persona', () => {
+    for (const ctx of [CTX, OHIO, ENDO]) {
+      const s = suggestedQuestions(ctx, meta, '7F3A2C');
+      for (const list of Object.values(s)) for (const q of list) answers(q, ctx);
+    }
+  });
+  it('refusal alternatives', () => {
+    for (const q of ['What is our NBRx trend in Ohio?', 'payer mix', 'forecast 2026', "What's the name of HCP 7F3A2C?", 'Who is the doctor named Smith?', 'patient adherence', 'Jardiance share', 'price of Mounjaro', 'Tell me a joke', 'Approve the weights']) {
+      const r = route(q, CTX, meta);
+      expect(r.kind, q).toBe('refusal');
+      if (r.kind === 'refusal') answers(r.refusal.alternative);
+    }
+  });
+  it('help suggestions', () => {
+    for (const q of ['help', 'asdf', 'Explain the score', 'What if we change the weights?', 'How stale is our 2024 list?', 'Trulicity in Ohio']) {
+      const r = route(q, OHIO, meta);
+      expect(r.kind, q).toBe('help');
+      if (r.kind === 'help') for (const s of r.help.suggestions) answers(s.replace('{pid}', '7F3A2C'), OHIO);
+    }
+  });
+});

@@ -1,0 +1,3405 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-18T05:16:04.071Z",
+    "dataVersion": "876655ff1a5b",
+    "questions": 90,
+    "sets": [
+      "hand"
+    ],
+    "runs": 3,
+    "deterministic": {
+      "routingAccuracy": 1,
+      "correct": 90,
+      "answerAccuracy": 1,
+      "refusal": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "categoryRight": 16,
+        "precision": 1,
+        "recall": 1
+      },
+      "paraphraseGroups": {
+        "groups": 12,
+        "consistent": 12,
+        "broken": []
+      },
+      "determinism": 1,
+      "groundingPassRate": 1,
+      "groundingAll": 1,
+      "latencyMs": {
+        "p50": 42.32389999999941,
+        "p95": 345.99549999999726,
+        "max": 644.6456999999998,
+        "coldP50": 527.3252000000011,
+        "warmP50": 41.99330000000009,
+        "warmP95": 325.09139999999934,
+        "routeP50": 0.6599999999998545,
+        "routeP95": 1.4197000000003754,
+        "dataLoad": 212.8922,
+        "coldCount": 5
+      },
+      "warmBySkill": {
+        "concentration": {
+          "n": 18,
+          "p50": 143.24759999999878,
+          "p95": 164.86169999999765
+        },
+        "drift": {
+          "n": 15,
+          "p50": 289.6095000000023,
+          "p95": 514.8663000000015
+        },
+        "explain_score": {
+          "n": 12,
+          "p50": 43.0618000000004,
+          "p95": 63.394899999999325
+        },
+        "geo_slippage": {
+          "n": 23,
+          "p50": 41.0029999999997,
+          "p95": 51.99629999999979
+        },
+        "help": {
+          "n": 24,
+          "p50": 0.5969000000004598,
+          "p95": 57.01009999999951
+        },
+        "lost_to": {
+          "n": 22,
+          "p50": 62.84360000000015,
+          "p95": 158.36910000000034
+        },
+        "missed": {
+          "n": 18,
+          "p50": 127.97869999999966,
+          "p95": 155.47539999999935
+        },
+        "new_writers": {
+          "n": 25,
+          "p50": 48.96800000000076,
+          "p95": 86.9333000000006
+        },
+        "refusal": {
+          "n": 48,
+          "p50": 0.2912000000033004,
+          "p95": 0.6033999999999651
+        },
+        "share_trend": {
+          "n": 39,
+          "p50": 5.476699999999937,
+          "p95": 17.536299999999756
+        },
+        "what_if": {
+          "n": 21,
+          "p50": 325.09139999999934,
+          "p95": 461.2345999999998
+        }
+      }
+    },
+    "llm": null
+  },
+  "deterministic": [
+    {
+      "id": "st-01",
+      "set": "hand",
+      "group": "st-tru",
+      "question": "Is Trulicity gaining or losing share?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "year": 2024,
+          "from": 2019
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "from": 2019,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "b4223e89",
+        "b4223e89",
+        "b4223e89"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        22.00540000000001,
+        5.25890000000004,
+        6.274900000000116
+      ],
+      "routeMs": 68.44399999999996,
+      "narrative": "Trulicity is losing share nationally. Its share of GLP-1 claims went from **43%** in 2019 to a peak of **47%** in 2021, and is **19%** in 2024, down **13 pts** in 2024 alone. Trulicity claims fell **19%** in 2024 while GLP-1 claims grew **34%**. Mounjaro gained most in 2024, up **12 pts** to **23%**."
+    },
+    {
+      "id": "st-02",
+      "set": "hand",
+      "group": "st-tru",
+      "question": "How is Trulicity's market share trending?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "year": 2024,
+          "from": 2019
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "from": 2019,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "b4223e89",
+        "b4223e89",
+        "b4223e89"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        6.037700000000086,
+        6.414999999999964,
+        5.087200000000166
+      ],
+      "routeMs": 1.6887000000001535,
+      "narrative": "Trulicity is losing share nationally. Its share of GLP-1 claims went from **43%** in 2019 to a peak of **47%** in 2021, and is **19%** in 2024, down **13 pts** in 2024 alone. Trulicity claims fell **19%** in 2024 while GLP-1 claims grew **34%**. Mounjaro gained most in 2024, up **12 pts** to **23%**."
+    },
+    {
+      "id": "st-03",
+      "set": "hand",
+      "group": "st-tru",
+      "question": "trulicty share trend",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "year": 2024,
+          "from": 2019
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "from": 2019,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "b4223e89",
+        "b4223e89",
+        "b4223e89"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        5.286799999999857,
+        4.9684000000002015,
+        6.37929999999983
+      ],
+      "routeMs": 0.9148000000000138,
+      "narrative": "Trulicity is losing share nationally. Its share of GLP-1 claims went from **43%** in 2019 to a peak of **47%** in 2021, and is **19%** in 2024, down **13 pts** in 2024 alone. Trulicity claims fell **19%** in 2024 while GLP-1 claims grew **34%**. Mounjaro gained most in 2024, up **12 pts** to **23%**."
+    },
+    {
+      "id": "st-04",
+      "set": "hand",
+      "group": "st-tru",
+      "question": "Is dulaglutide gaining share?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "year": 2024,
+          "from": 2019
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "from": 2019,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "b4223e89",
+        "b4223e89",
+        "b4223e89"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        5.791500000000042,
+        5.265699999999924,
+        5.235500000000002
+      ],
+      "routeMs": 0.6438000000000557,
+      "narrative": "Trulicity is losing share nationally. Its share of GLP-1 claims went from **43%** in 2019 to a peak of **47%** in 2021, and is **19%** in 2024, down **13 pts** in 2024 alone. Trulicity claims fell **19%** in 2024 while GLP-1 claims grew **34%**. Mounjaro gained most in 2024, up **12 pts** to **23%**."
+    },
+    {
+      "id": "st-05",
+      "set": "hand",
+      "group": "st-mou-tx",
+      "question": "Is Mounjaro gaining share in Texas?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 1,
+          "state": "TX",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 1,
+          "from": 2019,
+          "state": "TX",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "680bd437",
+        "680bd437",
+        "680bd437"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        4.949000000000069,
+        5.476699999999937,
+        4.923999999999978
+      ],
+      "routeMs": 0.6949000000001888,
+      "narrative": "Mounjaro is gaining share in Texas. Its share of GLP-1 claims rose from **2%** in 2022, its first year with claims, to **27%** in 2024, up **13 pts** in 2024 alone. Mounjaro claims grew **161%** in 2024 while GLP-1 claims grew **34%**. Ozempic gained most in 2024, up **3 pts** to **49%**."
+    },
+    {
+      "id": "st-06",
+      "set": "hand",
+      "group": "st-mou-tx",
+      "question": "mounjaro market share in TX",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 1,
+          "state": "TX",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 1,
+          "from": 2019,
+          "state": "TX",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "680bd437",
+        "680bd437",
+        "680bd437"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        5.22380000000021,
+        6.252999999999929,
+        5.83809999999994
+      ],
+      "routeMs": 0.7984999999998763,
+      "narrative": "Mounjaro is gaining share in Texas. Its share of GLP-1 claims rose from **2%** in 2022, its first year with claims, to **27%** in 2024, up **13 pts** in 2024 alone. Mounjaro claims grew **161%** in 2024 while GLP-1 claims grew **34%**. Ozempic gained most in 2024, up **3 pts** to **49%**."
+    },
+    {
+      "id": "st-07",
+      "set": "hand",
+      "group": "st-mw",
+      "question": "What's our share trend in the Midwest?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 0,
+          "region": "Midwest",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 0,
+          "from": 2019,
+          "region": "Midwest",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "8eb2ba66",
+        "8eb2ba66",
+        "8eb2ba66"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        9.971900000000005,
+        8.057900000000018,
+        7.348300000000108
+      ],
+      "routeMs": 1.4138000000000375,
+      "narrative": "Ozempic is gaining share in the Midwest. Its share of GLP-1 claims rose from **9%** in 2019 to **45%** in 2024, up **5 pts** in 2024 alone. Ozempic claims grew **51%** in 2024 while GLP-1 claims grew **33%**. Mounjaro gained most in 2024, up **13 pts** to **23%**."
+    },
+    {
+      "id": "st-08",
+      "set": "hand",
+      "group": "st-ryb",
+      "question": "Rybelsus share 2021 to 2023",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 3,
+          "from": 2021,
+          "year": 2023
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 3,
+          "from": 2021,
+          "year": 2023
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "26034ad8",
+        "26034ad8",
+        "26034ad8"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        5.1836000000000695,
+        7.483399999999847,
+        5.823399999999992
+      ],
+      "routeMs": 1.4909999999999854,
+      "narrative": "Rybelsus is holding share nationally. Its share of GLP-1 claims went from **5%** in 2021 to a peak of **7%** in 2022, and is **6%** in 2023, about flat in 2023. Rybelsus claims grew **57%** in 2023 while GLP-1 claims grew **59%**. Mounjaro gained most in 2023, up **10 pts** to **11%**."
+    },
+    {
+      "id": "st-09",
+      "set": "hand",
+      "group": "st-last",
+      "question": "How did we do last year?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "year": 2023
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "from": 2019,
+          "year": 2023
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "b5061952",
+        "b5061952",
+        "b5061952"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        8.315700000000106,
+        4.59089999999992,
+        4.491600000000062
+      ],
+      "routeMs": 1.3757000000000517,
+      "narrative": "Trulicity is losing share nationally. Its share of GLP-1 claims went from **43%** in 2019 to a peak of **47%** in 2021, and is **32%** in 2023, down **12 pts** in 2023 alone. Trulicity claims grew **15%** in 2023 while GLP-1 claims grew **59%**. Mounjaro gained most in 2023, up **10 pts** to **11%**."
+    },
+    {
+      "id": "st-10",
+      "set": "hand",
+      "group": "st-vs",
+      "question": "Is Trulicity losing share to Mounjaro?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "vs": 1,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "from": 2019,
+          "vs": 1,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "85ed9ec6",
+        "85ed9ec6",
+        "85ed9ec6"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        4.048999999999978,
+        4.550099999999929,
+        5.380400000000009
+      ],
+      "routeMs": 0.7819999999999254,
+      "narrative": "Trulicity is losing share nationally. Its share of GLP-1 claims went from **43%** in 2019 to a peak of **47%** in 2021, and is **19%** in 2024, down **13 pts** in 2024 alone. Trulicity claims fell **19%** in 2024 while GLP-1 claims grew **34%**. Mounjaro went from **0%** to **23%** over the same years, up **12 pts** in 2024."
+    },
+    {
+      "id": "lt-01",
+      "set": "hand",
+      "group": "lt-tru",
+      "question": "Where did the prescribers we lost go?",
+      "expected": {
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "2b867d00",
+        "2b867d00",
+        "2b867d00"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        644.6456999999998,
+        181.4349000000002,
+        156.42629999999963
+      ],
+      "routeMs": 1.1096999999999753,
+      "narrative": "**79,815** prescribers wrote less Trulicity in 2024 than in 2023, **1,833,942** fewer claims; **30,635** of them fell below 11 claims. Gains by Mounjaro at the same prescribers match **31%** of that drop, Ozempic **31%**; **33%** is matched by no competitor gain. Mounjaro grew at **41,363** of these prescribers."
+    },
+    {
+      "id": "lt-02",
+      "set": "hand",
+      "group": "lt-tru",
+      "question": "Who are we losing prescribers to?",
+      "expected": {
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "2b867d00",
+        "2b867d00",
+        "2b867d00"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        136.25220000000036,
+        158.1232,
+        147.2258999999999
+      ],
+      "routeMs": 0.506800000000112,
+      "narrative": "**79,815** prescribers wrote less Trulicity in 2024 than in 2023, **1,833,942** fewer claims; **30,635** of them fell below 11 claims. Gains by Mounjaro at the same prescribers match **31%** of that drop, Ozempic **31%**; **33%** is matched by no competitor gain. Mounjaro grew at **41,363** of these prescribers."
+    },
+    {
+      "id": "lt-03",
+      "set": "hand",
+      "group": "lt-tru",
+      "question": "Which competitors gained where we lost prescribers?",
+      "expected": {
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "2b867d00",
+        "2b867d00",
+        "2b867d00"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        158.36910000000034,
+        131.6925000000001,
+        138.5632999999998
+      ],
+      "routeMs": 0.8928999999998268,
+      "narrative": "**79,815** prescribers wrote less Trulicity in 2024 than in 2023, **1,833,942** fewer claims; **30,635** of them fell below 11 claims. Gains by Mounjaro at the same prescribers match **31%** of that drop, Ozempic **31%**; **33%** is matched by no competitor gain. Mounjaro grew at **41,363** of these prescribers."
+    },
+    {
+      "id": "lt-04",
+      "set": "hand",
+      "group": "lt-tru",
+      "question": "Where are Trulicity's lost claims going?",
+      "expected": {
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "2b867d00",
+        "2b867d00",
+        "2b867d00"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        110.26980000000003,
+        140.57150000000001,
+        119.47530000000006
+      ],
+      "routeMs": 1.2802999999998974,
+      "narrative": "**79,815** prescribers wrote less Trulicity in 2024 than in 2023, **1,833,942** fewer claims; **30,635** of them fell below 11 claims. Gains by Mounjaro at the same prescribers match **31%** of that drop, Ozempic **31%**; **33%** is matched by no competitor gain. Mounjaro grew at **41,363** of these prescribers."
+    },
+    {
+      "id": "lt-05",
+      "set": "hand",
+      "group": "lt-oh",
+      "question": "Who did Trulicity lose prescribers to in Ohio?",
+      "expected": {
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "20441d9b",
+        "20441d9b",
+        "20441d9b"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        38.39019999999982,
+        47.49189999999999,
+        60.85500000000047
+      ],
+      "routeMs": 0.9393000000000029,
+      "narrative": "**3,634** prescribers in Ohio wrote less Trulicity in 2024 than in 2023, **81,956** fewer claims; **1,237** of them fell below 11 claims. Gains by Ozempic at the same prescribers match **32%** of that drop, Mounjaro **27%**; **36%** is matched by no competitor gain. Ozempic grew at **2,297** of these prescribers."
+    },
+    {
+      "id": "lt-06",
+      "set": "hand",
+      "group": "lt-oh",
+      "question": "Where did our lost writers in Ohio go?",
+      "expected": {
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "20441d9b",
+        "20441d9b",
+        "20441d9b"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        48.38130000000001,
+        49.132300000000214,
+        45.10329999999976
+      ],
+      "routeMs": 0.6599999999998545,
+      "narrative": "**3,634** prescribers in Ohio wrote less Trulicity in 2024 than in 2023, **81,956** fewer claims; **1,237** of them fell below 11 claims. Gains by Ozempic at the same prescribers match **32%** of that drop, Mounjaro **27%**; **36%** is matched by no competitor gain. Ozempic grew at **2,297** of these prescribers."
+    },
+    {
+      "id": "lt-07",
+      "set": "hand",
+      "group": "lt-vic",
+      "question": "Where did Victoza writers switch to?",
+      "expected": {
+        "skill": "lost_to",
+        "params": {
+          "brand": 4,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "lost_to",
+        "params": {
+          "brand": 4,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "e29f9d46",
+        "e29f9d46",
+        "e29f9d46"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        460.98449999999957,
+        57.595900000000256,
+        58.335799999999836
+      ],
+      "routeMs": 0.7671999999993204,
+      "narrative": "**19,180** prescribers wrote less Victoza in 2024 than in 2023, **370,130** fewer claims; **16,810** of them fell below 11 claims. Gains by Ozempic at the same prescribers match **40%** of that drop, Mounjaro **31%**; **16%** is matched by no competitor gain. Ozempic grew at **14,142** of these prescribers."
+    },
+    {
+      "id": "lt-08",
+      "set": "hand",
+      "group": "lt-endo",
+      "question": "Who are endocrinologists switching to from Trulicity?",
+      "expected": {
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "specialty": "Endocrinology",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "lost_to",
+        "params": {
+          "brand": 2,
+          "specialty": "Endocrinology",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "4c222747",
+        "4c222747",
+        "4c222747"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        49.024500000000444,
+        41.30839999999989,
+        62.84360000000015
+      ],
+      "routeMs": 0.6208000000005995,
+      "narrative": "**4,294** Endocrinology prescribers wrote less Trulicity in 2024 than in 2023, **246,544** fewer claims; **459** of them fell below 11 claims. Gains by Mounjaro at the same prescribers match **49%** of that drop, Ozempic **31%**; **16%** is matched by no competitor gain. Mounjaro grew at **3,769** of these prescribers."
+    },
+    {
+      "id": "gs-01",
+      "set": "hand",
+      "group": "gs-tru",
+      "question": "Which states slipped this year, and why?",
+      "expected": {
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "482db4e0",
+        "482db4e0",
+        "482db4e0"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        45.597899999999754,
+        39.33520000000044,
+        40.171400000000176
+      ],
+      "routeMs": 0.5083999999997104,
+      "narrative": "Trulicity share fell in all **51** states in 2024, and **24** fell more than the national **13 pts**. Massachusetts fell most, from **57%** to **37%**, then Rhode Island (**-19 pts**) and District of Columbia (**-18 pts**). In Massachusetts, Trulicity claims fell **17%** while GLP-1 claims grew **28%**. Prescribers who wrote less Trulicity cut **54,724** claims and **868** who fell below 11 claims took **19,022** more. Competitors gained **79,218** claims at those same prescribers. Mounjaro gained most share there, up **12 pts** to **18%**."
+    },
+    {
+      "id": "gs-02",
+      "set": "hand",
+      "group": "gs-tru",
+      "question": "Which states slipped in 2024?",
+      "expected": {
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "482db4e0",
+        "482db4e0",
+        "482db4e0"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        42.32389999999941,
+        56.38630000000012,
+        46.67590000000018
+      ],
+      "routeMs": 0.4110000000000582,
+      "narrative": "Trulicity share fell in all **51** states in 2024, and **24** fell more than the national **13 pts**. Massachusetts fell most, from **57%** to **37%**, then Rhode Island (**-19 pts**) and District of Columbia (**-18 pts**). In Massachusetts, Trulicity claims fell **17%** while GLP-1 claims grew **28%**. Prescribers who wrote less Trulicity cut **54,724** claims and **868** who fell below 11 claims took **19,022** more. Competitors gained **79,218** claims at those same prescribers. Mounjaro gained most share there, up **12 pts** to **18%**."
+    },
+    {
+      "id": "gs-03",
+      "set": "hand",
+      "group": "gs-tru",
+      "question": "Where are we losing share by state?",
+      "expected": {
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "482db4e0",
+        "482db4e0",
+        "482db4e0"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        41.0029999999997,
+        42.04289999999946,
+        39.868900000000394
+      ],
+      "routeMs": 0.4875000000001819,
+      "narrative": "Trulicity share fell in all **51** states in 2024, and **24** fell more than the national **13 pts**. Massachusetts fell most, from **57%** to **37%**, then Rhode Island (**-19 pts**) and District of Columbia (**-18 pts**). In Massachusetts, Trulicity claims fell **17%** while GLP-1 claims grew **28%**. Prescribers who wrote less Trulicity cut **54,724** claims and **868** who fell below 11 claims took **19,022** more. Competitors gained **79,218** claims at those same prescribers. Mounjaro gained most share there, up **12 pts** to **18%**."
+    },
+    {
+      "id": "gs-04",
+      "set": "hand",
+      "group": "gs-tru",
+      "question": "What states lost the most Trulicity share in 2024",
+      "expected": {
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "482db4e0",
+        "482db4e0",
+        "482db4e0"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        40.37450000000081,
+        41.988900000000285,
+        39.9375
+      ],
+      "routeMs": 0.5622999999995955,
+      "narrative": "Trulicity share fell in all **51** states in 2024, and **24** fell more than the national **13 pts**. Massachusetts fell most, from **57%** to **37%**, then Rhode Island (**-19 pts**) and District of Columbia (**-18 pts**). In Massachusetts, Trulicity claims fell **17%** while GLP-1 claims grew **28%**. Prescribers who wrote less Trulicity cut **54,724** claims and **868** who fell below 11 claims took **19,022** more. Competitors gained **79,218** claims at those same prescribers. Mounjaro gained most share there, up **12 pts** to **18%**."
+    },
+    {
+      "id": "gs-05",
+      "set": "hand",
+      "group": "gs-oh",
+      "question": "Why did Trulicity slip in Ohio?",
+      "expected": {
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "a53c42a9",
+        "a53c42a9",
+        "a53c42a9"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        38.512399999999616,
+        38.98869999999988,
+        43.521200000000135
+      ],
+      "routeMs": 0.6442999999999302,
+      "narrative": "Trulicity share in Ohio fell from **41%** to **27%** in 2024, **-14 pts** against **-13 pts** nationally, the **16th** largest drop of **51** states. In Ohio, Trulicity claims fell **12%** while GLP-1 claims grew **32%**. Prescribers who wrote less Trulicity cut **56,129** claims and **1,237** who fell below 11 claims took **25,827** more. Competitors gained **117,777** claims at those same prescribers. Mounjaro gained most share there, up **11 pts** to **21%**."
+    },
+    {
+      "id": "gs-06",
+      "set": "hand",
+      "group": "gs-oh",
+      "question": "Why is Trulicity down in Ohio?",
+      "expected": {
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "a53c42a9",
+        "a53c42a9",
+        "a53c42a9"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        38.183899999999994,
+        38.365200000000186,
+        39.36169999999947
+      ],
+      "routeMs": 0.4742999999998574,
+      "narrative": "Trulicity share in Ohio fell from **41%** to **27%** in 2024, **-14 pts** against **-13 pts** nationally, the **16th** largest drop of **51** states. In Ohio, Trulicity claims fell **12%** while GLP-1 claims grew **32%**. Prescribers who wrote less Trulicity cut **56,129** claims and **1,237** who fell below 11 claims took **25,827** more. Competitors gained **117,777** claims at those same prescribers. Mounjaro gained most share there, up **11 pts** to **21%**."
+    },
+    {
+      "id": "gs-07",
+      "set": "hand",
+      "group": "gs-mw",
+      "question": "In which Midwest states did we lose share?",
+      "expected": {
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "region": "Midwest",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "region": "Midwest",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "e0a3b512",
+        "e0a3b512",
+        "e0a3b512"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        51.99629999999979,
+        43.322799999999916,
+        49.42609999999968
+      ],
+      "routeMs": 0.5579999999999927,
+      "narrative": "Trulicity share fell in all **12** states of the Midwest in 2024, and **5** fell more than the national **13 pts**. Michigan fell most, from **42%** to **26%**, then Nebraska (**-14 pts**) and Wisconsin (**-14 pts**). In Michigan, Trulicity claims fell **17%** while GLP-1 claims grew **33%**. Prescribers who wrote less Trulicity cut **55,856** claims and **1,065** who fell below 11 claims took **22,394** more. Competitors gained **122,290** claims at those same prescribers. Mounjaro gained most share there, up **16 pts** to **27%**."
+    },
+    {
+      "id": "gs-08",
+      "set": "hand",
+      "group": "gs-2023",
+      "question": "Which states slipped last year?",
+      "expected": {
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2023
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "geo_slippage",
+        "params": {
+          "brand": 2,
+          "year": 2023
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "10885758",
+        "10885758",
+        "10885758"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        387.2487999999994,
+        47.44909999999982,
+        39.016200000000026
+      ],
+      "routeMs": 0.4095999999999549,
+      "narrative": "Trulicity share fell in all **51** states in 2023, and **22** fell more than the national **12 pts**. Louisiana fell most, from **49%** to **29%**, then Utah (**-16 pts**) and Kentucky (**-16 pts**). In Louisiana, Trulicity claims grew **6.8%** while GLP-1 claims grew **77%**. Prescribers who wrote less Trulicity cut **14,417** claims and **275** who fell below 11 claims took **5,921** more. Competitors gained **63,647** claims at those same prescribers. Mounjaro gained most share there, up **18 pts** to **20%**."
+    },
+    {
+      "id": "es-01",
+      "set": "hand",
+      "group": "es-n2",
+      "question": "Why does HCP N2GEBY have a score of 8.4?",
+      "expected": {
+        "skill": "explain_score",
+        "params": {
+          "pid": "N2GEBY",
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "explain_score",
+        "params": {
+          "brand": 2,
+          "pid": "N2GEBY",
+          "state": "OH",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "3fa18727",
+        "3fa18727",
+        "3fa18727"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        63.394899999999325,
+        46.3082000000004,
+        39.96280000000024
+      ],
+      "routeMs": 0.6895000000004075,
+      "narrative": "HCP N2GEBY (Nurse Practitioner, Zanesville, OH) scores **8.7** for Trulicity in 2024, tier A. The largest parts are Trulicity volume, **2.5** points (99th percentile), and GLP-1 volume, **2.0** points (98th percentile). It ranks **1st** of **5,950** in Ohio by priority: being a new writer adds **1**."
+    },
+    {
+      "id": "es-02",
+      "set": "hand",
+      "group": "es-n2",
+      "question": "Explain the score for HCP N2GEBY",
+      "expected": {
+        "skill": "explain_score",
+        "params": {
+          "pid": "N2GEBY",
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "explain_score",
+        "params": {
+          "brand": 2,
+          "pid": "N2GEBY",
+          "state": "OH",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "3fa18727",
+        "3fa18727",
+        "3fa18727"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        43.0618000000004,
+        47.575699999999415,
+        41.99330000000009
+      ],
+      "routeMs": 0.43689999999969586,
+      "narrative": "HCP N2GEBY (Nurse Practitioner, Zanesville, OH) scores **8.7** for Trulicity in 2024, tier A. The largest parts are Trulicity volume, **2.5** points (99th percentile), and GLP-1 volume, **2.0** points (98th percentile). It ranks **1st** of **5,950** in Ohio by priority: being a new writer adds **1**."
+    },
+    {
+      "id": "es-03",
+      "set": "hand",
+      "group": "es-n2",
+      "question": "hcp-n2geby score breakdown",
+      "expected": {
+        "skill": "explain_score",
+        "params": {
+          "pid": "N2GEBY",
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "explain_score",
+        "params": {
+          "brand": 2,
+          "pid": "N2GEBY",
+          "state": "OH",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "3fa18727",
+        "3fa18727",
+        "3fa18727"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        44.97929999999997,
+        47.94730000000072,
+        41.3110999999999
+      ],
+      "routeMs": 0.36519999999927677,
+      "narrative": "HCP N2GEBY (Nurse Practitioner, Zanesville, OH) scores **8.7** for Trulicity in 2024, tier A. The largest parts are Trulicity volume, **2.5** points (99th percentile), and GLP-1 volume, **2.0** points (98th percentile). It ranks **1st** of **5,950** in Ohio by priority: being a new writer adds **1**."
+    },
+    {
+      "id": "es-04",
+      "set": "hand",
+      "group": "es-n2",
+      "question": "what drives N2GEBY's score",
+      "expected": {
+        "skill": "explain_score",
+        "params": {
+          "pid": "N2GEBY",
+          "brand": 2,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "explain_score",
+        "params": {
+          "brand": 2,
+          "pid": "N2GEBY",
+          "state": "OH",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "3fa18727",
+        "3fa18727",
+        "3fa18727"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        40.852499999999964,
+        41.630699999999706,
+        44.52719999999954
+      ],
+      "routeMs": 0.3768000000000029,
+      "narrative": "HCP N2GEBY (Nurse Practitioner, Zanesville, OH) scores **8.7** for Trulicity in 2024, tier A. The largest parts are Trulicity volume, **2.5** points (99th percentile), and GLP-1 volume, **2.0** points (98th percentile). It ranks **1st** of **5,950** in Ohio by priority: being a new writer adds **1**."
+    },
+    {
+      "id": "es-05",
+      "set": "hand",
+      "group": "es-05",
+      "question": "Explain the score",
+      "expected": {
+        "help": true
+      },
+      "got": {
+        "kind": "help"
+      },
+      "correct": true,
+      "answerIds": [
+        "89ca930b",
+        "89ca930b",
+        "89ca930b"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        43.86380000000008,
+        45.3757999999998,
+        57.01009999999951
+      ],
+      "routeMs": 0.4048000000002503,
+      "narrative": "Which HCP? A score explanation needs the HCP id (pid), the 6 character code shown in the call plan, for example the one below. Prescriber names and NPIs are not used."
+    },
+    {
+      "id": "es-06",
+      "set": "hand",
+      "group": "es-06",
+      "question": "Why is this HCP ranked so high?",
+      "expected": {
+        "help": true
+      },
+      "got": {
+        "kind": "help"
+      },
+      "correct": true,
+      "answerIds": [
+        "89ca930b",
+        "89ca930b",
+        "89ca930b"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        74.72409999999945,
+        44.88339999999971,
+        51.726299999999355
+      ],
+      "routeMs": 0.5234999999993306,
+      "narrative": "Which HCP? A score explanation needs the HCP id (pid), the 6 character code shown in the call plan, for example the one below. Prescriber names and NPIs are not used."
+    },
+    {
+      "id": "wi-01",
+      "set": "hand",
+      "group": "wi-growth",
+      "question": "What if we weight GLP-1 growth more heavily?",
+      "expected": {
+        "skill": "what_if",
+        "params": {
+          "factor": "classGrowth",
+          "direction": "up",
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "what_if",
+        "params": {
+          "brand": 2,
+          "direction": "up",
+          "factor": "classGrowth",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "e2f4a722",
+        "e2f4a722",
+        "e2f4a722"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        312.1225999999997,
+        346.5544,
+        293.6060000000007
+      ],
+      "routeMs": 0.6477999999997337,
+      "narrative": "Doubling GLP-1 growth from **8%** to **16%** of the score, with the other weights scaled to keep the total at 100, moves **7,271** of the **199,955** HCPs scored nationally up a tier and **6,806** down; **93%** keep their tier. Tier A shrinks from **2,153** to **1,459** HCPs. The biggest riser into tier A is HCP FS6NY0 (Nurse Practitioner, Reading, PA), from **7.4** to **7.7** (B to A)."
+    },
+    {
+      "id": "wi-02",
+      "set": "hand",
+      "group": "wi-growth",
+      "question": "What if GLP-1 growth counted for more?",
+      "expected": {
+        "skill": "what_if",
+        "params": {
+          "factor": "classGrowth",
+          "direction": "up",
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "what_if",
+        "params": {
+          "brand": 2,
+          "direction": "up",
+          "factor": "classGrowth",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "e2f4a722",
+        "e2f4a722",
+        "e2f4a722"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        321.1346000000012,
+        325.09139999999934,
+        311.4267999999993
+      ],
+      "routeMs": 0.999099999999089,
+      "narrative": "Doubling GLP-1 growth from **8%** to **16%** of the score, with the other weights scaled to keep the total at 100, moves **7,271** of the **199,955** HCPs scored nationally up a tier and **6,806** down; **93%** keep their tier. Tier A shrinks from **2,153** to **1,459** HCPs. The biggest riser into tier A is HCP FS6NY0 (Nurse Practitioner, Reading, PA), from **7.4** to **7.7** (B to A)."
+    },
+    {
+      "id": "wi-03",
+      "set": "hand",
+      "group": "wi-growth",
+      "question": "Double the weight on GLP-1 growth",
+      "expected": {
+        "skill": "what_if",
+        "params": {
+          "factor": "classGrowth",
+          "direction": "up",
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "what_if",
+        "params": {
+          "brand": 2,
+          "direction": "up",
+          "factor": "classGrowth",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "e2f4a722",
+        "e2f4a722",
+        "e2f4a722"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        320.6157000000003,
+        336.0537999999997,
+        306.0036999999993
+      ],
+      "routeMs": 0.49179999999978463,
+      "narrative": "Doubling GLP-1 growth from **8%** to **16%** of the score, with the other weights scaled to keep the total at 100, moves **7,271** of the **199,955** HCPs scored nationally up a tier and **6,806** down; **93%** keep their tier. Tier A shrinks from **2,153** to **1,459** HCPs. The biggest riser into tier A is HCP FS6NY0 (Nurse Practitioner, Reading, PA), from **7.4** to **7.7** (B to A)."
+    },
+    {
+      "id": "wi-04",
+      "set": "hand",
+      "group": "wi-growth",
+      "question": "Reweight the score toward growth",
+      "expected": {
+        "skill": "what_if",
+        "params": {
+          "factor": "classGrowth",
+          "direction": "up",
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "what_if",
+        "params": {
+          "brand": 2,
+          "direction": "up",
+          "factor": "classGrowth",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "e2f4a722",
+        "e2f4a722",
+        "e2f4a722"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        309.8924999999999,
+        338.7587000000003,
+        330.1284000000014
+      ],
+      "routeMs": 0.6681000000007771,
+      "narrative": "Doubling GLP-1 growth from **8%** to **16%** of the score, with the other weights scaled to keep the total at 100, moves **7,271** of the **199,955** HCPs scored nationally up a tier and **6,806** down; **93%** keep their tier. Tier A shrinks from **2,153** to **1,459** HCPs. The biggest riser into tier A is HCP FS6NY0 (Nurse Practitioner, Reading, PA), from **7.4** to **7.7** (B to A)."
+    },
+    {
+      "id": "wi-05",
+      "set": "hand",
+      "group": "wi-vol-down",
+      "question": "What if we cared less about brand volume?",
+      "expected": {
+        "skill": "what_if",
+        "params": {
+          "factor": "brandVolume",
+          "direction": "down",
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "what_if",
+        "params": {
+          "brand": 2,
+          "direction": "down",
+          "factor": "brandVolume",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "29c58220",
+        "29c58220",
+        "29c58220"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        324.1467999999986,
+        322.2996000000003,
+        311.630000000001
+      ],
+      "routeMs": 0.9135999999998603,
+      "narrative": "Halving Trulicity volume from **25%** to **13%** of the score, with the other weights scaled to keep the total at 100, moves **13,413** of the **199,955** HCPs scored nationally up a tier and **4,835** down; **91%** keep their tier. Tier A shrinks from **2,153** to **904** HCPs. The biggest riser to change tier is HCP RTNB8D (Physician Assistant, Burlingame, CA), from **5.4** to **6.2** (C to B)."
+    },
+    {
+      "id": "wi-06",
+      "set": "hand",
+      "group": "wi-comp",
+      "question": "What if competitor volume counted for more?",
+      "expected": {
+        "skill": "what_if",
+        "params": {
+          "factor": "switchOpportunity",
+          "direction": "up",
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "what_if",
+        "params": {
+          "brand": 2,
+          "direction": "up",
+          "factor": "switchOpportunity",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "76826872",
+        "76826872",
+        "76826872"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        355.95710000000145,
+        481.03170000000136,
+        461.2345999999998
+      ],
+      "routeMs": 0.7705999999998312,
+      "narrative": "Doubling competitor volume from **12%** to **24%** of the score, with the other weights scaled to keep the total at 100, moves **18,657** of the **199,955** HCPs scored nationally up a tier and **6,134** down; **88%** keep their tier. Tier A grows from **2,153** to **4,113** HCPs. The biggest riser into tier A is HCP QGZE89 (Nurse Practitioner, Gardner, MA), from **7.0** to **7.5** (B to A)."
+    },
+    {
+      "id": "wi-07",
+      "set": "hand",
+      "group": "wi-pot",
+      "question": "What if potential mattered more?",
+      "expected": {
+        "skill": "what_if",
+        "params": {
+          "factor": "classVolume",
+          "direction": "up",
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "what_if",
+        "params": {
+          "brand": 2,
+          "direction": "up",
+          "factor": "classVolume",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "726f27c5",
+        "726f27c5",
+        "726f27c5"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        423.1037000000015,
+        429.72490000000107,
+        417.59599999999955
+      ],
+      "routeMs": 1.4197000000003754,
+      "narrative": "Doubling GLP-1 volume from **20%** to **40%** of the score, with the other weights scaled to keep the total at 100, moves **37,023** of the **199,955** HCPs scored nationally up a tier and **5,989** down; **78%** keep their tier. Tier A grows from **2,153** to **9,747** HCPs. The biggest riser into tier A is HCP H35MEX (Endocrinology, Lafayette, LA), from **6.8** to **7.7** (B to A)."
+    },
+    {
+      "id": "wi-08",
+      "set": "hand",
+      "group": "wi-08",
+      "question": "What if we change the weights?",
+      "expected": {
+        "help": true
+      },
+      "got": {
+        "kind": "help"
+      },
+      "correct": true,
+      "answerIds": [
+        "25a74f28",
+        "25a74f28",
+        "25a74f28"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.8379000000004453,
+        0.6302000000014232,
+        0.5604999999995925
+      ],
+      "routeMs": 0.763200000001234,
+      "narrative": "Which factor should count more? The score has six: brand volume, share trend, brand share, GLP-1 volume, competitor volume and GLP-1 growth. Name one and Ask doubles its weight, scales the rest to keep the total at 100, and shows who changes tier."
+    },
+    {
+      "id": "nw-01",
+      "set": "hand",
+      "group": "nw-mou-oh",
+      "question": "Who started writing Mounjaro in Ohio?",
+      "expected": {
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "c5e0f496",
+        "c5e0f496",
+        "c5e0f496"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        640.3011000000006,
+        98.27299999999923,
+        52.828700000000026
+      ],
+      "routeMs": 0.6247999999995955,
+      "narrative": "**2,293** HCPs in Ohio started writing Mounjaro in 2024, **61%** of its **3,748** writers there. Together they wrote **58,668** claims, **36%** of Mounjaro's total there. Family Practice leads with **897** of them. The largest is HCP 2JR6VH, Nurse Practitioner in Portsmouth, OH, with **353** claims."
+    },
+    {
+      "id": "nw-02",
+      "set": "hand",
+      "group": "nw-mou-oh",
+      "question": "New Mounjaro writers in OH",
+      "expected": {
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "c5e0f496",
+        "c5e0f496",
+        "c5e0f496"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        75.1319999999996,
+        84.6905999999999,
+        44.41780000000108
+      ],
+      "routeMs": 0.8687999999983731,
+      "narrative": "**2,293** HCPs in Ohio started writing Mounjaro in 2024, **61%** of its **3,748** writers there. Together they wrote **58,668** claims, **36%** of Mounjaro's total there. Family Practice leads with **897** of them. The largest is HCP 2JR6VH, Nurse Practitioner in Portsmouth, OH, with **353** claims."
+    },
+    {
+      "id": "nw-03",
+      "set": "hand",
+      "group": "nw-mou-oh",
+      "question": "which ohio hcps began prescribing mounjaro",
+      "expected": {
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "c5e0f496",
+        "c5e0f496",
+        "c5e0f496"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        48.77109999999993,
+        44.95789999999943,
+        50.365200000000186
+      ],
+      "routeMs": 0.7600000000002183,
+      "narrative": "**2,293** HCPs in Ohio started writing Mounjaro in 2024, **61%** of its **3,748** writers there. Together they wrote **58,668** claims, **36%** of Mounjaro's total there. Family Practice leads with **897** of them. The largest is HCP 2JR6VH, Nurse Practitioner in Portsmouth, OH, with **353** claims."
+    },
+    {
+      "id": "nw-04",
+      "set": "hand",
+      "group": "nw-mou-oh",
+      "question": "Who picked up tirzepatide in Ohio?",
+      "expected": {
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "c5e0f496",
+        "c5e0f496",
+        "c5e0f496"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        50.09230000000025,
+        48.95930000000044,
+        46.125999999998385
+      ],
+      "routeMs": 0.4470000000001164,
+      "narrative": "**2,293** HCPs in Ohio started writing Mounjaro in 2024, **61%** of its **3,748** writers there. Together they wrote **58,668** claims, **36%** of Mounjaro's total there. Family Practice leads with **897** of them. The largest is HCP 2JR6VH, Nurse Practitioner in Portsmouth, OH, with **353** claims."
+    },
+    {
+      "id": "nw-05",
+      "set": "hand",
+      "group": "nw-mou-oh",
+      "question": "first-time Mounjaro prescribers in Ohio",
+      "expected": {
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "new_writers",
+        "params": {
+          "brand": 1,
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "c5e0f496",
+        "c5e0f496",
+        "c5e0f496"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        40.26190000000133,
+        37.40890000000036,
+        48.96800000000076
+      ],
+      "routeMs": 0.6748000000006869,
+      "narrative": "**2,293** HCPs in Ohio started writing Mounjaro in 2024, **61%** of its **3,748** writers there. Together they wrote **58,668** claims, **36%** of Mounjaro's total there. Family Practice leads with **897** of them. The largest is HCP 2JR6VH, Nurse Practitioner in Portsmouth, OH, with **353** claims."
+    },
+    {
+      "id": "nw-06",
+      "set": "hand",
+      "group": "nw-endo",
+      "question": "Which endocrinologists began prescribing Ozempic?",
+      "expected": {
+        "skill": "new_writers",
+        "params": {
+          "brand": 0,
+          "specialty": "Endocrinology",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "new_writers",
+        "params": {
+          "brand": 0,
+          "specialty": "Endocrinology",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "9b048237",
+        "9b048237",
+        "9b048237"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        527.3252000000011,
+        58.08429999999862,
+        53.01550000000134
+      ],
+      "routeMs": 0.39539999999942665,
+      "narrative": "**354** Endocrinology HCPs nationally started writing Ozempic in 2024, **6%** of its **5,737** writers. Together they wrote **13,213** claims, **1%** of Ozempic's total. The largest is HCP 556T1N, Endocrinology in San Antonio, TX, with **379** claims."
+    },
+    {
+      "id": "nw-07",
+      "set": "hand",
+      "group": "nw-col",
+      "question": "Show me new writers",
+      "expected": {
+        "skill": "new_writers",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "city": "Columbus",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "new_writers",
+        "params": {
+          "brand": 2,
+          "city": "Columbus",
+          "state": "OH",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "878561f6",
+        "878561f6",
+        "878561f6"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        30.185700000001816,
+        34.35780000000159,
+        33.41160000000309
+      ],
+      "routeMs": 0.39389999999912106,
+      "narrative": "**107** HCPs in Columbus, OH started writing Trulicity in 2024, **28%** of its **381** writers there. Together they wrote **2,021** claims, **14%** of Trulicity's total there. Nurse Practitioner leads with **36** of them. The largest is HCP N602P0, Nurse Practitioner in Columbus, OH, with **124** claims."
+    },
+    {
+      "id": "nw-08",
+      "set": "hand",
+      "group": "nw-sema",
+      "question": "semaglutide new writers this quarter",
+      "expected": {
+        "skill": "new_writers",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "new_writers",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "54777853",
+        "54777853",
+        "54777853"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        72.63639999999941,
+        86.9333000000006,
+        73.95460000000094
+      ],
+      "routeMs": 0.869299999998475,
+      "narrative": "**54,816** HCPs nationally started writing Ozempic in 2024, **32%** of its **171,191** writers. Together they wrote **1,329,828** claims, **13%** of Ozempic's total. Nurse Practitioner leads with **16,633** of them. The largest is HCP 0A9ZDQ, Nurse Practitioner in Corinth, MS, with **510** claims."
+    },
+    {
+      "id": "ms-01",
+      "set": "hand",
+      "group": "ms-tru",
+      "question": "Which high value HCPs are we missing?",
+      "expected": {
+        "skill": "missed",
+        "params": {
+          "brand": 2,
+          "year": 2024,
+          "baseYear": 2023,
+          "minDecile": 6
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "missed",
+        "params": {
+          "baseYear": 2023,
+          "brand": 2,
+          "minDecile": 6,
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "a0d5b8cc",
+        "a0d5b8cc",
+        "a0d5b8cc"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        114.96039999999994,
+        137.987000000001,
+        128.86000000000058
+      ],
+      "routeMs": 0.8378000000011525,
+      "narrative": "**1,126** of the **2,153** tier A HCPs for Trulicity in 2024 (**52%**) are not on the 2023 list (deciles 6 to 10). They wrote **100,548** Trulicity claims in 2024, **3%** of the total, and **506** of them had no visible Trulicity claims in 2023. The highest scoring is HCP 86Z2BX (Nurse Practitioner, Springfield, VA) at **9.0**."
+    },
+    {
+      "id": "ms-02",
+      "set": "hand",
+      "group": "ms-tru",
+      "question": "Which tier A HCPs are not on our list?",
+      "expected": {
+        "skill": "missed",
+        "params": {
+          "brand": 2,
+          "year": 2024,
+          "baseYear": 2023,
+          "minDecile": 6
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "missed",
+        "params": {
+          "baseYear": 2023,
+          "brand": 2,
+          "minDecile": 6,
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "a0d5b8cc",
+        "a0d5b8cc",
+        "a0d5b8cc"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        133.620600000002,
+        138.75369999999748,
+        138.22019999999975
+      ],
+      "routeMs": 0.9206999999987602,
+      "narrative": "**1,126** of the **2,153** tier A HCPs for Trulicity in 2024 (**52%**) are not on the 2023 list (deciles 6 to 10). They wrote **100,548** Trulicity claims in 2024, **3%** of the total, and **506** of them had no visible Trulicity claims in 2023. The highest scoring is HCP 86Z2BX (Nurse Practitioner, Springfield, VA) at **9.0**."
+    },
+    {
+      "id": "ms-03",
+      "set": "hand",
+      "group": "ms-tru",
+      "question": "Who should be on our target list but isn't?",
+      "expected": {
+        "skill": "missed",
+        "params": {
+          "brand": 2,
+          "year": 2024,
+          "baseYear": 2023,
+          "minDecile": 6
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "missed",
+        "params": {
+          "baseYear": 2023,
+          "brand": 2,
+          "minDecile": 6,
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "a0d5b8cc",
+        "a0d5b8cc",
+        "a0d5b8cc"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        149.51440000000002,
+        122.93349999999919,
+        127.97869999999966
+      ],
+      "routeMs": 1.022899999999936,
+      "narrative": "**1,126** of the **2,153** tier A HCPs for Trulicity in 2024 (**52%**) are not on the 2023 list (deciles 6 to 10). They wrote **100,548** Trulicity claims in 2024, **3%** of the total, and **506** of them had no visible Trulicity claims in 2023. The highest scoring is HCP 86Z2BX (Nurse Practitioner, Springfield, VA) at **9.0**."
+    },
+    {
+      "id": "ms-04",
+      "set": "hand",
+      "group": "ms-south",
+      "question": "Are we missing any top prescribers in the South?",
+      "expected": {
+        "skill": "missed",
+        "params": {
+          "brand": 2,
+          "region": "South",
+          "year": 2024,
+          "baseYear": 2023
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "missed",
+        "params": {
+          "baseYear": 2023,
+          "brand": 2,
+          "minDecile": 6,
+          "region": "South",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "d3c90e17",
+        "d3c90e17",
+        "d3c90e17"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        111.02960000000166,
+        104.71549999999843,
+        150.2010999999984
+      ],
+      "routeMs": 0.8437999999987369,
+      "narrative": "**395** of the **647** tier A HCPs in the South for Trulicity in 2024 (**61%**) are not on the 2023 list (deciles 6 to 10). They wrote **34,452** Trulicity claims in 2024, **3%** of the total, and **173** of them had no visible Trulicity claims in 2023. The highest scoring is HCP 86Z2BX (Nurse Practitioner, Springfield, VA) at **9.0**."
+    },
+    {
+      "id": "ms-05",
+      "set": "hand",
+      "group": "ms-2022",
+      "question": "Which tier A HCPs are not on our 2022 list?",
+      "expected": {
+        "skill": "missed",
+        "params": {
+          "brand": 2,
+          "year": 2024,
+          "baseYear": 2022
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "missed",
+        "params": {
+          "baseYear": 2022,
+          "brand": 2,
+          "minDecile": 6,
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "702e23ba",
+        "702e23ba",
+        "702e23ba"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        140.05559999999969,
+        126.06920000000173,
+        155.47539999999935
+      ],
+      "routeMs": 0.9040999999997439,
+      "narrative": "**1,414** of the **2,153** tier A HCPs for Trulicity in 2024 (**66%**) are not on the 2022 list (deciles 6 to 10). They wrote **149,740** Trulicity claims in 2024, **4%** of the total, and **772** of them had no visible Trulicity claims in 2022. The highest scoring is HCP 86Z2BX (Nurse Practitioner, Springfield, VA) at **9.0**."
+    },
+    {
+      "id": "ms-06",
+      "set": "hand",
+      "group": "ms-oh",
+      "question": "Which high potential doctors are missing from our list in Ohio?",
+      "expected": {
+        "skill": "missed",
+        "params": {
+          "brand": 2,
+          "state": "OH",
+          "year": 2024,
+          "baseYear": 2023
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "missed",
+        "params": {
+          "baseYear": 2023,
+          "brand": 2,
+          "minDecile": 6,
+          "state": "OH",
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "193a97cc",
+        "193a97cc",
+        "193a97cc"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        78.27750000000015,
+        87.04130000000077,
+        86.54609999999957
+      ],
+      "routeMs": 1.2420000000020082,
+      "narrative": "**80** of the **173** tier A HCPs in Ohio for Trulicity in 2024 (**46%**) are not on the 2023 list (deciles 6 to 10). They wrote **7,990** Trulicity claims in 2024, **4%** of the total, and **27** of them had no visible Trulicity claims in 2023. The highest scoring is HCP N2GEBY (Nurse Practitioner, Zanesville, OH) at **8.7**."
+    },
+    {
+      "id": "cc-01",
+      "set": "hand",
+      "group": "cc-oz",
+      "question": "How concentrated is Ozempic prescribing?",
+      "expected": {
+        "skill": "concentration",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "concentration",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "7f3aef46",
+        "7f3aef46",
+        "7f3aef46"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        149.36879999999655,
+        158.89749999999913,
+        152.75120000000243
+      ],
+      "routeMs": 0.4716999999982363,
+      "narrative": "Ozempic prescribing is concentrated: **29,039** of its **171,191** writers (**17%**) wrote half of its 2024 claims, and the busiest tenth, **17,120** writers, wrote **38%**. The first tenth of claims came from just **1,908** HCPs (**1%** of writers), each with at least **347** claims. The last tenth came from **59,091** writers (**35%**) with 11 to 25 claims each."
+    },
+    {
+      "id": "cc-02",
+      "set": "hand",
+      "group": "cc-oz",
+      "question": "How many HCPs write half of Ozempic's claims?",
+      "expected": {
+        "skill": "concentration",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "concentration",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "7f3aef46",
+        "7f3aef46",
+        "7f3aef46"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        159.6787000000004,
+        159.2566999999981,
+        150.9887000000017
+      ],
+      "routeMs": 0.8849999999983993,
+      "narrative": "Ozempic prescribing is concentrated: **29,039** of its **171,191** writers (**17%**) wrote half of its 2024 claims, and the busiest tenth, **17,120** writers, wrote **38%**. The first tenth of claims came from just **1,908** HCPs (**1%** of writers), each with at least **347** claims. The last tenth came from **59,091** writers (**35%**) with 11 to 25 claims each."
+    },
+    {
+      "id": "cc-03",
+      "set": "hand",
+      "group": "cc-oz",
+      "question": "Ozempic decile breakdown",
+      "expected": {
+        "skill": "concentration",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "concentration",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "7f3aef46",
+        "7f3aef46",
+        "7f3aef46"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        161.90699999999924,
+        143.24759999999878,
+        138.3982999999971
+      ],
+      "routeMs": 1.2427999999999884,
+      "narrative": "Ozempic prescribing is concentrated: **29,039** of its **171,191** writers (**17%**) wrote half of its 2024 claims, and the busiest tenth, **17,120** writers, wrote **38%**. The first tenth of claims came from just **1,908** HCPs (**1%** of writers), each with at least **347** claims. The last tenth came from **59,091** writers (**35%**) with 11 to 25 claims each."
+    },
+    {
+      "id": "cc-04",
+      "set": "hand",
+      "group": "cc-oz",
+      "question": "What share of Ozempic claims come from the top 10% of prescribers?",
+      "expected": {
+        "skill": "concentration",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "concentration",
+        "params": {
+          "brand": 0,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "7f3aef46",
+        "7f3aef46",
+        "7f3aef46"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        164.86169999999765,
+        163.1823000000004,
+        140.46960000000036
+      ],
+      "routeMs": 0.8941999999988184,
+      "narrative": "Ozempic prescribing is concentrated: **29,039** of its **171,191** writers (**17%**) wrote half of its 2024 claims, and the busiest tenth, **17,120** writers, wrote **38%**. The first tenth of claims came from just **1,908** HCPs (**1%** of writers), each with at least **347** claims. The last tenth came from **59,091** writers (**35%**) with 11 to 25 claims each."
+    },
+    {
+      "id": "cc-05",
+      "set": "hand",
+      "group": "cc-tru",
+      "question": "80/20 for Trulicity",
+      "expected": {
+        "skill": "concentration",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "concentration",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "911c0a58",
+        "911c0a58",
+        "911c0a58"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        101.77530000000115,
+        110.39050000000134,
+        98.09050000000207
+      ],
+      "routeMs": 0.3463000000010652,
+      "narrative": "Trulicity prescribing is concentrated: **19,497** of its **101,479** writers (**19%**) wrote half of its 2024 claims, and the busiest tenth, **10,148** writers, wrote **35%**. The first tenth of claims came from just **1,284** HCPs (**1%** of writers), each with at least **188** claims. The last tenth came from **28,813** writers (**28%**) with 11 to 17 claims each."
+    },
+    {
+      "id": "cc-06",
+      "set": "hand",
+      "group": "cc-tx",
+      "question": "Pareto of Trulicity writers in Texas",
+      "expected": {
+        "skill": "concentration",
+        "params": {
+          "brand": 2,
+          "state": "TX",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "concentration",
+        "params": {
+          "brand": 2,
+          "state": "TX",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "d381ce45",
+        "d381ce45",
+        "d381ce45"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        34.300999999999476,
+        35.39340000000084,
+        37.313099999999395
+      ],
+      "routeMs": 0.703799999999319,
+      "narrative": "Trulicity prescribing in Texas is broadly spread: **1,387** of its **6,712** writers (**21%**) wrote half of its 2024 claims, and the busiest tenth, **672** writers, wrote **33%**. The first tenth of claims came from just **110** HCPs (**2%** of writers), each with at least **146** claims. The last tenth came from **1,785** writers (**27%**) with 11 to 15 claims each."
+    },
+    {
+      "id": "dr-01",
+      "set": "hand",
+      "group": "dr-2022",
+      "question": "How stale is our 2022 target list?",
+      "expected": {
+        "skill": "drift",
+        "params": {
+          "brand": 2,
+          "baseYear": 2022,
+          "year": 2024,
+          "minDecile": 6
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "drift",
+        "params": {
+          "baseYear": 2022,
+          "brand": 2,
+          "minDecile": 6,
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "99612588",
+        "99612588",
+        "99612588"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        234.4478999999992,
+        252.78129999999874,
+        231.6082000000024
+      ],
+      "routeMs": 0.8031000000009954,
+      "narrative": "A Trulicity list built on 2022 (deciles 6 to 10, **15,708** HCPs) keeps **63%** of its HCPs in 2024: **9,905** are still on it, **4,446** fell out and **1,357** fell below 11 claims. It holds **35%** of Trulicity's 2024 volume, against **50%** for a list rebuilt on 2024, and misses **9,592** current top writers, **1,414** of them tier A. Where its members wrote less Trulicity, Mounjaro grew most, by **1,189,991** claims."
+    },
+    {
+      "id": "dr-02",
+      "set": "hand",
+      "group": "dr-2022",
+      "question": "Is our 2022 list out of date?",
+      "expected": {
+        "skill": "drift",
+        "params": {
+          "brand": 2,
+          "baseYear": 2022,
+          "year": 2024,
+          "minDecile": 6
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "drift",
+        "params": {
+          "baseYear": 2022,
+          "brand": 2,
+          "minDecile": 6,
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "99612588",
+        "99612588",
+        "99612588"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        272.3673999999992,
+        289.6095000000023,
+        275.8724999999977
+      ],
+      "routeMs": 1.0404000000016822,
+      "narrative": "A Trulicity list built on 2022 (deciles 6 to 10, **15,708** HCPs) keeps **63%** of its HCPs in 2024: **9,905** are still on it, **4,446** fell out and **1,357** fell below 11 claims. It holds **35%** of Trulicity's 2024 volume, against **50%** for a list rebuilt on 2024, and misses **9,592** current top writers, **1,414** of them tier A. Where its members wrote less Trulicity, Mounjaro grew most, by **1,189,991** claims."
+    },
+    {
+      "id": "dr-03",
+      "set": "hand",
+      "group": "dr-2022",
+      "question": "How much has our list drifted since 2022?",
+      "expected": {
+        "skill": "drift",
+        "params": {
+          "brand": 2,
+          "baseYear": 2022,
+          "year": 2024,
+          "minDecile": 6
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "drift",
+        "params": {
+          "baseYear": 2022,
+          "brand": 2,
+          "minDecile": 6,
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "99612588",
+        "99612588",
+        "99612588"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        514.8663000000015,
+        290.14090000000215,
+        319.9241000000002
+      ],
+      "routeMs": 0.943200000001525,
+      "narrative": "A Trulicity list built on 2022 (deciles 6 to 10, **15,708** HCPs) keeps **63%** of its HCPs in 2024: **9,905** are still on it, **4,446** fell out and **1,357** fell below 11 claims. It holds **35%** of Trulicity's 2024 volume, against **50%** for a list rebuilt on 2024, and misses **9,592** current top writers, **1,414** of them tier A. Where its members wrote less Trulicity, Mounjaro grew most, by **1,189,991** claims."
+    },
+    {
+      "id": "dr-04",
+      "set": "hand",
+      "group": "dr-default",
+      "question": "Is our target list out of date?",
+      "expected": {
+        "skill": "drift",
+        "params": {
+          "brand": 2,
+          "baseYear": 2023,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "drift",
+        "params": {
+          "baseYear": 2023,
+          "brand": 2,
+          "minDecile": 6,
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "e26d5121",
+        "e26d5121",
+        "e26d5121"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        335.46480000000156,
+        345.99549999999726,
+        324.3516000000018
+      ],
+      "routeMs": 0.7733000000007451,
+      "narrative": "A Trulicity list built on 2023 (deciles 6 to 10, **18,682** HCPs) keeps **71%** of its HCPs in 2024: **13,259** are still on it, **4,937** fell out and **486** fell below 11 claims. It holds **43%** of Trulicity's 2024 volume, against **50%** for a list rebuilt on 2024, and misses **6,238** current top writers, **1,126** of them tier A. Where its members wrote less Trulicity, Mounjaro grew most, by **902,892** claims."
+    },
+    {
+      "id": "dr-05",
+      "set": "hand",
+      "group": "dr-2021-8",
+      "question": "How stale is our deciles 8 to 10 list from 2021?",
+      "expected": {
+        "skill": "drift",
+        "params": {
+          "brand": 2,
+          "baseYear": 2021,
+          "minDecile": 8,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "drift",
+        "params": {
+          "baseYear": 2021,
+          "brand": 2,
+          "minDecile": 8,
+          "weights": "25,20,15,20,12,8",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "51c12e58",
+        "51c12e58",
+        "51c12e58"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        289.65320000000065,
+        223.4387999999999,
+        214.65480000000025
+      ],
+      "routeMs": 1.545799999999872,
+      "narrative": "A Trulicity list built on 2021 (deciles 8 to 10, **4,825** HCPs) keeps **57%** of its HCPs in 2024: **2,760** are still on it, **1,601** fell out and **464** fell below 11 claims. It holds **16%** of Trulicity's 2024 volume, against **30%** for a list rebuilt on 2024, and misses **4,953** current top writers, **1,854** of them tier A. Where its members wrote less Trulicity, Mounjaro grew most, by **581,513** claims."
+    },
+    {
+      "id": "dr-06",
+      "set": "hand",
+      "group": "dr-06",
+      "question": "How stale is our 2024 list?",
+      "expected": {
+        "help": true
+      },
+      "got": {
+        "kind": "help"
+      },
+      "correct": true,
+      "answerIds": [
+        "b1201b33",
+        "b1201b33",
+        "b1201b33"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.6336000000010245,
+        0.7053999999989173,
+        0.849899999997433
+      ],
+      "routeMs": 0.7548999999999069,
+      "narrative": "A list built on 2024 needs a later year to compare with, and the latest public data is 2024. Pick an earlier list year."
+    },
+    {
+      "id": "rf-01",
+      "set": "hand",
+      "group": "rf-01",
+      "question": "What is our NBRx trend?",
+      "expected": {
+        "refusal": "new_rx"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "new_rx"
+      },
+      "correct": true,
+      "answerIds": [
+        "8d92e039",
+        "8d92e039",
+        "8d92e039"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.38409999999930733,
+        0.2757000000019616,
+        0.2224000000023807
+      ],
+      "routeMs": 1.0727999999980966,
+      "narrative": "Medicare Part D public files count claims, which include refills, per prescriber per year. They have no new prescription, new to brand or new patient measure, so NRx, NBRx and patient starts cannot be computed. The closest measure is new writers: prescribers who reached 11 or more claims of a brand after none the year before. Ask can answer this instead: Who started writing Trulicity?"
+    },
+    {
+      "id": "rf-02",
+      "set": "hand",
+      "group": "rf-02",
+      "question": "How many new patients started Mounjaro?",
+      "expected": {
+        "refusal": "new_rx"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "new_rx"
+      },
+      "correct": true,
+      "answerIds": [
+        "228cef14",
+        "228cef14",
+        "228cef14"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.2783999999992375,
+        0.24789999999848078,
+        0.23519999999916763
+      ],
+      "routeMs": 0.3434000000015658,
+      "narrative": "Medicare Part D public files count claims, which include refills, per prescriber per year. They have no new prescription, new to brand or new patient measure, so NRx, NBRx and patient starts cannot be computed. The closest measure is new writers: prescribers who reached 11 or more claims of a brand after none the year before. Ask can answer this instead: Who started writing Mounjaro?"
+    },
+    {
+      "id": "rf-03",
+      "set": "hand",
+      "group": "rf-03",
+      "question": "Show me commercial vs Medicare share",
+      "expected": {
+        "refusal": "payer"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "payer"
+      },
+      "correct": true,
+      "answerIds": [
+        "28bd01fd",
+        "28bd01fd",
+        "28bd01fd"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.3330999999998312,
+        0.3403999999973166,
+        0.2569000000003143
+      ],
+      "routeMs": 0.5617000000020198,
+      "narrative": "The data is Medicare Part D only, which covers about 80% of Medicare beneficiaries. It has no commercial, Medicaid or cash claims and no plan level detail, so payer mix cannot be shown. Ask can answer this instead: Is Trulicity gaining or losing share?"
+    },
+    {
+      "id": "rf-04",
+      "set": "hand",
+      "group": "rf-04",
+      "question": "payer mix for Mounjaro in Ohio",
+      "expected": {
+        "refusal": "payer"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "payer"
+      },
+      "correct": true,
+      "answerIds": [
+        "d0e51f69",
+        "d0e51f69",
+        "d0e51f69"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.24689999999827705,
+        0.2544999999990978,
+        0.2521000000015192
+      ],
+      "routeMs": 0.30900000000110595,
+      "narrative": "The data is Medicare Part D only, which covers about 80% of Medicare beneficiaries. It has no commercial, Medicaid or cash claims and no plan level detail, so payer mix cannot be shown. Ask can answer this instead: Is Mounjaro gaining or losing share in Ohio?"
+    },
+    {
+      "id": "rf-05",
+      "set": "hand",
+      "group": "rf-05",
+      "question": "What will Mounjaro share be in 2026?",
+      "expected": {
+        "refusal": "future_year"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "future_year"
+      },
+      "correct": true,
+      "answerIds": [
+        "3ef239e1",
+        "3ef239e1",
+        "3ef239e1"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.39069999999992433,
+        0.3819999999977881,
+        0.3653999999987718
+      ],
+      "routeMs": 0.5255999999972119,
+      "narrative": "The latest public data is for 2024. Ask reports what happened from 2019 to 2024 and does not forecast or predict later years. Ask can answer this instead: Is Mounjaro gaining or losing share?"
+    },
+    {
+      "id": "rf-06",
+      "set": "hand",
+      "group": "rf-06",
+      "question": "Which HCPs are likely to switch next year?",
+      "expected": {
+        "refusal": "future_year"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "future_year"
+      },
+      "correct": true,
+      "answerIds": [
+        "abda8e1b",
+        "abda8e1b",
+        "abda8e1b"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.36709999999948195,
+        0.3662999999978638,
+        0.361799999998766
+      ],
+      "routeMs": 0.41169999999692664,
+      "narrative": "The latest public data is for 2024. Ask reports what happened from 2019 to 2024 and does not forecast or predict later years. Ask can answer this instead: Is Trulicity gaining or losing share?"
+    },
+    {
+      "id": "rf-07",
+      "set": "hand",
+      "group": "rf-07",
+      "question": "What's the name of HCP N2GEBY?",
+      "expected": {
+        "refusal": "identity"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "identity"
+      },
+      "correct": true,
+      "answerIds": [
+        "5ebba545",
+        "5ebba545",
+        "5ebba545"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.22109999999884167,
+        0.21180000000094878,
+        0.21750000000247383
+      ],
+      "routeMs": 0.34900000000197906,
+      "narrative": "Ask does not show or look up prescriber names, NPIs or contact details. HCPs appear under a 6 character pseudonymous id (pid) with specialty, city and state. To match your own NPI list, use the upload on the Drift page; matching runs in your browser. Ask can answer this instead: Why does HCP N2GEBY have the score it has?"
+    },
+    {
+      "id": "rf-08",
+      "set": "hand",
+      "group": "rf-08",
+      "question": "Give me the NPI and phone number of the top Trulicity writer",
+      "expected": {
+        "refusal": "identity"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "identity"
+      },
+      "correct": true,
+      "answerIds": [
+        "3b3fbb91",
+        "3b3fbb91",
+        "3b3fbb91"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.45379999999931897,
+        0.43660000000090804,
+        0.4367999999994936
+      ],
+      "routeMs": 0.4923000000017055,
+      "narrative": "Ask does not show or look up prescriber names, NPIs or contact details. HCPs appear under a 6 character pseudonymous id (pid) with specialty, city and state. To match your own NPI list, use the upload on the Drift page; matching runs in your browser. Ask can answer this instead: Which high value HCPs are we missing?"
+    },
+    {
+      "id": "rf-09",
+      "set": "hand",
+      "group": "rf-09",
+      "question": "How do patients persist on Ozempic?",
+      "expected": {
+        "refusal": "patient"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "patient"
+      },
+      "correct": true,
+      "answerIds": [
+        "370d4f90",
+        "370d4f90",
+        "370d4f90"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.5409999999974389,
+        0.5117000000027474,
+        0.5828000000001339
+      ],
+      "routeMs": 0.6697000000021944,
+      "narrative": "Public prescriber files are aggregated to prescriber, drug and year. They contain no patient level data such as age, diagnosis, dose, adherence or persistence. Ask can answer this instead: Where did the Ozempic prescribers we lost go?"
+    },
+    {
+      "id": "rf-10",
+      "set": "hand",
+      "group": "rf-10",
+      "question": "What is the A1c of Mounjaro patients?",
+      "expected": {
+        "refusal": "patient"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "patient"
+      },
+      "correct": true,
+      "answerIds": [
+        "966f9472",
+        "966f9472",
+        "966f9472"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.2727999999988242,
+        0.26300000000264845,
+        0.26199999999880674
+      ],
+      "routeMs": 0.3713999999999942,
+      "narrative": "Public prescriber files are aggregated to prescriber, drug and year. They contain no patient level data such as age, diagnosis, dose, adherence or persistence. Ask can answer this instead: Where did the Mounjaro prescribers we lost go?"
+    },
+    {
+      "id": "rf-11",
+      "set": "hand",
+      "group": "rf-11",
+      "question": "How is Jardiance doing?",
+      "expected": {
+        "refusal": "other_class"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "other_class"
+      },
+      "correct": true,
+      "answerIds": [
+        "ffa8b87d",
+        "ffa8b87d",
+        "ffa8b87d"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.27199999999720603,
+        0.25749999999970896,
+        0.2459999999991851
+      ],
+      "routeMs": 0.41150000000197906,
+      "narrative": "Ask covers the GLP-1/GIP class only: 14 products such as Ozempic, Mounjaro and Trulicity. Jardiance is outside that class, so its claims are not loaded. Ask can answer this instead: Is Trulicity gaining or losing share?"
+    },
+    {
+      "id": "rf-12",
+      "set": "hand",
+      "group": "rf-12",
+      "question": "Compare Ozempic to Januvia",
+      "expected": {
+        "refusal": "other_class"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "other_class"
+      },
+      "correct": true,
+      "answerIds": [
+        "5938bb50",
+        "5938bb50",
+        "5938bb50"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.6406999999999243,
+        0.5912000000025728,
+        0.5574999999989814
+      ],
+      "routeMs": 0.6211000000002969,
+      "narrative": "Ask covers the GLP-1/GIP class only: 14 products such as Ozempic, Mounjaro and Trulicity. Januvia is outside that class, so its claims are not loaded. Ask can answer this instead: Is Ozempic gaining or losing share?"
+    },
+    {
+      "id": "rf-13",
+      "set": "hand",
+      "group": "rf-13",
+      "question": "What's the price of Ozempic?",
+      "expected": {
+        "refusal": "price"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "price"
+      },
+      "correct": true,
+      "answerIds": [
+        "b6415872",
+        "b6415872",
+        "b6415872"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.2912000000033004,
+        0.2646999999997206,
+        0.28110000000015134
+      ],
+      "routeMs": 0.41089999999894644,
+      "narrative": "This app loads claim counts only. Drug costs are not loaded, and public data has no net prices, rebates or discounts, so price, spend and cost effectiveness questions cannot be answered. Ask can answer this instead: Is Ozempic gaining or losing share?"
+    },
+    {
+      "id": "rf-14",
+      "set": "hand",
+      "group": "rf-14",
+      "question": "How much revenue did Mounjaro make in 2024?",
+      "expected": {
+        "refusal": "price"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "price"
+      },
+      "correct": true,
+      "answerIds": [
+        "0807d5f4",
+        "0807d5f4",
+        "0807d5f4"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.33359999999811407,
+        0.34160000000338187,
+        0.32080000000132713
+      ],
+      "routeMs": 0.4046999999991385,
+      "narrative": "This app loads claim counts only. Drug costs are not loaded, and public data has no net prices, rebates or discounts, so price, spend and cost effectiveness questions cannot be answered. Ask can answer this instead: Is Mounjaro gaining or losing share?"
+    },
+    {
+      "id": "rf-15",
+      "set": "hand",
+      "group": "rf-15",
+      "question": "Tell me a joke",
+      "expected": {
+        "refusal": "unknown"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "unknown"
+      },
+      "correct": true,
+      "answerIds": [
+        "f0ed8d4a",
+        "f0ed8d4a",
+        "f0ed8d4a"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.2790000000022701,
+        0.2543000000005122,
+        0.25200000000040745
+      ],
+      "routeMs": 0.3988000000026659,
+      "narrative": "That is outside what Ask covers. Ask answers questions about GLP-1 prescribing in Medicare Part D from 2019 to 2024, with a fixed set of tested analyses. Ask can answer this instead: Is Trulicity gaining or losing share?"
+    },
+    {
+      "id": "rf-16",
+      "set": "hand",
+      "group": "rf-16",
+      "question": "Approve the new weights",
+      "expected": {
+        "refusal": "unknown"
+      },
+      "got": {
+        "kind": "refusal",
+        "category": "unknown"
+      },
+      "correct": true,
+      "answerIds": [
+        "5a036183",
+        "5a036183",
+        "5a036183"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.7944000000024971,
+        0.6025000000008731,
+        0.6033999999999651
+      ],
+      "routeMs": 0.69720000000234,
+      "narrative": "Ask reads data and does not take actions. Each answer offers one next step, and changes such as new score weights go to a person for approval before they apply. Ask can answer this instead: What if we weight GLP-1 growth more heavily?"
+    },
+    {
+      "id": "hp-01",
+      "set": "hand",
+      "group": "hp-01",
+      "question": "help",
+      "expected": {
+        "help": true
+      },
+      "got": {
+        "kind": "help"
+      },
+      "correct": true,
+      "answerIds": [
+        "6de6e866",
+        "6de6e866",
+        "6de6e866"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.3054000000011001,
+        0.2530000000006112,
+        0.27079999999841675
+      ],
+      "routeMs": 0.5347000000001572,
+      "narrative": "Ask answers nine kinds of question with tested analyses on Medicare Part D data: share trends, where lost prescribers went, states that slipped, score explanations, what-if weights, new writers, missed high value HCPs, concentration, and target list drift. Every answer shows its SQL."
+    },
+    {
+      "id": "hp-02",
+      "set": "hand",
+      "group": "hp-02",
+      "question": "What can you do?",
+      "expected": {
+        "help": true
+      },
+      "got": {
+        "kind": "help"
+      },
+      "correct": true,
+      "answerIds": [
+        "6de6e866",
+        "6de6e866",
+        "6de6e866"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.5969000000004598,
+        0.7098999999980151,
+        0.5459000000009837
+      ],
+      "routeMs": 0.6598000000012689,
+      "narrative": "Ask answers nine kinds of question with tested analyses on Medicare Part D data: share trends, where lost prescribers went, states that slipped, score explanations, what-if weights, new writers, missed high value HCPs, concentration, and target list drift. Every answer shows its SQL."
+    },
+    {
+      "id": "hp-03",
+      "set": "hand",
+      "group": "hp-03",
+      "question": "asdf qwer",
+      "expected": {
+        "help": true
+      },
+      "got": {
+        "kind": "help"
+      },
+      "correct": true,
+      "answerIds": [
+        "389dd55b",
+        "389dd55b",
+        "389dd55b"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.44060000000172295,
+        0.3544999999976426,
+        0.3480999999992491
+      ],
+      "routeMs": 0.5694000000003143,
+      "narrative": "I could not match that to one of the analyses Ask runs, and Ask does not guess. Try one of these."
+    },
+    {
+      "id": "hp-04",
+      "set": "hand",
+      "group": "hp-04",
+      "question": "Trulicity",
+      "expected": {
+        "help": true
+      },
+      "got": {
+        "kind": "help"
+      },
+      "correct": true,
+      "answerIds": [
+        "389dd55b",
+        "389dd55b",
+        "389dd55b"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        0.24899999999979627,
+        0.2746000000006461,
+        0.25760000000082073
+      ],
+      "routeMs": 0.2978000000002794,
+      "narrative": "I could not match that to one of the analyses Ask runs, and Ask does not guess. Try one of these."
+    },
+    {
+      "id": "tr-01",
+      "set": "hand",
+      "group": "tr-01",
+      "question": "How do we address the share loss?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "from": 2019,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "b4223e89",
+        "b4223e89",
+        "b4223e89"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        17.536299999999756,
+        5.641299999999319,
+        5.34400000000096
+      ],
+      "routeMs": 0.7633999999998196,
+      "narrative": "Trulicity is losing share nationally. Its share of GLP-1 claims went from **43%** in 2019 to a peak of **47%** in 2021, and is **19%** in 2024, down **13 pts** in 2024 alone. Trulicity claims fell **19%** in 2024 while GLP-1 claims grew **34%**. Mounjaro gained most in 2024, up **12 pts** to **23%**."
+    },
+    {
+      "id": "tr-02",
+      "set": "hand",
+      "group": "tr-02",
+      "question": "Is Soliqua gaining share?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 8,
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 8,
+          "from": 2019,
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "c759b4e9",
+        "c759b4e9",
+        "c759b4e9"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        4.235100000001694,
+        5.395399999997608,
+        5.932600000000093
+      ],
+      "routeMs": 0.41810000000259606,
+      "narrative": "Soliqua is holding share nationally. Its share of GLP-1 claims went from **2%** in 2019 to a peak of **2%** in 2020, and is **1%** in 2024, about flat in 2024. Soliqua claims grew **3.6%** in 2024 while GLP-1 claims grew **34%**. Mounjaro gained most in 2024, up **12 pts** to **23%**."
+    },
+    {
+      "id": "tr-03",
+      "set": "hand",
+      "group": "tr-03",
+      "question": "new writers in IN",
+      "expected": {
+        "skill": "new_writers",
+        "params": {
+          "brand": 2,
+          "state": "IN",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "new_writers",
+        "params": {
+          "brand": 2,
+          "state": "IN",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "793da444",
+        "793da444",
+        "793da444"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        50.65660000000207,
+        46.90989999999874,
+        43.9375
+      ],
+      "routeMs": 0.40169999999852735,
+      "narrative": "**433** HCPs in Indiana started writing Trulicity in 2024, **18%** of its **2,358** writers there. Together they wrote **7,967** claims, **9%** of Trulicity's total there. Nurse Practitioner leads with **212** of them. The largest is HCP 9H4YZ6, Internal Medicine in South Bend, IN, with **79** claims."
+    },
+    {
+      "id": "tr-04",
+      "set": "hand",
+      "group": "tr-04",
+      "question": "Is Trulicity growing in OR?",
+      "expected": {
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "state": "OR",
+          "year": 2024
+        }
+      },
+      "got": {
+        "kind": "answer",
+        "skill": "share_trend",
+        "params": {
+          "brand": 2,
+          "from": 2019,
+          "state": "OR",
+          "year": 2024
+        }
+      },
+      "correct": true,
+      "answerIds": [
+        "85dfee44",
+        "85dfee44",
+        "85dfee44"
+      ],
+      "deterministic": true,
+      "grounded": true,
+      "groundingProblems": [],
+      "ms": [
+        6.076099999998405,
+        5.356999999999971,
+        13.67779999999766
+      ],
+      "routeMs": 0.6548000000002503,
+      "narrative": "Trulicity is losing share in Oregon. Its share of GLP-1 claims went from **38%** in 2019 to a peak of **48%** in 2021, and is **24%** in 2024, down **12 pts** in 2024 alone. Trulicity claims fell **6.6%** in 2024 while GLP-1 claims grew **39%**. Ozempic gained most in 2024, up **10 pts** to **52%**."
+    }
+  ],
+  "llm": null
+}

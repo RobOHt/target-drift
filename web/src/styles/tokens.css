@@ -1,0 +1,184 @@
+/*
+ * Design tokens. Light theme only: dark text on light surfaces.
+ * Chart colors come from the dataviz reference palette and were checked with its validator
+ * (see docs/agents/ui.md). Text colors are AA on both the page and the card surface.
+ */
+:root {
+  color-scheme: light;
+
+  /* ---------- Surfaces and ink ---------- */
+  --page: #f5f6f8;
+  --surface: #ffffff;
+  --surface-sunken: #f0f2f5;
+  --surface-hover: #f3f5f8;
+  --surface-selected: #eaf1fc;
+  --border: #e1e4e8;
+  --border-strong: #c9ced6;
+  --border-focus: #1f63c6;
+  --control-border: #858d99; /* 3.35:1 on white, 3.1:1 on page: WCAG 1.4.11 for input boundaries */
+
+  --ink: #1a1d21;            /* 16.9:1 on white */
+  --ink-2: #545b66;          /* 6.85:1 on white, 6.34:1 on page */
+  --ink-3: #646b76;          /* 5.38:1 on white, 4.97:1 on page; smallest text color allowed */
+  --ink-inverse: #ffffff;
+  --ink-disabled: #9aa1ab;
+
+  /* ---------- Accent (interactive UI only, never data) ---------- */
+  --accent: #1f63c6;         /* 5.74:1 on white */
+  --accent-hover: #1a54a8;
+  --accent-active: #164790;
+  --accent-tint: #e8f0fc;
+  --accent-tint-strong: #d3e3fa;
+  --focus-ring: #1f63c6;
+
+  /* ---------- Feedback ---------- */
+  --positive-ink: #006c10;   /* success text, delta up good */
+  --negative-ink: #b42318;   /* delta down bad */
+  --warning-ink: #7a5200;
+  --info-bg: #eef4fd;
+  --info-border: #c8dbf6;
+  --warning-bg: #fdf6e6;
+  --warning-border: #f1d79c;
+  --danger-bg: #fdeeec;
+  --danger-border: #f3c3bd;
+  --neutral-bg: #f0f2f5;
+  --neutral-border: #dde1e6;
+
+  /* ---------- Chart chrome ---------- */
+  --chart-surface: #ffffff;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+  --chart-ink: #191919;
+  --chart-ink-2: #5f6670;    /* axis ticks, legend: 5.9:1 on white */
+  --chart-other: #a1a7b1;    /* folded "Other" series and de-emphasis */
+  --chart-emphasis: #3f4652; /* a selected brand without its own hue */
+  --chart-hover: rgba(26, 29, 33, 0.06);
+
+  /* Categorical slots (reference palette, light). Never use as text color. */
+  --cat-blue: #257de0;
+  --cat-orange: #f47230;
+  --cat-aqua: #00b894;
+  --cat-yellow: #f2a600;
+  --cat-magenta: #ee7fac;
+  --cat-green: #008a17;
+  --cat-violet: #6a4ce2;
+  --cat-red: #ec4647;
+
+  /* Products: fixed per product id, see web/src/lib/colors.ts */
+  --product-0: var(--cat-aqua);     /* Ozempic */
+  --product-1: var(--cat-red);      /* Mounjaro */
+  --product-2: var(--cat-blue);     /* Trulicity */
+  --product-3: var(--cat-green);    /* Rybelsus */
+  --product-4: var(--cat-yellow);   /* Victoza */
+  --product-6: var(--cat-magenta);  /* Bydureon */
+  --product-8: var(--cat-violet);   /* Soliqua */
+  --product-9: var(--cat-orange);   /* Xultophy */
+  --product-other: var(--chart-other);
+
+  /* Sequential (blue) and ordinal tiers (validated as an ordinal ramp) */
+  --seq-100: #cce3fd;
+  --seq-200: #9dc8f7;
+  --seq-300: #6aabf1;
+  --seq-400: #338ced;
+  --seq-500: #2370cd;
+  --seq-600: #1757ac;
+  --seq-700: #0e3d7e;
+  --tier-a: #0f4a96;
+  --tier-b: #2370cd;
+  --tier-c: #84b9f3;
+  --tier-d: #dfe4ea;
+
+  /* Diverging (blue for up, red for down, gray midpoint) */
+  --div-up-1: #cce3fd;
+  --div-up-2: #84b9f3;
+  --div-up-3: #2370cd;
+  --div-down-1: #fbd9d6;
+  --div-down-2: #f29b93;
+  --div-down-3: #c9302c;
+  --div-mid: #efefef;
+
+  /* Segment kinds: tinted tag, colored dot, dark text of the same family (all AA) */
+  --kind-risk: #dc3c3d;
+  --kind-risk-bg: #fdeceb;
+  --kind-risk-ink: #9f1f1f;
+  --kind-new: #257de0;
+  --kind-new-bg: #e8f1fc;
+  --kind-new-ink: #1d4f9e;
+  --kind-growth: #0aac23;
+  --kind-growth-bg: #e7f6ea;
+  --kind-growth-ink: #0b6b2b;
+  --kind-opportunity: #6a4ce2;
+  --kind-opportunity-bg: #f0ecfd;
+  --kind-opportunity-ink: #5531c4;
+  --kind-watch: #6b7c93;
+  --kind-watch-bg: #edf1f6;
+  --kind-watch-ink: #3b4a5e;
+  --kind-none: #a1a7b1;
+  --kind-none-bg: #f0f2f5;
+  --kind-none-ink: #545b66;
+
+  /* ---------- Type ---------- */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, Menlo, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+  --fs-3xl: 28px;
+  --fs-hero: 48px;
+  --lh-tight: 1.25;
+  --lh: 1.5;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* ---------- Space, radius, elevation ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 12px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-2: 0 4px 12px rgba(16, 24, 40, 0.10), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-3: 0 16px 40px rgba(16, 24, 40, 0.18), 0 2px 6px rgba(16, 24, 40, 0.08);
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+
+  /* ---------- Layout ---------- */
+  --content-max: 1440px;
+  --gutter: var(--sp-6);
+  --control-h: 32px;
+  --control-h-sm: 28px;
+  --topbar-h: 56px;
+  --z-sticky: 10;
+  --z-popover: 40;
+  --z-drawer: 50;
+  --z-tooltip: 60;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --gutter: var(--sp-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+  }
+}

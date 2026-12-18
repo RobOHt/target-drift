@@ -134,6 +134,14 @@ Rank HCPs as of year T (features T vs T-1) and measure T+1 outcomes, for T = 202
 
 Performance budgets in the browser (single thread, the measured laptop): building features for (B, Y) under 1.5 s; a call plan page under 300 ms; a scenario under 1 s; any Ask answer under 1.5 s.
 
+Tables after `loadTables` (`src/engine/load.ts`): `fact`, `hcp`, `geo`, `products(product_id, name, molecule, maker)`.
+
+Feature table, built by `ensureFeatures(B, Y)`, named `feat_b{B}_y{Y}` (for example `feat_b2_y2024`), one row per HCP in the universe U(Y), with exactly these columns (snake case of `HcpFeatures`), so Ask skills can query it through `engine.sql()`:
+
+`hcp_id, pid, specialty, specialty_group, city, state, region, b1, b0, c1, c0, s1, s0, ds, top_gainer, top_gainer_k0, top_gainer_k1, top_loser, top_loser_k0, top_loser_k1, lead_product, lead_share, segment, f_brand_volume, f_brand_trend, f_brand_share, f_class_volume, f_switch_opportunity, f_class_growth, class_volume_pct, new_writer_level`
+
+Counts and claims are INTEGER, ratios and factors DOUBLE, `top_gainer`, `top_loser`, `lead_product` INTEGER or NULL, `segment` and `new_writer_level` VARCHAR. Score, tier and priority are not stored, because they depend on weights; `sql.ts` exports `scoreExpr(weights)`, `tierExpr(scoreSql)` and `priorityExpr(scoreSql)` so every caller computes them the same way.
+
 ## 5. Ask (`src/advisor`)
 
 `ask(engine, question, context)` returns an `Answer` (types in `src/engine/types.ts`). Pipeline: normalize, detect out of scope, extract entities (products, states, regions, years, specialties, pid, factors), score intents, build a `SkillCall { skill, params }`, run the skill through the engine, compose the narrative from the result. No language model in the decision path; the eval compares one offline.

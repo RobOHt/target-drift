@@ -16,7 +16,8 @@ Prescriber names and NPIs are never written. Each HCP gets a stable pseudonymous
 npi_hash = first 16 hex chars of sha256(SALT + ":" + npi) so a user can match their own NPI list
 in the browser without the shipped data containing NPIs.
 
-Usage: python -I pipeline/build_data.py [--raw data/raw] [--out web/public/data]
+Usage: python -I pipeline/build_data.py [--raw data/raw] [--out web/public/data] [--years 2019,...,2024]
+From Python (the tests do this): build(raw, out, years) returns meta.
 """
 import argparse
 import csv
@@ -27,10 +28,9 @@ import json
 import os
 import sys
 from collections import Counter, defaultdict
+from typing import Sequence
 
 import duckdb
-
-sys.stdout.reconfigure(encoding="utf-8")
 
 SALT = "target-drift-v1"
 YEARS = [2019, 2020, 2021, 2022, 2023, 2024]
@@ -128,11 +128,19 @@ def file_sha256(path: str) -> str:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default="data/raw")
     ap.add_argument("--out", default="web/public/data")
+    ap.add_argument("--years", default=",".join(map(str, YEARS)), help="comma separated data years")
     a = ap.parse_args()
-    os.makedirs(a.out, exist_ok=True)
+    build(a.raw, a.out, [int(y) for y in a.years.split(",") if y.strip()])
+
+
+def build(raw: str = "data/raw", out: str = "web/public/data", years: Sequence[int] = YEARS) -> dict:
+    """Build the shipped files from raw into out for the given data years; returns meta."""
+    years = list(years)
+    os.makedirs(out, exist_ok=True)
 
     # 1. Read prescriber x brand x year rows, map brands to products, keep the latest attributes per NPI.
     agg = defaultdict(int)  # (npi, year, product) -> claims
@@ -140,8 +148,8 @@ def main() -> None:
     raw_rows = Counter()
     raw_claims = Counter()
     unknown_brands = Counter()
-    for year in YEARS:
-        path = os.path.join(a.raw, "partd", f"partd_prov_drug_{year}.ndjson.gz")
+    for year in years:
+        path = os.path.join(raw, "partd", f"partd_prov_drug_{year}.ndjson.gz")
         with gzip.open(path, "rt", encoding="utf-8") as f:
             for line in f:
                 if not line.strip():
@@ -221,8 +229,8 @@ def main() -> None:
     # Unsuppressed national and state totals from the Geography and Drug files.
     geo_rows = []
     state_by_name = {v: k for k, v in STATE_NAME.items()}
-    for year in YEARS:
-        path = os.path.join(a.raw, "geo", f"geo_{year}.csv")
+    for year in years:
+        path = os.path.join(raw, "geo", f"geo_{year}.csv")
         with open(path, encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f):
                 if r["Gnrc_Name"] not in GLP1_GENERICS:
@@ -247,10 +255,10 @@ def main() -> None:
     con.execute("""CREATE TABLE geo2 AS SELECT level, state, "year"::USMALLINT AS "year", product_id::UTINYINT AS product_id,
                    sum(claims)::UINTEGER AS claims, sum(prescribers)::UINTEGER AS prescribers FROM geo_df GROUP BY ALL""")
 
-    fact_path = os.path.join(a.out, "fact.parquet")
-    hcp_path = os.path.join(a.out, "hcp.parquet")
-    npi_hash_path = os.path.join(a.out, "npi_hash.parquet")
-    geo_path = os.path.join(a.out, "geo.parquet")
+    fact_path = os.path.join(out, "fact.parquet")
+    hcp_path = os.path.join(out, "hcp.parquet")
+    npi_hash_path = os.path.join(out, "npi_hash.parquet")
+    geo_path = os.path.join(out, "geo.parquet")
     con.execute(f"COPY (SELECT * FROM fact ORDER BY product_id, year, hcp_id) TO '{fact_path}' "
                 "(FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 122880)")
     con.execute(f"COPY (SELECT * EXCLUDE (npi_hash) FROM hcp ORDER BY hcp_id) TO '{hcp_path}' "
@@ -269,12 +277,12 @@ def main() -> None:
         assert got == claims, (year, product, got, claims)
     assert con.execute("SELECT count(DISTINCT pid) = count(*) FROM hcp").fetchone()[0]
     assert con.execute("SELECT count(*) FROM fact WHERE claims < 11").fetchone()[0] == 0
-    pull = json.load(open(os.path.join(a.raw, "partd", "pull_summary.json"), encoding="utf-8"))
+    pull = json.load(open(os.path.join(raw, "partd", "pull_summary.json"), encoding="utf-8"))
     for y in pull["years"]:
         assert raw_rows[y["year"]] == y["found_rows"], (y["year"], raw_rows[y["year"]], y["found_rows"])
 
     years_meta = []
-    for year in YEARS:
+    for year in years:
         r = con.execute("SELECT count(*), sum(claims), count(DISTINCT hcp_id) FROM fact WHERE year = ?",
                         [year]).fetchone()
         nat = con.execute("SELECT sum(claims) FROM geo2 WHERE level = 'national' AND year = ?", [year]).fetchone()[0]
@@ -285,7 +293,7 @@ def main() -> None:
     products_meta = []
     for i, (name, molecule, maker, form) in enumerate(PRODUCTS):
         by_year = {}
-        for year in YEARS:
+        for year in years:
             hcp_claims = con.execute("SELECT coalesce(sum(claims), 0) FROM fact WHERE year=? AND product_id=?",
                                      [year, i]).fetchone()[0]
             nat = con.execute("SELECT coalesce(sum(claims), 0) FROM geo2 WHERE level='national' AND year=? "
@@ -307,8 +315,8 @@ def main() -> None:
         "version": version,
         "builtAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "salt": SALT,
-        "years": YEARS,
-        "latestYear": YEARS[-1],
+        "years": years,
+        "latestYear": years[-1],
         "rows": n_fact,
         "hcps": len(hcps),
         "files": files,
@@ -336,11 +344,12 @@ def main() -> None:
             },
         },
     }
-    with open(os.path.join(a.out, "meta.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
     print(json.dumps({"rows": n_fact, "hcps": len(hcps), "files": files, "version": version}, indent=1))
     print("coverage by year:", [(y["year"], y["coverage"]) for y in years_meta])
     print("specialty groups:", spec_meta)
+    return meta
 
 
 if __name__ == "__main__":
