@@ -1,0 +1,37 @@
+{
+  "name": "target-drift",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "How fast a static HCP target list goes stale, measured on 1.47M real Medicare Part D rows in your browser, with a call plan, a score you can take apart and an answer panel that shows its SQL. Independent demo.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --config web/vite.config.ts",
+    "build": "vite build --config web/vite.config.ts",
+    "preview": "vite preview --config web/vite.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "eval": "tsx eval/run.ts",
+    "ci": "bash scripts/ci.sh",
+    "deploy": "bash scripts/deploy.sh"
+  },
+  "dependencies": {
+    "@duckdb/duckdb-wasm": "1.33.1-dev136.0",
+    "@tanstack/react-virtual": "3.15.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@duckdb/node-api": "2.0.1-r.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

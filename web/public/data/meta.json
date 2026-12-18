@@ -1,0 +1,1017 @@
+{
+ "version": "876655ff1a5b",
+ "builtAt": "2026-12-18T03:54:33Z",
+ "salt": "target-drift-v1",
+ "years": [
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024
+ ],
+ "latestYear": 2024,
+ "rows": 1439897,
+ "hcps": 253669,
+ "files": {
+  "fact.parquet": {
+   "bytes": 5193630,
+   "sha256": "259b884efa24196e39d3dbbebf3e0b85b807b3001c886b739eed87aceaba5d7d"
+  },
+  "hcp.parquet": {
+   "bytes": 2110961,
+   "sha256": "bd7f81ef769d77ac0142d76eb6ffc47f5e06d4b1f48848c9aa2256595dd446d9"
+  },
+  "npi_hash.parquet": {
+   "bytes": 3139956,
+   "sha256": "4bd117685ea1410ac8bc5b54515577433a130da86d79b76f3739d64b04056385"
+  },
+  "geo.parquet": {
+   "bytes": 15521,
+   "sha256": "d0ad3d1ceb035b1292544a91a1b212ab9ced36d635dde650825b869b35bdf108"
+  }
+ },
+ "yearsDetail": [
+  {
+   "year": 2019,
+   "rows": 115307,
+   "claims": 3721129,
+   "hcps": 72055,
+   "nationalClaims": 4948180,
+   "coverage": 0.752,
+   "rawRows": 123888
+  },
+  {
+   "year": 2020,
+   "rows": 145438,
+   "claims": 4868661,
+   "hcps": 87806,
+   "nationalClaims": 6246865,
+   "coverage": 0.7794,
+   "rawRows": 152357
+  },
+  {
+   "year": 2021,
+   "rows": 176478,
+   "claims": 6310506,
+   "hcps": 104346,
+   "nationalClaims": 7938736,
+   "coverage": 0.7949,
+   "rawRows": 180863
+  },
+  {
+   "year": 2022,
+   "rows": 227277,
+   "claims": 8534110,
+   "hcps": 129609,
+   "nationalClaims": 10404638,
+   "coverage": 0.8202,
+   "rawRows": 230236
+  },
+  {
+   "year": 2023,
+   "rows": 348832,
+   "claims": 14291710,
+   "hcps": 172016,
+   "nationalClaims": 16547277,
+   "coverage": 0.8637,
+   "rawRows": 351240
+  },
+  {
+   "year": 2024,
+   "rows": 426565,
+   "claims": 19809313,
+   "hcps": 199955,
+   "nationalClaims": 22156331,
+   "coverage": 0.8941,
+   "rawRows": 426932
+  }
+ ],
+ "products": [
+  {
+   "id": 0,
+   "name": "Ozempic",
+   "molecule": "Semaglutide",
+   "maker": "Novo Nordisk",
+   "form": "injectable",
+   "brands": [
+    "Ozempic"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 387438,
+     "nationalClaims": 523451
+    },
+    "2020": {
+     "claims": 996503,
+     "nationalClaims": 1203976
+    },
+    "2021": {
+     "claims": 1703541,
+     "nationalClaims": 2015882
+    },
+    "2022": {
+     "claims": 2976893,
+     "nationalClaims": 3410067
+    },
+    "2023": {
+     "claims": 6416007,
+     "nationalClaims": 6925667
+    },
+    "2024": {
+     "claims": 9930484,
+     "nationalClaims": 10413554
+    }
+   }
+  },
+  {
+   "id": 1,
+   "name": "Mounjaro",
+   "molecule": "Tirzepatide",
+   "maker": "Eli Lilly",
+   "form": "injectable",
+   "brands": [
+    "Mounjaro"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2020": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2021": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2022": {
+     "claims": 39468,
+     "nationalClaims": 121050
+    },
+    "2023": {
+     "claims": 1521598,
+     "nationalClaims": 1820883
+    },
+    "2024": {
+     "claims": 4694896,
+     "nationalClaims": 5103556
+    }
+   }
+  },
+  {
+   "id": 2,
+   "name": "Trulicity",
+   "molecule": "Dulaglutide",
+   "maker": "Eli Lilly",
+   "form": "injectable",
+   "brands": [
+    "Trulicity"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 1849035,
+     "nationalClaims": 2138205
+    },
+    "2020": {
+     "claims": 2486752,
+     "nationalClaims": 2822715
+    },
+    "2021": {
+     "claims": 3313160,
+     "nationalClaims": 3703271
+    },
+    "2022": {
+     "claims": 4174280,
+     "nationalClaims": 4609369
+    },
+    "2023": {
+     "claims": 4851616,
+     "nationalClaims": 5313751
+    },
+    "2024": {
+     "claims": 3816376,
+     "nationalClaims": 4303409
+    }
+   }
+  },
+  {
+   "id": 3,
+   "name": "Rybelsus",
+   "molecule": "Semaglutide",
+   "maker": "Novo Nordisk",
+   "form": "oral",
+   "brands": [
+    "Rybelsus"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 0,
+     "nationalClaims": 400
+    },
+    "2020": {
+     "claims": 22397,
+     "nationalClaims": 68082
+    },
+    "2021": {
+     "claims": 218708,
+     "nationalClaims": 367757
+    },
+    "2022": {
+     "claims": 457989,
+     "nationalClaims": 686142
+    },
+    "2023": {
+     "claims": 755052,
+     "nationalClaims": 1074653
+    },
+    "2024": {
+     "claims": 899704,
+     "nationalClaims": 1251182
+    }
+   }
+  },
+  {
+   "id": 4,
+   "name": "Victoza",
+   "molecule": "Liraglutide",
+   "maker": "Novo Nordisk",
+   "form": "injectable",
+   "brands": [
+    "Victoza",
+    "Victoza 2-Pak",
+    "Victoza 3-Pak"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 1085898,
+     "nationalClaims": 1578130
+    },
+    "2020": {
+     "claims": 951951,
+     "nationalClaims": 1441017
+    },
+    "2021": {
+     "claims": 750962,
+     "nationalClaims": 1234578
+    },
+    "2022": {
+     "claims": 569902,
+     "nationalClaims": 1032125
+    },
+    "2023": {
+     "claims": 425747,
+     "nationalClaims": 867399
+    },
+    "2024": {
+     "claims": 71722,
+     "nationalClaims": 289496
+    }
+   }
+  },
+  {
+   "id": 5,
+   "name": "Liraglutide (generic)",
+   "molecule": "Liraglutide",
+   "maker": "Generic",
+   "form": "injectable",
+   "brands": [
+    "Liraglutide"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2020": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2021": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2022": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2023": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2024": {
+     "claims": 14832,
+     "nationalClaims": 62242
+    }
+   }
+  },
+  {
+   "id": 6,
+   "name": "Bydureon",
+   "molecule": "Exenatide ER",
+   "maker": "AstraZeneca",
+   "form": "injectable",
+   "brands": [
+    "Bydureon",
+    "Bydureon Bcise",
+    "Bydureon Pen"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 300808,
+     "nationalClaims": 505033
+    },
+    "2020": {
+     "claims": 283432,
+     "nationalClaims": 474874
+    },
+    "2021": {
+     "claims": 186870,
+     "nationalClaims": 370954
+    },
+    "2022": {
+     "claims": 160802,
+     "nationalClaims": 277644
+    },
+    "2023": {
+     "claims": 109771,
+     "nationalClaims": 212712
+    },
+    "2024": {
+     "claims": 85420,
+     "nationalClaims": 178845
+    }
+   }
+  },
+  {
+   "id": 7,
+   "name": "Byetta",
+   "molecule": "Exenatide",
+   "maker": "AstraZeneca",
+   "form": "injectable",
+   "brands": [
+    "Byetta"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 15483,
+     "nationalClaims": 52880
+    },
+    "2020": {
+     "claims": 11261,
+     "nationalClaims": 39793
+    },
+    "2021": {
+     "claims": 7293,
+     "nationalClaims": 28345
+    },
+    "2022": {
+     "claims": 3549,
+     "nationalClaims": 19590
+    },
+    "2023": {
+     "claims": 2699,
+     "nationalClaims": 14038
+    },
+    "2024": {
+     "claims": 1865,
+     "nationalClaims": 11706
+    }
+   }
+  },
+  {
+   "id": 8,
+   "name": "Soliqua",
+   "molecule": "Insulin glargine/lixisenatide",
+   "maker": "Sanofi",
+   "form": "injectable",
+   "brands": [
+    "Soliqua 100-33"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 56719,
+     "nationalClaims": 98942
+    },
+    "2020": {
+     "claims": 85558,
+     "nationalClaims": 137170
+    },
+    "2021": {
+     "claims": 103938,
+     "nationalClaims": 163582
+    },
+    "2022": {
+     "claims": 128113,
+     "nationalClaims": 198032
+    },
+    "2023": {
+     "claims": 183701,
+     "nationalClaims": 263697
+    },
+    "2024": {
+     "claims": 189307,
+     "nationalClaims": 273306
+    }
+   }
+  },
+  {
+   "id": 9,
+   "name": "Xultophy",
+   "molecule": "Insulin degludec/liraglutide",
+   "maker": "Novo Nordisk",
+   "form": "injectable",
+   "brands": [
+    "Xultophy 100-3.6"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 25706,
+     "nationalClaims": 51066
+    },
+    "2020": {
+     "claims": 30778,
+     "nationalClaims": 59167
+    },
+    "2021": {
+     "claims": 25991,
+     "nationalClaims": 54224
+    },
+    "2022": {
+     "claims": 23102,
+     "nationalClaims": 50551
+    },
+    "2023": {
+     "claims": 25493,
+     "nationalClaims": 54309
+    },
+    "2024": {
+     "claims": 28517,
+     "nationalClaims": 57192
+    }
+   }
+  },
+  {
+   "id": 10,
+   "name": "Adlyxin",
+   "molecule": "Lixisenatide",
+   "maker": "Sanofi",
+   "form": "injectable",
+   "brands": [
+    "Adlyxin"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 42,
+     "nationalClaims": 73
+    },
+    "2020": {
+     "claims": 29,
+     "nationalClaims": 71
+    },
+    "2021": {
+     "claims": 43,
+     "nationalClaims": 116
+    },
+    "2022": {
+     "claims": 12,
+     "nationalClaims": 68
+    },
+    "2023": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2024": {
+     "claims": 0,
+     "nationalClaims": 0
+    }
+   }
+  },
+  {
+   "id": 11,
+   "name": "Wegovy",
+   "molecule": "Semaglutide",
+   "maker": "Novo Nordisk",
+   "form": "injectable",
+   "brands": [
+    "Wegovy"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2020": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2021": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2022": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2023": {
+     "claims": 26,
+     "nationalClaims": 142
+    },
+    "2024": {
+     "claims": 76176,
+     "nationalClaims": 211490
+    }
+   }
+  },
+  {
+   "id": 12,
+   "name": "Zepbound",
+   "molecule": "Tirzepatide",
+   "maker": "Eli Lilly",
+   "form": "injectable",
+   "brands": [
+    "Zepbound"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2020": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2021": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2022": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2023": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2024": {
+     "claims": 14,
+     "nationalClaims": 353
+    }
+   }
+  },
+  {
+   "id": 13,
+   "name": "Saxenda",
+   "molecule": "Liraglutide",
+   "maker": "Novo Nordisk",
+   "form": "injectable",
+   "brands": [
+    "Saxenda"
+   ],
+   "byYear": {
+    "2019": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2020": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2021": {
+     "claims": 0,
+     "nationalClaims": 27
+    },
+    "2022": {
+     "claims": 0,
+     "nationalClaims": 0
+    },
+    "2023": {
+     "claims": 0,
+     "nationalClaims": 26
+    },
+    "2024": {
+     "claims": 0,
+     "nationalClaims": 0
+    }
+   }
+  }
+ ],
+ "states": [
+  {
+   "code": "AE",
+   "name": "Armed Forces Europe",
+   "region": "Other",
+   "hcps": 7
+  },
+  {
+   "code": "AK",
+   "name": "Alaska",
+   "region": "West",
+   "hcps": 624
+  },
+  {
+   "code": "AL",
+   "name": "Alabama",
+   "region": "South",
+   "hcps": 3872
+  },
+  {
+   "code": "AP",
+   "name": "Armed Forces Pacific",
+   "region": "Other",
+   "hcps": 8
+  },
+  {
+   "code": "AR",
+   "name": "Arkansas",
+   "region": "South",
+   "hcps": 2673
+  },
+  {
+   "code": "AZ",
+   "name": "Arizona",
+   "region": "West",
+   "hcps": 5139
+  },
+  {
+   "code": "CA",
+   "name": "California",
+   "region": "West",
+   "hcps": 23827
+  },
+  {
+   "code": "CO",
+   "name": "Colorado",
+   "region": "West",
+   "hcps": 4189
+  },
+  {
+   "code": "CT",
+   "name": "Connecticut",
+   "region": "Northeast",
+   "hcps": 2979
+  },
+  {
+   "code": "DC",
+   "name": "District of Columbia",
+   "region": "South",
+   "hcps": 578
+  },
+  {
+   "code": "DE",
+   "name": "Delaware",
+   "region": "South",
+   "hcps": 795
+  },
+  {
+   "code": "FL",
+   "name": "Florida",
+   "region": "South",
+   "hcps": 16427
+  },
+  {
+   "code": "GA",
+   "name": "Georgia",
+   "region": "South",
+   "hcps": 6895
+  },
+  {
+   "code": "GU",
+   "name": "Guam",
+   "region": "Other",
+   "hcps": 16
+  },
+  {
+   "code": "HI",
+   "name": "Hawaii",
+   "region": "West",
+   "hcps": 933
+  },
+  {
+   "code": "IA",
+   "name": "Iowa",
+   "region": "Midwest",
+   "hcps": 2822
+  },
+  {
+   "code": "ID",
+   "name": "Idaho",
+   "region": "West",
+   "hcps": 1637
+  },
+  {
+   "code": "IL",
+   "name": "Illinois",
+   "region": "Midwest",
+   "hcps": 8407
+  },
+  {
+   "code": "IN",
+   "name": "Indiana",
+   "region": "Midwest",
+   "hcps": 5608
+  },
+  {
+   "code": "KS",
+   "name": "Kansas",
+   "region": "Midwest",
+   "hcps": 2626
+  },
+  {
+   "code": "KY",
+   "name": "Kentucky",
+   "region": "South",
+   "hcps": 4250
+  },
+  {
+   "code": "LA",
+   "name": "Louisiana",
+   "region": "South",
+   "hcps": 3996
+  },
+  {
+   "code": "MA",
+   "name": "Massachusetts",
+   "region": "Northeast",
+   "hcps": 6753
+  },
+  {
+   "code": "MD",
+   "name": "Maryland",
+   "region": "South",
+   "hcps": 3990
+  },
+  {
+   "code": "ME",
+   "name": "Maine",
+   "region": "Northeast",
+   "hcps": 1681
+  },
+  {
+   "code": "MI",
+   "name": "Michigan",
+   "region": "Midwest",
+   "hcps": 9003
+  },
+  {
+   "code": "MN",
+   "name": "Minnesota",
+   "region": "Midwest",
+   "hcps": 4886
+  },
+  {
+   "code": "MO",
+   "name": "Missouri",
+   "region": "Midwest",
+   "hcps": 5115
+  },
+  {
+   "code": "MP",
+   "name": "Northern Mariana Islands",
+   "region": "Other",
+   "hcps": 4
+  },
+  {
+   "code": "MS",
+   "name": "Mississippi",
+   "region": "South",
+   "hcps": 2510
+  },
+  {
+   "code": "MT",
+   "name": "Montana",
+   "region": "West",
+   "hcps": 1013
+  },
+  {
+   "code": "NC",
+   "name": "North Carolina",
+   "region": "South",
+   "hcps": 9504
+  },
+  {
+   "code": "ND",
+   "name": "North Dakota",
+   "region": "Midwest",
+   "hcps": 771
+  },
+  {
+   "code": "NE",
+   "name": "Nebraska",
+   "region": "Midwest",
+   "hcps": 1711
+  },
+  {
+   "code": "NH",
+   "name": "New Hampshire",
+   "region": "Northeast",
+   "hcps": 1316
+  },
+  {
+   "code": "NJ",
+   "name": "New Jersey",
+   "region": "Northeast",
+   "hcps": 5385
+  },
+  {
+   "code": "NM",
+   "name": "New Mexico",
+   "region": "West",
+   "hcps": 1742
+  },
+  {
+   "code": "NV",
+   "name": "Nevada",
+   "region": "West",
+   "hcps": 2005
+  },
+  {
+   "code": "NY",
+   "name": "New York",
+   "region": "Northeast",
+   "hcps": 16502
+  },
+  {
+   "code": "OH",
+   "name": "Ohio",
+   "region": "Midwest",
+   "hcps": 9966
+  },
+  {
+   "code": "OK",
+   "name": "Oklahoma",
+   "region": "South",
+   "hcps": 3441
+  },
+  {
+   "code": "OR",
+   "name": "Oregon",
+   "region": "West",
+   "hcps": 3496
+  },
+  {
+   "code": "PA",
+   "name": "Pennsylvania",
+   "region": "Northeast",
+   "hcps": 11401
+  },
+  {
+   "code": "PR",
+   "name": "Puerto Rico",
+   "region": "Other",
+   "hcps": 1371
+  },
+  {
+   "code": "RI",
+   "name": "Rhode Island",
+   "region": "Northeast",
+   "hcps": 1028
+  },
+  {
+   "code": "SC",
+   "name": "South Carolina",
+   "region": "South",
+   "hcps": 4420
+  },
+  {
+   "code": "SD",
+   "name": "South Dakota",
+   "region": "Midwest",
+   "hcps": 815
+  },
+  {
+   "code": "TN",
+   "name": "Tennessee",
+   "region": "South",
+   "hcps": 6092
+  },
+  {
+   "code": "TX",
+   "name": "Texas",
+   "region": "South",
+   "hcps": 18177
+  },
+  {
+   "code": "UT",
+   "name": "Utah",
+   "region": "West",
+   "hcps": 1886
+  },
+  {
+   "code": "VA",
+   "name": "Virginia",
+   "region": "South",
+   "hcps": 5714
+  },
+  {
+   "code": "VI",
+   "name": "Virgin Islands",
+   "region": "Other",
+   "hcps": 36
+  },
+  {
+   "code": "VT",
+   "name": "Vermont",
+   "region": "Northeast",
+   "hcps": 677
+  },
+  {
+   "code": "WA",
+   "name": "Washington",
+   "region": "West",
+   "hcps": 5687
+  },
+  {
+   "code": "WI",
+   "name": "Wisconsin",
+   "region": "Midwest",
+   "hcps": 4798
+  },
+  {
+   "code": "WV",
+   "name": "West Virginia",
+   "region": "South",
+   "hcps": 1993
+  },
+  {
+   "code": "WY",
+   "name": "Wyoming",
+   "region": "West",
+   "hcps": 454
+  },
+  {
+   "code": "XX",
+   "name": "Unknown",
+   "region": "Other",
+   "hcps": 5
+  },
+  {
+   "code": "ZZ",
+   "name": "Foreign country",
+   "region": "Other",
+   "hcps": 13
+  }
+ ],
+ "specialtyGroups": [
+  {
+   "name": "Family Practice",
+   "hcps": 77836
+  },
+  {
+   "name": "Nurse Practitioner",
+   "hcps": 68479
+  },
+  {
+   "name": "Internal Medicine",
+   "hcps": 55802
+  },
+  {
+   "name": "Physician Assistant",
+   "hcps": 22709
+  },
+  {
+   "name": "Other",
+   "hcps": 12709
+  },
+  {
+   "name": "Endocrinology",
+   "hcps": 6643
+  },
+  {
+   "name": "Resident or trainee",
+   "hcps": 3623
+  },
+  {
+   "name": "General Practice",
+   "hcps": 3159
+  },
+  {
+   "name": "Cardiology",
+   "hcps": 2709
+  }
+ ],
+ "sources": {
+  "prescriber": {
+   "title": "Medicare Part D Prescribers by Provider and Drug",
+   "publisher": "Centers for Medicare & Medicaid Services",
+   "url": "https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-provider-and-drug",
+   "datasets": {
+    "2020": "7795fe20-e80e-435a-a9ed-d2d65e05feeb",
+    "2021": "f68114ed-f854-4ffc-9c6e-ed78b5e2f8d0",
+    "2022": "b101b457-ffa4-49bb-8fd9-27c1266086e2",
+    "2023": "e54db557-cd82-4e91-a0fe-61aad5865d69",
+    "2024": "d5aa71a8-dcc0-4570-8bcf-bd39deac69fe",
+    "2019": "2a6705e6-7a1e-460c-ba22-35249a531918"
+   },
+   "retrieved": "2026-12-17",
+   "filter": "Gnrc_Name in Dulaglutide, Exenatide, Exenatide Microspheres, Insulin Degludec/Liraglutide, Insulin Glargine/Lixisenatide, Liraglutide, Lixisenatide, Semaglutide, Tirzepatide"
+  },
+  "geography": {
+   "title": "Medicare Part D Prescribers by Geography and Drug",
+   "publisher": "Centers for Medicare & Medicaid Services",
+   "url": "https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-geography-and-drug",
+   "retrieved": "2026-12-17"
+  }
+ }
+}
