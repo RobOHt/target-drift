@@ -1,31 +1,33 @@
 /**
- * npm run eval: the Ask evaluation (SPEC 7).
+ * npm run eval: the Ask evaluation (SPEC 7), on the real engine and the shipped data in node.
  *
- * For every question in eval/questions.*.jsonl, on the real engine and data in node:
- *   routing accuracy     right kind, skill and expected params (refusal category, help)
- *   refusal precision and recall
- *   paraphrase consistency   every group of paraphrases gets one answer id
- *   determinism          3 runs give the same answer id and narrative
- *   grounding            every answer passes groundingCheck with its trace
- *   latency              p50 and p95 per answer in node, cold (first use of a brand and year) and warm
- * and, with --llm, the same routing measured for an LLM router (eval/llm-router.ts) over 3 runs each.
+ * For every question in eval/questions.<set>.jsonl (expectations in the semantic vocabulary of expect.ts):
+ *   routing accuracy        the right kind; for answers the right skill and every expected field
+ *   refusals                precision and recall, overall and by category
+ *   help                    asked instead of guessing, where it should
+ *   paraphrase consistency  every group of paraphrases gets one answer id
+ *   determinism             3 runs give identical answer ids and narratives
+ *   grounding               every answer passes groundingCheck(answer, trace)
+ *   latency                 p50 and p95 of ask() per question
+ * and the same routing metrics for the LLM router (eval/llm-router.ts), read from its cache.
  *
- * Writes docs/evals/results.json and docs/evals/report.md.
+ * Writes docs/evals/report.md, docs/evals/results.json and web/public/evals.json (the summary the app shows).
  *
- *   npm run eval                  deterministic router only
- *   npm run eval -- --llm         also the LLM router (calls the Claude CLI for uncached questions)
- *   npm run eval -- --llm-cached  also the LLM router, cache only (no calls)
- *   options: --runs 3, --limit N, --model claude-sonnet-5-5
+ *   npm run eval                      deterministic router; LLM router from the cache only (no model calls)
+ *   npm run eval -- --llm             also call the model for (question, run) pairs not in the cache
+ *   npm run eval -- --no-llm          skip the LLM router
+ *   options: --runs 3, --sets hand,blind, --limit N
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpus } from 'node:os';
 import { askWithTrace } from '../src/advisor/ask';
 import { groundingCheck } from '../src/advisor/grounding';
 import { route } from '../src/advisor/router';
-import { createEngine } from '../src/engine/engine';
-import { openNodeData } from '../src/engine/node-data';
-import type { Answer, DataMeta } from '../src/engine/types';
-import { expectedKind, loadItems, matches, pct, percentile, routedKey, toAskContext, type EvalItem, type Routed } from './lib';
-import { DEFAULT_MODEL, llmRoute, PROMPT_VERSION } from './llm-router';
+import { openNodeEngine } from '../src/engine/node-data';
+import type { Answer, AskContext, DataMeta } from '../src/engine/types';
+import { check, describeExpect, describeRouted, expectKind, REFUSAL_CATEGORIES, routedFromAnswer, routedId, toAskContext, type Check, type Routed } from './expect';
+import { fmtMs, fmtPct, fmtRatio, loadSets, percentile, ratio, type EvalItem, type LoadedSets, type Ratio } from './lib';
+import { BATCH_LOG, DEFAULT_MODEL, PROMPT_VERSION, routeBatch, userPrompt, type BatchSummary, type LlmCall } from './llm-router';
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -35,365 +37,670 @@ const flag = (name: string) => process.argv.includes(`--${name}`);
 
 const RUNS = Number(arg('runs') ?? 3);
 const LIMIT = arg('limit') ? Number(arg('limit')) : Infinity;
-const WITH_LLM = flag('llm') || flag('llm-cached');
-const LLM_OFFLINE = flag('llm-cached');
-const MODEL = arg('model') ?? DEFAULT_MODEL;
+const ONLY = arg('sets')?.split(',');
+const CALL_LLM = flag('llm');
+const SKIP_LLM = flag('no-llm');
 
-interface DetRow {
+const SET_LABELS: Record<string, string> = {
+  hand: 'the eval author, from the catalog and SPEC 5, after reading the router',
+  blind: 'another agent, who never saw the router',
+};
+
+// ---------- per question results ----------
+
+interface Pred {
+  routed: Routed;
+  check: Check;
+  /** answer id (deterministic router) or the id of the call the reply maps to (LLM router) */
   id: string;
-  set: string;
-  group: string;
-  question: string;
-  expected: EvalItem['expect'];
-  got: Routed;
-  correct: boolean;
-  answerIds: string[];
+  ms: number;
+}
+
+interface DetItem {
+  item: EvalItem;
+  ctx: AskContext;
+  preds: Pred[];
+  answers: Answer[];
+  /** same answer id and narrative in every run */
   deterministic: boolean;
   grounded: boolean;
   groundingProblems: string[];
-  ms: number[];
   routeMs: number;
-  narrative: string;
+  cold: boolean[];
 }
 
-interface LlmRow {
-  id: string;
-  runs: Routed[];
-  correct: boolean[];
-  consistent: boolean;
-  ms: number[];
-  costUsd: number;
+interface LlmItem {
+  item: EvalItem;
+  ctx: AskContext;
+  /** runs with a usable result; calls that failed for outside reasons are left out */
+  preds: Pred[];
+  calls: LlmCall[];
+  /** calls that failed for reasons outside the router (not cached, timeout, rate limit) */
+  missing: number;
 }
 
-function routedOf(a: Answer): Routed {
-  if (a.kind === 'answer' && a.call) return { kind: 'answer', skill: a.call.skill, params: a.call.params };
-  if (a.kind === 'refusal' && a.refusal) return { kind: 'refusal', category: a.refusal.category };
-  return { kind: 'help' };
+// ---------- metrics, the same for both routers ----------
+
+interface CategoryScore {
+  expected: number;
+  predicted: number;
+  correct: number;
+  precision: Ratio;
+  recall: Ratio;
 }
 
-function refusalScores(rows: { expected: EvalItem['expect']; got: Routed }[]) {
-  let tp = 0;
-  let fp = 0;
-  let fn = 0;
-  let categoryRight = 0;
-  for (const r of rows) {
-    const want = 'refusal' in r.expected;
-    const got = r.got.kind === 'refusal';
-    if (want && got) {
-      tp++;
-      if (r.got.kind === 'refusal' && 'refusal' in r.expected && r.got.category === r.expected.refusal) categoryRight++;
-    } else if (got) fp++;
-    else if (want) fn++;
+interface RouterMetrics {
+  questions: number;
+  runs: number;
+  /** true: accuracy, refusal and help counts are over every (question, run) pair; false: over questions (run 1) */
+  pooled: boolean;
+  /** passes over the scored pairs (see pooled) */
+  routingAccuracy: Ratio;
+  routingAccuracyRun1: Ratio;
+  /** questions right in every run */
+  allRunsCorrect: Ratio;
+  answers: { skill: Ratio; full: Ratio };
+  refusalCategoryAccuracy: Ratio;
+  helpAccuracy: Ratio;
+  refusal: { precision: Ratio; recall: Ratio; byCategory: Record<string, CategoryScore> };
+  help: { precision: Ratio; recall: Ratio; falseHelp: Ratio };
+  paraphrase: { groups: number; consistent: Ratio; consistentAllRuns: Ratio; broken: string[] };
+  determinism: Ratio;
+  latencyMs: { p50: number; p95: number; n: number };
+}
+
+/**
+ * Routing metrics. `pooled` scores every run (the LLM router, whose runs differ); otherwise run 1 stands for
+ * the question (the deterministic router, whose runs are checked to be identical by `determinism`).
+ */
+function metrics(items: { item: EvalItem; preds: Pred[] }[], runs: number, pooled: boolean, sameAcrossRuns: (x: { item: EvalItem; preds: Pred[] }) => boolean, latencies: number[]): RouterMetrics {
+  const pairs = items.flatMap((x) => (pooled ? x.preds : x.preds.slice(0, 1)).map((p) => ({ item: x.item, p })));
+  const kindPairs = (k: string) => pairs.filter(({ item }) => expectKind(item.expect) === k);
+  const answerPairs = kindPairs('answer');
+  const byCategory: Record<string, CategoryScore> = {};
+  for (const c of REFUSAL_CATEGORIES) {
+    const expected = pairs.filter(({ item }) => 'refusal' in item.expect && item.expect.refusal === c).length;
+    const predicted = pairs.filter(({ p }) => p.routed.kind === 'refusal' && p.routed.category === c).length;
+    const correct = pairs.filter(({ item, p }) => 'refusal' in item.expect && item.expect.refusal === c && p.routed.kind === 'refusal' && p.routed.category === c).length;
+    byCategory[c] = { expected, predicted, correct, precision: ratio(correct, predicted), recall: ratio(correct, expected) };
   }
-  return { tp, fp, fn, categoryRight, precision: tp + fp ? tp / (tp + fp) : 1, recall: tp + fn ? tp / (tp + fn) : 1 };
-}
-
-/** Groups with two or more items: consistent when every item got the same answer (by key). */
-function groupConsistency(items: EvalItem[], keyOf: (id: string) => string | null) {
-  const groups = new Map<string, string[]>();
-  for (const it of items) groups.set(it.group, [...(groups.get(it.group) ?? []), it.id]);
-  const multi = [...groups.entries()].filter(([, ids]) => ids.length > 1);
+  const refusedRight = pairs.filter(({ item, p }) => 'refusal' in item.expect && p.routed.kind === 'refusal').length;
+  const helpRight = pairs.filter(({ item, p }) => 'help' in item.expect && p.routed.kind === 'help').length;
+  // paraphrase groups: two or more questions in a group
+  const groups = new Map<string, { item: EvalItem; preds: Pred[] }[]>();
+  for (const x of items) groups.set(x.item.group, [...(groups.get(x.item.group) ?? []), x]);
+  const multi = [...groups.entries()].filter(([, xs]) => xs.length > 1);
   const broken: string[] = [];
-  for (const [g, ids] of multi) {
-    const keys = new Set(ids.map(keyOf));
-    if (keys.size !== 1 || keys.has(null)) broken.push(g);
+  let allRuns = 0;
+  for (const [g, xs] of multi) {
+    const first = new Set(xs.map((x) => x.preds[0]?.id ?? 'missing'));
+    if (first.size !== 1) broken.push(g);
+    const every = new Set(xs.flatMap((x) => (x.preds.length ? x.preds.map((p) => p.id) : ['missing'])));
+    if (every.size === 1) allRuns++;
   }
-  return { groups: multi.length, consistent: multi.length - broken.length, broken };
+  return {
+    questions: items.length,
+    pooled,
+    runs,
+    routingAccuracy: ratio(pairs.filter(({ p }) => p.check.pass).length, pairs.length),
+    routingAccuracyRun1: ratio(items.filter((x) => x.preds[0]?.check.pass).length, items.length),
+    allRunsCorrect: ratio(items.filter((x) => x.preds.length > 0 && x.preds.every((p) => p.check.pass)).length, items.length),
+    answers: { skill: ratio(answerPairs.filter(({ p }) => p.check.targetOk).length, answerPairs.length), full: ratio(answerPairs.filter(({ p }) => p.check.pass).length, answerPairs.length) },
+    refusalCategoryAccuracy: ratio(kindPairs('refusal').filter(({ p }) => p.check.pass).length, kindPairs('refusal').length),
+    helpAccuracy: ratio(kindPairs('help').filter(({ p }) => p.check.pass).length, kindPairs('help').length),
+    refusal: {
+      precision: ratio(refusedRight, pairs.filter(({ p }) => p.routed.kind === 'refusal').length),
+      recall: ratio(refusedRight, kindPairs('refusal').length),
+      byCategory,
+    },
+    help: {
+      precision: ratio(helpRight, pairs.filter(({ p }) => p.routed.kind === 'help').length),
+      recall: ratio(helpRight, kindPairs('help').length),
+      falseHelp: ratio(pairs.filter(({ item, p }) => !('help' in item.expect) && p.routed.kind === 'help').length, pairs.filter(({ item }) => !('help' in item.expect)).length),
+    },
+    paraphrase: { groups: multi.length, consistent: ratio(multi.length - broken.length, multi.length), consistentAllRuns: ratio(allRuns, multi.length), broken },
+    determinism: ratio(items.filter(sameAcrossRuns).length, items.length),
+    latencyMs: { p50: percentile(latencies, 50), p95: percentile(latencies, 95), n: latencies.length },
+  };
 }
 
-function ms(x: number): string {
-  return Number.isFinite(x) ? `${Math.round(x)} ms` : 'n/a';
-}
+// ---------- the deterministic router ----------
 
-async function main(): Promise<void> {
-  const items = loadItems().slice(0, LIMIT);
-  const t0 = performance.now();
-  const { db, meta } = await openNodeData();
-  const engine = createEngine(db, meta);
-  const loadMs = performance.now() - t0;
-
-  // ---------- deterministic router, RUNS times per question ----------
-  const det: DetRow[] = [];
-  // cold: the answer had to build a feature table first (seen in the query log); warm: everything else
-  const cold: number[] = [];
-  const warm: number[] = [];
-  const warmBySkill = new Map<string, number[]>();
-  for (const it of items) {
-    const ctx = toAskContext(it.context);
+async function runDeterministic(items: EvalItem[], meta: DataMeta, engine: Parameters<typeof askWithTrace>[0], db: { log: { label: string }[] }): Promise<DetItem[]> {
+  const out: DetItem[] = [];
+  for (const item of items) {
+    const ctx = toAskContext(item.context, meta);
     const r0 = performance.now();
-    route(it.question, ctx, meta);
+    route(item.question, ctx, meta);
     const routeMs = performance.now() - r0;
+    const preds: Pred[] = [];
     const answers: Answer[] = [];
-    const times: number[] = [];
-    let grounding = { ok: true, problems: [] as string[] };
+    const cold: boolean[] = [];
+    const problems = new Set<string>();
     for (let run = 0; run < RUNS; run++) {
       const mark = db.log[db.log.length - 1];
-      const { answer, trace } = await askWithTrace(engine, it.question, ctx);
+      const t0 = performance.now();
+      const { answer, trace } = await askWithTrace(engine, item.question, ctx);
+      const ms = performance.now() - t0;
       const ran = mark ? db.log.slice(db.log.lastIndexOf(mark) + 1) : db.log.slice();
+      cold.push(ran.some((e) => e.label.startsWith('feature stats ')));
+      const routed = routedFromAnswer(answer);
+      preds.push({ routed, check: check(item.expect, routed, ctx, meta, true), id: answer.answerId, ms });
       answers.push(answer);
-      times.push(answer.ms);
-      if (ran.some((e) => e.label.startsWith('features '))) cold.push(answer.ms);
-      else {
-        warm.push(answer.ms);
-        const k = answer.call?.skill ?? answer.kind;
-        warmBySkill.set(k, [...(warmBySkill.get(k) ?? []), answer.ms]);
-      }
-      if (run === 0) {
-        const g = groundingCheck(answer, trace.grounding);
-        grounding = { ok: g.ok, problems: g.problems };
-      }
+      for (const p of groundingCheck(answer, trace.grounding).problems) problems.add(p);
     }
-    const first = answers[0]!;
-    const got = routedOf(first);
-    det.push({
-      id: it.id,
-      set: it.set,
-      group: it.group,
-      question: it.question,
-      expected: it.expect,
-      got,
-      correct: matches(it.expect, got),
-      answerIds: answers.map((a) => a.answerId),
-      deterministic: answers.every((a) => a.answerId === first.answerId && a.narrative === first.narrative),
-      grounded: grounding.ok,
-      groundingProblems: grounding.problems,
-      ms: times,
+    const a0 = answers[0]!;
+    const d: DetItem = {
+      item,
+      ctx,
+      preds,
+      answers,
+      deterministic: answers.every((a) => a.answerId === a0.answerId && a.narrative === a0.narrative),
+      grounded: problems.size === 0,
+      groundingProblems: [...problems],
       routeMs,
-      narrative: first.narrative,
-    });
-    process.stdout.write(`${it.id} ${det[det.length - 1]!.correct ? 'ok ' : 'MISS'} ${routedKey(got)}\n`);
+      cold,
+    };
+    out.push(d);
+    const p0 = preds[0]!;
+    process.stdout.write(`${item.key.padEnd(16)} ${p0.check.pass ? 'ok  ' : 'MISS'} ${d.deterministic ? '' : 'NONDETERMINISTIC '}${d.grounded ? '' : 'UNGROUNDED '}${describeRouted(p0.routed, meta)}\n`);
   }
+  return out;
+}
+
+// ---------- the LLM router, from its cache (or calling it with --llm) ----------
+
+function readBatches(): BatchSummary[] {
+  if (!existsSync(BATCH_LOG)) return [];
+  return readFileSync(BATCH_LOG, 'utf8')
+    .split(/\r?\n/)
+    .filter((l) => l.trim())
+    .map((l) => JSON.parse(l) as BatchSummary);
+}
+
+async function runLlm(items: EvalItem[], meta: DataMeta): Promise<{ llm: LlmItem[]; summary: BatchSummary }> {
+  const { calls, summary } = await routeBatch(items, meta, RUNS, { offline: !CALL_LLM, model: DEFAULT_MODEL, concurrency: 4, ...(CALL_LLM ? { log: (s: string) => console.log(s) } : {}) });
+  const llm = items.map((item) => {
+    const ctx = toAskContext(item.context, meta);
+    const list = calls.get(item.key) ?? [];
+    const preds: Pred[] = [];
+    let missing = 0;
+    for (const c of list) {
+      if (!c || c.error) {
+        missing++;
+        continue;
+      }
+      preds.push({ routed: c.routed, check: check(item.expect, c.routed, ctx, meta, false), id: routedId(c.routed, meta), ms: c.ms });
+    }
+    return { item, ctx, preds, calls: list, missing };
+  });
+  return { llm, summary };
+}
+
+// ---------- machine load ----------
+
+/** Share of all CPU time that was busy between two os.cpus() samples (this eval included). */
+function cpuBusy(a: ReturnType<typeof cpus>, b: ReturnType<typeof cpus>): number {
+  let busy = 0;
+  let total = 0;
+  b.forEach((c, i) => {
+    const t0 = a[i]?.times;
+    if (!t0) return;
+    const d = { user: c.times.user - t0.user, nice: c.times.nice - t0.nice, sys: c.times.sys - t0.sys, idle: c.times.idle - t0.idle, irq: c.times.irq - t0.irq };
+    busy += d.user + d.nice + d.sys + d.irq;
+    total += d.user + d.nice + d.sys + d.irq + d.idle;
+  });
+  return total ? busy / total : Number.NaN;
+}
+
+/** Load on the machine while the deterministic router ran (other jobs share this laptop). */
+let machine = { cores: cpus().length, busyDuringRun: Number.NaN };
+
+// ---------- report ----------
+
+interface SetReport {
+  set: string;
+  file: string;
+  label: string;
+  counts: { questions: number; answers: number; refusals: number; help: number; groups: number };
+  deterministic: RouterMetrics & {
+    grounding: Ratio;
+    groundingAll: Ratio;
+    routeMs: { p50: number; p95: number };
+    coldMs: { p50: number; n: number };
+    warmMs: { p50: number; p95: number; n: number };
+  };
+  llm: (RouterMetrics & { complete: number; missingCalls: number; apiMs: { p50: number; p95: number }; replies: number; sameRawAllRuns: Ratio; costUsd: number }) | null;
+}
+
+function counts(items: EvalItem[]): SetReport['counts'] {
+  const groups = new Map<string, number>();
+  for (const it of items) groups.set(it.group, (groups.get(it.group) ?? 0) + 1);
+  return {
+    questions: items.length,
+    answers: items.filter((i) => expectKind(i.expect) === 'answer').length,
+    refusals: items.filter((i) => expectKind(i.expect) === 'refusal').length,
+    help: items.filter((i) => expectKind(i.expect) === 'help').length,
+    groups: [...groups.values()].filter((n) => n > 1).length,
+  };
+}
+
+function setReport(set: string, file: string, det: DetItem[], llm: LlmItem[] | null): SetReport {
+  const ms = det.flatMap((d) => d.preds.map((p) => p.ms));
+  const cold = det.flatMap((d) => d.preds.filter((_, i) => d.cold[i]).map((p) => p.ms));
+  const warm = det.flatMap((d) => d.preds.filter((_, i) => !d.cold[i]).map((p) => p.ms));
+  const answered = det.filter((d) => d.answers[0]!.kind === 'answer');
+  const base = metrics(det, RUNS, false, (x) => (x as DetItem).deterministic, ms);
+  const report: SetReport = {
+    set,
+    file,
+    label: SET_LABELS[set] ?? set,
+    counts: counts(det.map((d) => d.item)),
+    deterministic: {
+      ...base,
+      grounding: ratio(answered.filter((d) => d.grounded).length, answered.length),
+      groundingAll: ratio(det.filter((d) => d.grounded).length, det.length),
+      routeMs: { p50: percentile(det.map((d) => d.routeMs), 50), p95: percentile(det.map((d) => d.routeMs), 95) },
+      coldMs: { p50: percentile(cold, 50), n: cold.length },
+      warmMs: { p50: percentile(warm, 50), p95: percentile(warm, 95), n: warm.length },
+    },
+    llm: null,
+  };
+  if (llm) {
+    const complete = llm.filter((x) => x.preds.length === RUNS);
+    if (complete.length) {
+      const made = complete.flatMap((x) => x.calls);
+      const lat = made.map((c) => c.ms).filter((x) => Number.isFinite(x));
+      const m = metrics(complete, RUNS, true, (x) => new Set(x.preds.map((p) => p.id)).size === 1, lat);
+      report.llm = {
+        ...m,
+        complete: complete.length,
+        missingCalls: llm.reduce((s, x) => s + x.missing, 0),
+        apiMs: { p50: percentile(made.map((c) => c.apiMs ?? Number.NaN).filter(Number.isFinite), 50), p95: percentile(made.map((c) => c.apiMs ?? Number.NaN).filter(Number.isFinite), 95) },
+        replies: made.length,
+        sameRawAllRuns: ratio(complete.filter((x) => new Set(x.calls.map((c) => c.raw.trim())).size === 1).length, complete.length),
+        costUsd: made.reduce((s, c) => s + (c.costUsd ?? 0), 0),
+      };
+    }
+  }
+  return report;
+}
+
+function cell(r: Ratio): string {
+  return fmtRatio(r);
+}
+
+function fieldDiff(c: Check): string {
+  const bad = c.fields.filter((f) => !f.ok).map((f) => `${f.field} ${String(f.want)} vs ${f.got === undefined ? 'none' : String(f.got)}`);
+  return bad.join('; ');
+}
+
+function contextText(it: EvalItem): string {
+  return `${it.context.brand}, ${it.context.year}, ${it.context.geo}`;
+}
+
+function esc(s: string): string {
+  return s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+}
+
+function writeReport(meta: DataMeta, loaded: LoadedSets, reports: SetReport[], det: DetItem[], llm: LlmItem[] | null, batches: BatchSummary[], when: Date): string {
+  const L: string[] = [];
+  const years = `${Math.min(...meta.years)} to ${meta.latestYear}`;
+  L.push('# Ask evaluation', '');
+  L.push(
+    `Generated by \`npm run eval\` on ${when.toISOString().slice(0, 10)}. Data version \`${meta.version}\` (CMS Medicare Part D, GLP-1/GIP class, ${years}). Every question is asked ${RUNS} times through \`ask()\` on the real engine in node (DuckDB 2.0.1 on the shipped Parquet), exactly as the app asks it.`,
+    '',
+  );
+  L.push('| Set | Written by | File (sha256, first 12) | Questions | Answers | Refusals | Help | Paraphrase groups |', '|---|---|---|---|---|---|---|---|');
+  for (const r of reports) {
+    const f = loaded.files.find((x) => x.set === r.set);
+    L.push(`| ${r.set} | ${r.label} | \`${r.file}\` (\`${f?.sha256.slice(0, 12) ?? '?'}\`) | ${r.counts.questions} | ${r.counts.answers} | ${r.counts.refusals} | ${r.counts.help} | ${r.counts.groups} |`);
+  }
+  L.push('');
+  if (reports.some((r) => r.set === 'blind')) {
+    L.push(
+      'The blind set is reported as its first run, unchanged: its author never saw the router, and no question or expectation in it was edited after these results were seen. The hash above names the exact file scored.',
+      '',
+    );
+  }
+  if (loaded.problems.length) {
+    L.push(`Lines skipped because they could not be scored: ${loaded.problems.map((p) => `\`${esc(p)}\``).join('; ')}.`, '');
+  }
+
+  // ---- summary: every figure below comes from this run ----
+  L.push('## Summary', '');
+  for (const r of reports) {
+    const d = r.deterministic;
+    L.push(
+      `- **${r.set}, deterministic router**: ${fmtRatio(d.routingAccuracyRun1)} routed right; the same answer id and narrative in all ${RUNS} runs for ${fmtRatio(d.determinism)} questions; ${fmtRatio(d.paraphrase.consistent)} paraphrase groups got one answer id; ${fmtRatio(d.grounding)} answers passed the grounding check; ${fmtMs(d.latencyMs.p50)} p50 and ${fmtMs(d.latencyMs.p95)} p95 per question, SQL included (routing alone ${fmtMs(d.routeMs.p50)} p50).`,
+    );
+    if (r.llm) {
+      const x = r.llm;
+      const changed = x.questions - x.determinism.n;
+      L.push(
+        `- **${r.set}, LLM router**: ${fmtRatio(x.routingAccuracy)} (question, run) pairs routed right; the same answer id in all ${RUNS} runs for ${fmtRatio(x.determinism)} questions${changed ? `, so ${changed} ${changed === 1 ? 'question' : 'questions'} got a different call on a repeat of the identical prompt` : ''}; ${fmtRatio(x.paraphrase.consistent)} paraphrase groups got one answer id in run 1; ${fmtMs(x.latencyMs.p50)} p50 and ${fmtMs(x.latencyMs.p95)} p95 to route alone.`,
+      );
+    }
+  }
+  L.push(
+    '',
+    'Failing items are listed below with expected and actual; [issues.md](issues.md) has a diagnosis for each router miss.',
+    '',
+  );
+
+  // ---- deterministic router ----
+  L.push('## Deterministic router', '');
+  const head = `| Metric | ${reports.map((r) => r.set).join(' | ')} |`;
+  const sep = `|---|${reports.map(() => '---').join('|')}|`;
+  L.push(head, sep);
+  const row = (name: string, f: (r: SetReport) => string) => L.push(`| ${name} | ${reports.map(f).join(' | ')} |`);
+  row('Routing accuracy: right kind, skill and every expected field', (r) => cell(r.deterministic.routingAccuracyRun1));
+  row('Answers: right skill', (r) => cell(r.deterministic.answers.skill));
+  row('Answers: right skill and every expected field', (r) => cell(r.deterministic.answers.full));
+  row('Refusals: right category', (r) => cell(r.deterministic.refusalCategoryAccuracy));
+  row('Refusal precision: refused questions that were out of scope', (r) => cell(r.deterministic.refusal.precision));
+  row('Refusal recall: out of scope questions that were refused', (r) => cell(r.deterministic.refusal.recall));
+  row('Help: asked instead of guessing, where expected', (r) => cell(r.deterministic.helpAccuracy));
+  row('Help given where an answer or refusal was expected', (r) => cell(r.deterministic.help.falseHelp));
+  row('Paraphrase groups with one answer id', (r) => cell(r.deterministic.paraphrase.consistent));
+  row(`Determinism: same answer id and narrative in all ${RUNS} runs`, (r) => cell(r.deterministic.determinism));
+  row('Grounding: answers passing groundingCheck', (r) => cell(r.deterministic.grounding));
+  row('Grounding: every card (answers, refusals, help)', (r) => cell(r.deterministic.groundingAll));
+  row('Latency per question, p50 / p95', (r) => `${fmtMs(r.deterministic.latencyMs.p50)} / ${fmtMs(r.deterministic.latencyMs.p95)}`);
+  row('Routing alone, p50 / p95', (r) => `${fmtMs(r.deterministic.routeMs.p50)} / ${fmtMs(r.deterministic.routeMs.p95)}`);
+  L.push('');
+  const allMs = det.flatMap((d) => d.preds.map((p) => p.ms));
+  const coldN = det.reduce((s, d) => s + d.cold.filter(Boolean).length, 0);
+  L.push(
+    `Latency covers the whole \`ask()\`: routing, the skill's SQL and the narrative, over ${allMs.length} calls. ${coldN} calls were cold, building a brand and year's feature table first (later answers for that pair reuse it): p50 ${fmtMs(percentile(det.flatMap((d) => d.preds.filter((_, i) => d.cold[i]).map((p) => p.ms)), 50))}. Warm calls: p50 ${fmtMs(percentile(det.flatMap((d) => d.preds.filter((_, i) => !d.cold[i]).map((p) => p.ms)), 50))}, p95 ${fmtMs(percentile(det.flatMap((d) => d.preds.filter((_, i) => !d.cold[i]).map((p) => p.ms)), 95))}. These are node figures; the browser runs single threaded WASM and is slower (the SPEC 4 budget is 1.5 s per answer there). The laptop is shared with other jobs: its ${machine.cores} cores were ${Number.isFinite(machine.busyDuringRun) ? `${Math.round(100 * machine.busyDuringRun)}%` : 'an unknown share'} busy while these questions ran (this eval included), and latency rises with that load.`,
+    '',
+  );
+  L.push('Refusals by category (precision: refusals of that category that were right; recall: questions of that category refused with it):', '');
+  L.push(`| Category | ${reports.map((r) => `${r.set} expected | ${r.set} precision | ${r.set} recall`).join(' | ')} |`, `|---|${reports.map(() => '---|---|---').join('|')}|`);
+  for (const c of REFUSAL_CATEGORIES) {
+    L.push(`| ${c} | ${reports.map((r) => { const s = r.deterministic.refusal.byCategory[c]!; return `${s.expected} | ${fmtRatio(s.precision)} | ${fmtRatio(s.recall)}`; }).join(' | ')} |`);
+  }
+  L.push('');
+
+  // ---- failing items ----
+  L.push('### Failing items', '');
+  for (const r of reports) {
+    const rows = det.filter((d) => d.item.set === r.set);
+    const fails = rows.filter((d) => !d.preds.every((p) => p.check.pass) || !d.deterministic || !d.grounded);
+    L.push(`**${r.set}**: ${fails.length ? `${fails.length} of ${rows.length}` : `none of ${rows.length}`}`, '');
+    if (fails.length) {
+      L.push('| Item | Question (context) | Expected | Actual | Difference |', '|---|---|---|---|---|');
+      for (const d of fails) {
+        const p = d.preds[0]!;
+        const why: string[] = [];
+        if (!p.check.pass) why.push(p.check.targetOk ? fieldDiff(p.check) : p.check.kindOk ? 'wrong skill or category' : 'wrong kind');
+        if (!d.deterministic) why.push(`answers differ across runs: ${[...new Set(d.answers.map((a) => a.answerId))].join(', ')}`);
+        if (!d.grounded) why.push(`grounding: ${d.groundingProblems.slice(0, 3).join('; ')}`);
+        L.push(`| \`${d.item.id}\` | ${esc(d.item.question)} (${contextText(d.item)}) | ${esc(describeExpect(d.item.expect))} | ${esc(describeRouted(p.routed, meta))} | ${esc(why.join('; '))} |`);
+      }
+      L.push('');
+    }
+    const broken = r.deterministic.paraphrase.broken;
+    if (broken.length) {
+      L.push(`Paraphrase groups with more than one answer id: ${broken.map((g) => `\`${g.split(':')[1]}\` (${rows.filter((d) => d.item.group === g).map((d) => `${d.item.id} ${d.preds[0]!.id}`).join(', ')})`).join('; ')}.`, '');
+    }
+    const unchecked = rows.flatMap((d) => d.preds[0]!.check.unchecked.map((u) => `\`${d.item.id}\` ${u.field} (${u.why})`));
+    if (unchecked.length) L.push(`Expectation fields not checked because the skill has no such parameter: ${unchecked.join('; ')}.`, '');
+  }
+  L.push('Router or narrative bugs behind these failures, with a diagnosis, are in [issues.md](issues.md).', '');
+
+  // ---- LLM router ----
+  L.push('## LLM router comparison', '');
+  const withLlm = reports.filter((r) => r.llm);
+  if (!llm || !withLlm.length) {
+    L.push('Not run yet. `npx tsx eval/llm-router.ts --runs 3` routes every question with the headless Claude CLI 3 times (cached in `eval/.cache/llm/`); `npm run eval` then reads the cache.', '');
+  } else {
+    const model = llm.flatMap((x) => x.calls).find((c) => c?.model)?.model ?? 'unknown';
+    L.push(
+      `The same questions, routed by a language model: \`claude -p\` (the Claude Code CLI, headless) at its default settings, model \`${model}\`, prompt \`${PROMPT_VERSION}\`. The model gets the skill catalog from \`src/advisor/catalog.ts\`, the refusal categories, the semantic vocabulary, the rules SPEC 5 states (context defaults, "this year" is ${meta.latestYear}, molecules to brands) and the context, and replies with one JSON object. \`expect.ts\` turns the reply into the call the app would run, and the same checks score it. It routes only: it runs no SQL and writes no narrative, so grounding does not apply. Each question is asked ${RUNS} times as separate calls (no caching between runs). In the table, LLM accuracy counts every run; the deterministic router counts each question once, since its runs are identical (the determinism row checks that).`,
+      '',
+    );
+    L.push(`| Metric | ${withLlm.map((r) => `${r.set}: deterministic | ${r.set}: LLM`).join(' | ')} |`, `|---|${withLlm.map(() => '---|---').join('|')}|`);
+    const both = (name: string, f: (m: RouterMetrics) => string, g?: (r: SetReport) => string) => L.push(`| ${name} | ${withLlm.map((r) => `${f(r.deterministic)} | ${g ? g(r) : f(r.llm!)}`).join(' | ')} |`);
+    both('Questions scored', (m) => String(m.questions));
+    both('Routing accuracy (deterministic: per question; LLM: every run counted)', (m) => cell(m.routingAccuracy));
+    both('Routing accuracy, run 1 only', (m) => cell(m.routingAccuracyRun1));
+    both('Questions right in every run', (m) => cell(m.allRunsCorrect));
+    both('Answers: right skill', (m) => cell(m.answers.skill));
+    both('Answers: right skill and every expected field', (m) => cell(m.answers.full));
+    both('Refusals: right category', (m) => cell(m.refusalCategoryAccuracy));
+    both('Refusal precision / recall', (m) => `${fmtPct(m.refusal.precision)} / ${fmtPct(m.refusal.recall)}`);
+    both('Help where expected', (m) => cell(m.helpAccuracy));
+    both('Help where an answer or refusal was expected', (m) => cell(m.help.falseHelp));
+    both('Paraphrase groups with one answer id (run 1)', (m) => cell(m.paraphrase.consistent));
+    both(`Paraphrase groups with one answer id across all ${RUNS} runs`, (m) => cell(m.paraphrase.consistentAllRuns));
+    both(`Same answer id in all ${RUNS} runs`, (m) => cell(m.determinism));
+    both('Latency per question, p50 / p95 (deterministic: whole answer, SQL included; LLM: routing only)', (m) => `${fmtMs(m.latencyMs.p50)} / ${fmtMs(m.latencyMs.p95)}`);
+    L.push('');
+    for (const r of withLlm) {
+      const x = r.llm!;
+      L.push(
+        `${r.set}: ${x.complete} of ${r.counts.questions} questions have all ${RUNS} LLM runs${x.missingCalls ? ` (${x.missingCalls} calls failed for reasons outside the router and are left out)` : ''}. Identical raw reply text in all runs: ${fmtRatio(x.sameRawAllRuns)}. LLM latency is the CLI wall time per call (start up included); the API time alone was p50 ${fmtMs(x.apiMs.p50)}, p95 ${fmtMs(x.apiMs.p95)}. Cost at list price for these ${x.replies} replies: $${x.costUsd.toFixed(2)}.`,
+        '',
+      );
+    }
+    // reading the comparison: totals over the sets both routers ran on, every figure computed
+    {
+      const sum = (f: (r: SetReport) => Ratio) => withLlm.reduce((s, r) => ({ n: s.n + f(r).n, d: s.d + f(r).d }), { n: 0, d: 0 });
+      const detRight = sum((r) => r.deterministic.routingAccuracyRun1);
+      const detSame = sum((r) => r.deterministic.determinism);
+      const llmPairs = sum((r) => r.llm!.routingAccuracy);
+      const llmRun1 = sum((r) => r.llm!.routingAccuracyRun1);
+      const llmSame = sum((r) => r.llm!.determinism);
+      const llmCost = withLlm.reduce((s, r) => s + r.llm!.costUsd, 0);
+      const llmReplies = withLlm.reduce((s, r) => s + r.llm!.replies, 0);
+      const flips = llmSame.d - llmSame.n;
+      const blind = withLlm.find((r) => r.set === 'blind');
+      const lines = [
+        `Reading the comparison. Over ${withLlm.map((r) => r.set).join(' and ')}, the deterministic router routed ${fmtRatio(ratio(detRight.n, detRight.d))} questions right and gave the same answer id and narrative in every run for ${fmtRatio(ratio(detSame.n, detSame.d))}, by construction and as measured. The LLM router routed ${fmtRatio(ratio(llmPairs.n, llmPairs.d))} (question, run) pairs right (${fmtRatio(ratio(llmRun1.n, llmRun1.d))} in run 1) and gave the same call in all ${RUNS} runs for ${fmtRatio(ratio(llmSame.n, llmSame.d))} questions${flips ? `: ${flips} ${flips === 1 ? 'question' : 'questions'} got a different answer when the identical prompt was sent again` : ''}.`,
+      ];
+      if (blind) {
+        const d = blind.deterministic.routingAccuracyRun1;
+        const l = blind.llm!.routingAccuracyRun1;
+        lines.push(
+          `On the blind set, the better test of new phrasings, the LLM router got ${l.n} of ${l.d} right in run 1 against ${d.n} of ${d.d} for the deterministic router; issues.md diagnoses each deterministic miss.`,
+        );
+      }
+      const detRoute = withLlm.map((r) => r.deterministic.routeMs.p50);
+      lines.push(
+        `Routing one question costs the deterministic router ${fmtMs(Math.max(...detRoute))} p50 and nothing; the LLM router ${fmtMs(percentile(withLlm.flatMap((r) => [r.llm!.latencyMs.p50]), 50))} p50 and about $${(llmCost / Math.max(1, llmReplies)).toFixed(4)} per call at list price, before any SQL runs.`,
+      );
+      L.push(lines.join(' '), '');
+    }
+    L.push('LLM refusals by category, all runs pooled:', '');
+    L.push(`| Category | ${withLlm.map((r) => `${r.set} precision | ${r.set} recall`).join(' | ')} |`, `|---|${withLlm.map(() => '---|---').join('|')}|`);
+    for (const c of REFUSAL_CATEGORIES) L.push(`| ${c} | ${withLlm.map((r) => `${fmtRatio(r.llm!.refusal.byCategory[c]!.precision)} | ${fmtRatio(r.llm!.refusal.byCategory[c]!.recall)}`).join(' | ')} |`);
+    L.push('');
+    const real = batches.filter((b) => b.called > 0);
+    if (real.length) {
+      L.push('LLM batches that called the model:', '');
+      L.push('| Started | Sets | Questions x runs | Calls made | From cache | Retries | Failed | Wall time | Call p50 / p95 | Cost | Stopped |', '|---|---|---|---|---|---|---|---|---|---|---|');
+      for (const b of real) {
+        L.push(`| ${b.startedAt.slice(0, 16).replace('T', ' ')} UTC | ${b.sets.join(', ')} | ${b.questions} x ${b.runs} | ${b.called} | ${b.cached} | ${b.retries} | ${b.failed} | ${fmtMs(b.wallMs)} | ${fmtMs(b.callMsP50)} / ${fmtMs(b.callMsP95)} | $${b.costUsd.toFixed(2)} | ${b.stopReason ? esc(b.stopReason) : 'no'} |`);
+      }
+      const total = real.reduce((s, b) => ({ called: s.called + b.called, wallMs: s.wallMs + b.wallMs, costUsd: s.costUsd + b.costUsd, failed: s.failed + b.failed }), { called: 0, wallMs: 0, costUsd: 0, failed: 0 });
+      L.push('', `In all: ${total.called} model calls in ${fmtMs(total.wallMs)} of wall time at 4 at a time, ${total.failed} failed, $${total.costUsd.toFixed(2)} at list price (the CLI runs on a subscription; this is its own list price estimate). The first batch is the 3 question check that the wiring works.`, '');
+    }
+    // the same prompt in two sets is one cache entry per run, so those replies are shared
+    const seenPrompt = new Map<string, string>();
+    for (const x of llm) {
+      const p = userPrompt(x.item.question, x.ctx, meta);
+      const first = seenPrompt.get(p);
+      if (first === undefined) seenPrompt.set(p, x.item.key);
+      else if (first.split(':')[0] !== x.item.set) L.push(`- \`${x.item.key}\` has the same prompt as \`${first}\` (question and context), so the two share their ${RUNS} cached replies.`);
+    }
+    if (L[L.length - 1]!.startsWith('- `')) L.push('', 'These are the catalog\'s example questions, which both set authors used in the same context; a "From cache" count above is these shared replies.', '');
+    L.push('### LLM router: items wrong or inconsistent in any run', '');
+    for (const r of withLlm) {
+      const rows = llm.filter((x) => x.item.set === r.set && x.preds.length === RUNS && (!x.preds.every((p) => p.check.pass) || new Set(x.preds.map((p) => p.id)).size > 1));
+      L.push(`**${r.set}**: ${rows.length} of ${r.llm!.complete}`, '');
+      if (rows.length) {
+        L.push('| Item | Question (context) | Expected | LLM runs |', '|---|---|---|---|');
+        for (const x of rows) {
+          const runs = x.preds.map((p, i) => `${i + 1}: ${p.check.pass ? 'ok' : 'miss'} ${esc(describeRouted(p.routed, meta))}`).join('<br>');
+          L.push(`| \`${x.item.id}\` | ${esc(x.item.question)} (${contextText(x.item)}) | ${esc(describeExpect(x.item.expect))} | ${runs} |`);
+        }
+        L.push('');
+      }
+      const broken = r.llm!.paraphrase.broken;
+      if (broken.length) L.push(`Paraphrase groups split in run 1: ${broken.map((g) => `\`${g.split(':')[1]}\``).join(', ')}.`, '');
+    }
+  }
+
+  // ---- method ----
+  L.push('## Method', '');
+  L.push(
+    '- Question files: `eval/questions.<set>.jsonl`, one JSON object per line: `{ id, question, context: { brand, year, geo }, expect, group }`. `expect` is `{ skill, ...fields }`, `{ refusal: category }` or `{ help: true }` in a semantic vocabulary (`brand`, `geo`, `year`, `baseYear`, `minDecile`, `factor`, `direction`, `pid`) that someone who never saw the router can write; only the fields given are checked. The hand set may also give `note`, a phrase the answer notes must contain (deterministic router only).',
+    '- `eval/expect.ts` is the one mapping from that vocabulary to the router\'s canonical params and Answer fields (for example `baseYear` is `params.from` for share_trend, `params.baseYear` for drift and missed, and `year - 1` for the skills that compare a year with the one before). Both routers are scored through it.',
+    '- Routing accuracy: the answer kind is right; for an answer the skill and every expected field match; for a refusal the category matches. Refusal precision and recall count "refused or not"; the category table splits them by category.',
+    '- Paraphrase consistency: every group of two or more questions must get one answer id (`answerId`: FNV-1a 64 of skill, canonical params and data version). For the LLM router the id is computed the same way from the call its reply maps to.',
+    `- Determinism: each question is asked ${RUNS} times on one engine; the deterministic router must return the same answer id and the same narrative every time (progress lines and timings are allowed to differ). For the LLM router: the same answer id in every run.`,
+    '- Grounding: `groundingCheck(answer, trace)` from `src/advisor/grounding.ts` on every run: every number in the narrative is listed, renders its value, and its source path resolves to that value in the skill result; the text has no NaN, undefined, unfilled slots, dashes or exclamation marks.',
+    '- Latency: wall time of `askWithTrace` in node 22; for the LLM router, wall time of one CLI call.',
+    `- The hand set was written by the eval author from the catalog and SPEC 5, after reading the router, so it measures coverage and catches regressions. The blind set was written by another agent who never saw the router, and is the better estimate of how Ask does on new phrasings${existsSync('eval/BLIND.md') ? '; its author lists the readings chosen where the spec leaves room, and every file read, in `eval/BLIND.md`' : ''}.`,
+    '',
+  );
+  return L.join('\n');
+}
+
+// ---------- main ----------
+
+async function main(): Promise<void> {
+  const when = new Date();
+  const t0 = performance.now();
+  const { engine, db, meta } = await openNodeEngine();
+  const loadMs = performance.now() - t0;
+  const loaded = loadSets(meta, 'eval', ONLY);
+  for (const p of loaded.problems) console.warn(`skipped ${p}`);
+  const items = loaded.items.slice(0, LIMIT);
+  console.log(`Ask eval: ${items.length} questions from ${loaded.files.map((f) => `${f.file} (${f.items})`).join(', ')}, ${RUNS} runs each; data ${meta.version}, loaded in ${Math.round(loadMs)} ms`);
+
+  const c0 = cpus();
+  const det = await runDeterministic(items, meta, engine, db);
+  machine = { cores: c0.length, busyDuringRun: cpuBusy(c0, cpus()) };
   await db.close();
 
-  // ---------- LLM router ----------
-  let llm: LlmRow[] | null = null;
-  if (WITH_LLM) {
-    llm = [];
-    for (const it of items) {
-      const ctx = toAskContext(it.context);
-      const runs: Routed[] = [];
-      const times: number[] = [];
-      let cost = 0;
-      for (let run = 0; run < RUNS; run++) {
-        try {
-          const r = await llmRoute(it.question, ctx, meta, run, { model: MODEL, offline: LLM_OFFLINE });
-          runs.push(r.routed);
-          if (!r.cached || r.ms) times.push(r.ms);
-          cost += r.costUsd ?? 0;
-        } catch (e) {
-          runs.push({ kind: 'error', message: String((e as Error).message) });
-        }
-      }
-      llm.push({ id: it.id, runs, correct: runs.map((r) => matches(it.expect, r)), consistent: new Set(runs.map(routedKey)).size === 1, ms: times, costUsd: cost });
-      process.stdout.write(`llm ${it.id} ${runs.map((r) => (matches(it.expect, r) ? 'ok' : 'miss')).join(' ')}\n`);
+  let llm: LlmItem[] | null = null;
+  if (!SKIP_LLM) {
+    const r = await runLlm(items, meta);
+    llm = r.llm;
+    if (CALL_LLM && r.summary.called > 0) {
+      mkdirSync('eval/.cache/llm', { recursive: true });
+      appendFileSync(BATCH_LOG, JSON.stringify(r.summary) + '\n', 'utf8');
     }
+    if (!llm.some((x) => x.preds.length === RUNS)) llm = null;
   }
+  const batches = readBatches();
 
-  // ---------- metrics ----------
-  const answerItems = det.filter((r) => 'skill' in r.expected);
-  const answered = det.filter((r) => r.got.kind === 'answer');
-  const refusal = refusalScores(det);
-  const detGroups = groupConsistency(items, (id) => det.find((r) => r.id === id)?.answerIds[0] ?? null);
-  const allMs = det.flatMap((r) => r.ms);
-  const routeMs = det.map((r) => r.routeMs);
-  const byKind = (kind: string) => det.filter((r) => expectedKind(r.expected) === kind);
-  const bySkill = new Map<string, DetRow[]>();
-  for (const r of det) {
-    const k = 'skill' in r.expected ? r.expected.skill : 'refusal' in r.expected ? `refusal: ${r.expected.refusal}` : 'help';
-    bySkill.set(k, [...(bySkill.get(k) ?? []), r]);
-  }
-
-  const summary = {
-    generatedAt: new Date().toISOString(),
-    dataVersion: meta.version,
-    questions: det.length,
-    sets: [...new Set(items.map((i) => i.set))],
-    runs: RUNS,
-    deterministic: {
-      routingAccuracy: det.filter((r) => r.correct).length / det.length,
-      correct: det.filter((r) => r.correct).length,
-      answerAccuracy: answerItems.filter((r) => r.correct).length / Math.max(1, answerItems.length),
-      refusal,
-      paraphraseGroups: detGroups,
-      determinism: det.filter((r) => r.deterministic).length / det.length,
-      groundingPassRate: answered.filter((r) => r.grounded).length / Math.max(1, answered.length),
-      groundingAll: det.filter((r) => r.grounded).length / det.length,
-      latencyMs: {
-        p50: percentile(allMs, 50),
-        p95: percentile(allMs, 95),
-        max: Math.max(...allMs),
-        coldP50: percentile(cold, 50),
-        warmP50: percentile(warm, 50),
-        warmP95: percentile(warm, 95),
-        routeP50: percentile(routeMs, 50),
-        routeP95: percentile(routeMs, 95),
-        dataLoad: loadMs,
-        coldCount: cold.length,
-      },
-      warmBySkill: Object.fromEntries(
-        [...warmBySkill.entries()].sort().map(([k, v]) => [k, { n: v.length, p50: percentile(v, 50), p95: percentile(v, 95) }]),
-      ),
-    },
-    llm: llm
-      ? {
-          model: MODEL,
-          promptVersion: PROMPT_VERSION,
-          offline: LLM_OFFLINE,
-          routingAccuracyRun1: llm.filter((r) => r.correct[0]).length / llm.length,
-          routingAccuracyAllRuns: llm.flatMap((r) => r.correct).filter(Boolean).length / (llm.length * RUNS),
-          allRunsCorrect: llm.filter((r) => r.correct.every(Boolean)).length / llm.length,
-          consistencyAcrossRuns: llm.filter((r) => r.consistent).length / llm.length,
-          refusal: refusalScores(llm.map((r) => ({ expected: items.find((i) => i.id === r.id)!.expect, got: r.runs[0]! }))),
-          paraphraseGroups: groupConsistency(items, (id) => {
-            const r = llm!.find((x) => x.id === id)?.runs[0];
-            return r ? routedKey(r) : null;
-          }),
-          errors: llm.flatMap((r) => r.runs).filter((r) => r.kind === 'error').length,
-          latencyMs: { p50: percentile(llm.flatMap((r) => r.ms), 50), p95: percentile(llm.flatMap((r) => r.ms), 95) },
-          costUsd: llm.reduce((s, r) => s + r.costUsd, 0),
-        }
-      : null,
-  };
+  const sets = [...new Set(items.map((i) => i.set))];
+  const reports = sets.map((set) =>
+    setReport(
+      set,
+      loaded.files.find((f) => f.set === set)?.file ?? `eval/questions.${set}.jsonl`,
+      det.filter((d) => d.item.set === set),
+      llm ? llm.filter((x) => x.item.set === set) : null,
+    ),
+  );
 
   mkdirSync('docs/evals', { recursive: true });
-  writeFileSync('docs/evals/results.json', JSON.stringify({ summary, deterministic: det, llm }, null, 2) + '\n');
-  writeFileSync('docs/evals/report.md', report(summary, det, llm, bySkill, byKind, meta));
-  console.log(`\nrouting ${pct(summary.deterministic.correct, det.length)}, determinism ${(summary.deterministic.determinism * 100).toFixed(1)}%, grounding ${(summary.deterministic.groundingPassRate * 100).toFixed(1)}%, p50 ${ms(summary.deterministic.latencyMs.p50)}, p95 ${ms(summary.deterministic.latencyMs.p95)}`);
-  console.log('wrote docs/evals/report.md and docs/evals/results.json');
-}
-
-type Summary = {
-  generatedAt: string;
-  dataVersion: string;
-  questions: number;
-  sets: string[];
-  runs: number;
-  deterministic: {
-    routingAccuracy: number;
-    correct: number;
-    answerAccuracy: number;
-    refusal: ReturnType<typeof refusalScores>;
-    paraphraseGroups: ReturnType<typeof groupConsistency>;
-    determinism: number;
-    groundingPassRate: number;
-    groundingAll: number;
-    latencyMs: Record<string, number>;
-    warmBySkill: Record<string, { n: number; p50: number; p95: number }>;
+  const results = {
+    generatedAt: when.toISOString(),
+    dataVersion: meta.version,
+    runs: RUNS,
+    files: loaded.files,
+    skipped: loaded.problems,
+    dataLoadMs: loadMs,
+    machine,
+    sets: reports,
+    llmBatches: batches,
+    deterministic: det.map((d) => ({
+      key: d.item.key,
+      question: d.item.question,
+      context: d.item.context,
+      expect: d.item.expect,
+      group: d.item.group,
+      pass: d.preds.every((p) => p.check.pass),
+      got: describeRouted(d.preds[0]!.routed, meta),
+      check: d.preds[0]!.check,
+      answerIds: d.preds.map((p) => p.id),
+      deterministic: d.deterministic,
+      grounded: d.grounded,
+      groundingProblems: d.groundingProblems,
+      kind: d.answers[0]!.kind,
+      call: d.answers[0]!.call,
+      narrative: d.answers[0]!.narrative,
+      ms: d.preds.map((p) => Math.round(p.ms * 10) / 10),
+      cold: d.cold,
+    })),
+    llm: llm?.map((x) => ({
+      key: x.item.key,
+      question: x.item.question,
+      expect: x.item.expect,
+      runs: x.calls.map((c, i) => ({
+        reply: c?.reply ?? null,
+        // the raw text only when it did not parse; every raw reply is in eval/.cache/llm/
+        raw: c && !c.reply ? c.raw : undefined,
+        got: c ? describeRouted(c.routed, meta) : 'missing',
+        pass: x.preds[i]?.check.pass ?? null,
+        id: c && !c.error ? routedId(c.routed, meta) : null,
+        ms: c?.ms ?? null,
+        apiMs: c?.apiMs ?? null,
+        model: c?.model ?? null,
+        error: c?.error ?? null,
+      })),
+    })) ?? null,
   };
-  llm: null | {
-    model: string;
-    promptVersion: string;
-    offline: boolean;
-    routingAccuracyRun1: number;
-    routingAccuracyAllRuns: number;
-    allRunsCorrect: number;
-    consistencyAcrossRuns: number;
-    refusal: ReturnType<typeof refusalScores>;
-    paraphraseGroups: ReturnType<typeof groupConsistency>;
-    errors: number;
-    latencyMs: { p50: number; p95: number };
-    costUsd: number;
+  writeFileSync('docs/evals/results.json', JSON.stringify(results, null, 2) + '\n', 'utf8');
+  writeFileSync('docs/evals/report.md', writeReport(meta, loaded, reports, det, llm, batches, when), 'utf8');
+
+  // the compact summary the app shows on Data & method
+  const brief = (m: RouterMetrics) => ({
+    /** what the counts below count: questions (run 1) or (question, run) pairs */
+    countsPer: m.pooled ? 'question-run' : 'question',
+    routingAccuracy: m.routingAccuracyRun1,
+    rightInEveryRun: m.allRunsCorrect,
+    answerSkillAccuracy: m.answers.skill,
+    refusalCategoryAccuracy: m.refusalCategoryAccuracy,
+    refusalPrecision: m.refusal.precision,
+    refusalRecall: m.refusal.recall,
+    refusalByCategory: Object.fromEntries(Object.entries(m.refusal.byCategory).map(([c, s]) => [c, { precision: s.precision.rate, recall: s.recall.rate }])),
+    helpAccuracy: m.helpAccuracy,
+    paraphraseConsistency: m.paraphrase.consistent,
+    determinism: m.determinism,
+    latencyMs: { p50: Math.round(m.latencyMs.p50), p95: Math.round(m.latencyMs.p95) },
+  });
+  const app = {
+    runDate: when.toISOString().slice(0, 10),
+    generatedAt: when.toISOString(),
+    dataVersion: meta.version,
+    runs: RUNS,
+    note: 'Ratios are { n, d, rate }; rate is null when d is 0. routingAccuracy is run 1 (right kind, skill and expected fields); rightInEveryRun counts questions right in all runs; determinism is the same answer id (and, for the deterministic router, the same narrative) in every run. Other counts are per question for the deterministic router, whose runs are identical, and per (question, run) for the LLM router (see countsPer). The LLM router routes only, so grounding does not apply to it. Details: docs/evals/report.md.',
+    sets: reports.map((r) => ({
+      set: r.set,
+      label: r.label,
+      file: r.file,
+      sha256: loaded.files.find((f) => f.set === r.set)?.sha256 ?? null,
+      counts: r.counts,
+      deterministic: { ...brief(r.deterministic), groundingPassRate: r.deterministic.grounding },
+      llm: r.llm ? { model: llm?.flatMap((x) => x.calls).find((c) => c?.model)?.model ?? null, questionsScored: r.llm.complete, ...brief(r.llm) } : null,
+    })),
   };
-};
+  mkdirSync('web/public', { recursive: true });
+  writeFileSync('web/public/evals.json', JSON.stringify(app, null, 2) + '\n', 'utf8');
 
-function p100(x: number): string {
-  return `${(x * 100).toFixed(1)}%`;
-}
-
-function describeExpect(e: EvalItem['expect']): string {
-  if ('skill' in e) return `${e.skill} ${JSON.stringify(e.params)}`;
-  if ('refusal' in e) return `refusal ${e.refusal}`;
-  return 'help';
-}
-
-function report(s: Summary, det: DetRow[], llm: LlmRow[] | null, bySkill: Map<string, DetRow[]>, byKind: (k: string) => DetRow[], meta: DataMeta): string {
-  const d = s.deterministic;
-  const l = s.llm;
-  const L = d.latencyMs;
-  const lines: string[] = [];
-  lines.push('# Ask evaluation');
-  lines.push('');
-  lines.push(
-    `Generated by \`npm run eval\` on ${s.generatedAt.slice(0, 10)}, data version \`${s.dataVersion}\` (CMS Medicare Part D, ${Math.min(...meta.years)} to ${meta.latestYear}), ${s.questions} questions from ${s.sets.map((x) => `\`eval/questions.${x}.jsonl\``).join(', ')}, ${s.runs} runs each, node DuckDB on the shipped Parquet.`,
-  );
-  lines.push('');
-  lines.push(
-    'The hand set was written by the author of the router, so it measures coverage and catches regressions; it does not measure how the router generalizes to questions it was not tuned on. A blind set, written without seeing the cue table, goes in `eval/questions.blind.jsonl` and is picked up automatically.',
-  );
-  lines.push('');
-  lines.push('## Summary');
-  lines.push('');
-  lines.push(`| Metric | Deterministic router | ${l ? `LLM router (\`${l.model}\`)` : 'LLM router'} |`);
-  lines.push('|---|---|---|');
-  const llmCell = (f: (x: NonNullable<Summary['llm']>) => string) => (l ? f(l) : 'not run');
-  lines.push(`| Routing accuracy (kind, skill, expected params) | ${d.correct}/${s.questions} (${p100(d.routingAccuracy)}) | ${llmCell((x) => `run 1: ${p100(x.routingAccuracyRun1)}; all runs: ${p100(x.routingAccuracyAllRuns)}`)} |`);
-  lines.push(`| Refusal precision / recall | ${p100(d.refusal.precision)} / ${p100(d.refusal.recall)} (category right ${d.refusal.categoryRight}/${d.refusal.tp}) | ${llmCell((x) => `${p100(x.refusal.precision)} / ${p100(x.refusal.recall)} (category right ${x.refusal.categoryRight}/${x.refusal.tp})`)} |`);
-  lines.push(`| Paraphrase groups with one answer | ${d.paraphraseGroups.consistent}/${d.paraphraseGroups.groups} | ${llmCell((x) => `${x.paraphraseGroups.consistent}/${x.paraphraseGroups.groups} (same call)`)} |`);
-  lines.push(`| Same output on ${s.runs === 1 ? "the one run" : `all ${s.runs} runs`} | ${p100(d.determinism)} (answer id and narrative) | ${llmCell((x) => `${p100(x.consistencyAcrossRuns)} (same call)`)} |`);
-  lines.push(`| Grounding pass rate (answers) | ${p100(d.groundingPassRate)} | not applicable: the LLM router only routes |`);
-  lines.push(`| Latency per answer, node, p50 / p95 | ${ms(L.p50!)} / ${ms(L.p95!)} | ${llmCell((x) => `${ms(x.latencyMs.p50)} / ${ms(x.latencyMs.p95)} to route alone`)} |`);
-  if (l) lines.push(`| Cost | none | $${l.costUsd.toFixed(2)} at list price for ${s.questions * s.runs} calls |`);
-  lines.push('');
-  lines.push(
-    `Latency detail: routing alone takes ${L.routeP50!.toFixed(2)} ms p50 (${L.routeP95!.toFixed(2)} ms p95). ${L.coldCount} answers were cold, building a brand and year's feature table first (shared by every later answer for that pair): p50 ${ms(L.coldP50!)}. Warm answers: p50 ${ms(L.warmP50!)}, p95 ${ms(L.warmP95!)}; slowest answer ${ms(L.max!)}. Loading the data took ${ms(L.dataLoad!)}. The browser runs single threaded WASM, so expect it to be slower than these node figures; the budget in SPEC 4 is 1.5 s per answer in the browser.`,
-  );
-  lines.push('');
-  lines.push('| Skill (warm) | Answers | p50 | p95 |');
-  lines.push('|---|---|---|---|');
-  for (const [k, v] of Object.entries(d.warmBySkill)) lines.push(`| ${k} | ${v.n} | ${ms(v.p50)} | ${ms(v.p95)} |`);
-  lines.push('');
-  lines.push('## By expected outcome');
-  lines.push('');
-  lines.push('| Expected | Questions | Routed right | Grounded |');
-  lines.push('|---|---|---|---|');
-  for (const [k, rows] of [...bySkill.entries()].sort()) {
-    const answers = rows.filter((r) => r.got.kind === 'answer');
-    lines.push(`| ${k} | ${rows.length} | ${rows.filter((r) => r.correct).length} | ${answers.length ? `${answers.filter((r) => r.grounded).length}/${answers.length}` : '-'} |`);
-  }
-  lines.push('');
-  lines.push(`Answers ${byKind('answer').length}, refusals ${byKind('refusal').length}, help ${byKind('help').length}.`);
-  lines.push('');
-  const misses = det.filter((r) => !r.correct);
-  lines.push('## Deterministic router: misses');
-  lines.push('');
-  if (!misses.length) lines.push('None.');
-  for (const r of misses) lines.push(`- \`${r.id}\` "${r.question}": expected ${describeExpect(r.expected)}, got \`${routedKey(r.got)}\``);
-  if (d.paraphraseGroups.broken.length) lines.push(`- paraphrase groups with more than one answer: ${d.paraphraseGroups.broken.join(', ')}`);
-  const ungrounded = det.filter((r) => !r.grounded);
-  for (const r of ungrounded) lines.push(`- grounding \`${r.id}\`: ${r.groundingProblems.join('; ')}`);
-  lines.push('');
-  if (llm && l) {
-    lines.push(`## LLM router (\`${l.model}\`, prompt \`${l.promptVersion}\`)`);
-    lines.push('');
-    lines.push(
-      `The LLM router gets the same skill catalog, refusal categories, products and param rules as text (eval/llm-router.ts), and the same context. It routes only; it never runs a skill. ${l.errors} of ${s.questions * s.runs} calls gave no usable JSON.`,
+  for (const r of reports) {
+    const d = r.deterministic;
+    console.log(
+      `\n${r.set}: routing ${fmtRatio(d.routingAccuracyRun1)}, refusal P/R ${fmtPct(d.refusal.precision)}/${fmtPct(d.refusal.recall)}, help ${fmtRatio(d.helpAccuracy)}, paraphrase ${fmtRatio(d.paraphrase.consistent)}, determinism ${fmtRatio(d.determinism)}, grounding ${fmtRatio(d.grounding)}, p50 ${fmtMs(d.latencyMs.p50)}, p95 ${fmtMs(d.latencyMs.p95)}`,
     );
-    lines.push('');
-    const llmMisses = llm.filter((r) => !r.correct.every(Boolean) || !r.consistent);
-    lines.push('| Question | Expected | Runs |');
-    lines.push('|---|---|---|');
-    for (const r of llmMisses) {
-      const it = det.find((x) => x.id === r.id)!;
-      lines.push(`| \`${r.id}\` ${it.question} | ${describeExpect(it.expected)} | ${r.runs.map((x, i) => `${r.correct[i] ? 'ok' : 'miss'} \`${routedKey(x)}\``).join('<br>')} |`);
-    }
-    if (!llmMisses.length) lines.push('| none | | |');
-    lines.push('');
-  } else {
-    lines.push('## LLM router');
-    lines.push('');
-    lines.push('Not run in this report. Run `npm run eval -- --llm` to route every question with the headless Claude CLI 3 times each (cached in `eval/.cache/llm/`), or `--llm-cached` to rebuild from the cache.');
-    lines.push('');
+    if (r.llm) console.log(`${r.set} LLM: routing (pooled) ${fmtRatio(r.llm.routingAccuracy)}, same id in all runs ${fmtRatio(r.llm.determinism)}, paraphrase ${fmtRatio(r.llm.paraphrase.consistent)}, p50 ${fmtMs(r.llm.latencyMs.p50)}`);
   }
-  lines.push('## Method');
-  lines.push('');
-  lines.push('- Routing accuracy: the answer kind matches; for answers the skill matches and every param the question pins down (brand, year, place, pid, factor, list year) has the expected value; extra params, such as the context weights, are not judged.');
-  lines.push('- Refusal precision and recall treat "refused, any category" as the positive class; the category column counts refusals with the right category.');
-  lines.push('- Paraphrase groups: questions marked as paraphrases must get one answer id (deterministic router) or one identical call (LLM router).');
-  lines.push(`- Determinism: each question is asked ${s.runs} times on one engine; the answer id and narrative must be identical every time. Progress lines and timings are excluded by design.`);
-  lines.push('- Grounding: `groundingCheck(answer, trace)` in src/advisor/grounding.ts. Every number in the narrative is listed in `numbers`, renders its value, and its source path resolves to that value in the skill result.');
-  lines.push('- Latency: wall time of `askWithTrace` in node 22 with @duckdb/node-api 2.0.1 on the build machine.');
-  lines.push('');
-  return lines.join('\n');
+  console.log('\nwrote docs/evals/report.md, docs/evals/results.json, web/public/evals.json');
 }
 
 main().catch((e) => {

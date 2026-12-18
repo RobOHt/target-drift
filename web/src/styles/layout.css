@@ -1095,6 +1095,11 @@
   gap: var(--sp-3);
 }
 
+/* The status tag keeps its width when a summary runs to two lines. */
+.approval__head > .tag {
+  flex: none;
+}
+
 .approval__summary {
   font-weight: var(--fw-medium);
 }

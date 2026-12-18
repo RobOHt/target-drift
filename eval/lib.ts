@@ -1,106 +1,167 @@
 /**
- * Shared pieces of the Ask evaluation: question files, contexts, the routed shape both routers produce,
- * scoring, percentiles.
+ * Shared pieces of the Ask evaluation: question files, validation, a concurrency pool, percentiles.
+ * The semantic vocabulary and its mapping to Ask's params live in expect.ts.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseWeightsKey } from '../src/advisor/params';
-import { DEFAULT_WEIGHTS, type AskContext, type RefusalCategory, type SkillName } from '../src/engine/types';
-
-export interface EvalContext {
-  brand: number;
-  year: number;
-  region?: string;
-  state?: string;
-  city?: string;
-  specialtyGroup?: string;
-  /** "25,20,15,20,12,8" */
-  weights?: string;
-}
-
-export type Expect = { skill: SkillName; params: Record<string, string | number> } | { refusal: RefusalCategory } | { help: true };
+import type { DataMeta } from '../src/engine/types';
+import { FACTOR_KEYS, REFUSAL_CATEGORIES, SKILL_NAMES, normalizeGeo, productId, type ContextSpec, type Expect } from './expect';
 
 export interface EvalItem {
+  /** "<set>:<id>", unique across files */
+  key: string;
   id: string;
-  question: string;
-  context: EvalContext;
-  expect: Expect;
-  /** questions in one group are paraphrases and must get the same answer */
-  group: string;
-  /** file the item came from: "hand", "blind", ... */
+  /** the file it came from: eval/questions.<set>.jsonl */
   set: string;
+  question: string;
+  context: ContextSpec;
+  expect: Expect;
+  /** paraphrase group, scoped to the set: "<set>:<group>" */
+  group: string;
+  line: number;
 }
 
-/** What a router produced, in one shape for the deterministic router and the LLM router. */
-export type Routed =
-  | { kind: 'answer'; skill: SkillName; params: Record<string, unknown> }
-  | { kind: 'refusal'; category: string }
-  | { kind: 'help' }
-  | { kind: 'error'; message: string };
+export interface LoadedSets {
+  items: EvalItem[];
+  /** each file read, with its sha256 and modification time, so a report names the exact version it scored */
+  files: { set: string; file: string; lines: number; items: number; sha256: string; modified: string }[];
+  /** lines that could not be used, with the reason */
+  problems: string[];
+}
 
-/** Every eval/questions.<set>.jsonl file. */
-export function loadItems(dir = 'eval'): EvalItem[] {
-  const files = readdirSync(dir).filter((f) => /^questions\.[\w-]+\.jsonl$/.test(f)).sort();
-  const items: EvalItem[] = [];
-  for (const f of files) {
-    const set = f.split('.')[1]!;
-    const lines = readFileSync(join(dir, f), 'utf8').split(/\r?\n/).filter((l) => l.trim());
-    for (const line of lines) items.push({ ...(JSON.parse(line) as Omit<EvalItem, 'set'>), set });
+const FIELD_TYPES: Record<string, 'string' | 'number'> = {
+  brand: 'string',
+  geo: 'string',
+  year: 'number',
+  baseYear: 'number',
+  minDecile: 'number',
+  factor: 'string',
+  direction: 'string',
+  pid: 'string',
+  note: 'string',
+};
+
+/** Why an item cannot be scored, or null. Unknown expectation fields are allowed (they are reported unchecked). */
+function invalid(x: Record<string, unknown>, meta: DataMeta): string | null {
+  if (typeof x.id !== 'string' || !x.id) return 'missing id';
+  if (typeof x.question !== 'string') return 'missing question';
+  const c = x.context as Record<string, unknown> | undefined;
+  if (!c || typeof c !== 'object') return 'missing context';
+  if (productId(c.brand as string | number, meta) === null) return `unknown context brand ${JSON.stringify(c.brand)}`;
+  if (typeof c.year !== 'number' || !meta.years.includes(c.year)) return `context year ${JSON.stringify(c.year)} is not a data year`;
+  if (c.geo !== undefined && normalizeGeo(c.geo, meta) === null) return `unknown context geo ${JSON.stringify(c.geo)}`;
+  const e = x.expect as Record<string, unknown> | undefined;
+  if (!e || typeof e !== 'object') return 'missing expect';
+  if ('refusal' in e) return (REFUSAL_CATEGORIES as readonly unknown[]).includes(e.refusal) ? null : `unknown refusal category ${JSON.stringify(e.refusal)}`;
+  if ('help' in e) return e.help === true ? null : 'help must be true';
+  if (!(SKILL_NAMES as readonly unknown[]).includes(e.skill)) return `unknown skill ${JSON.stringify(e.skill)}`;
+  for (const [k, t] of Object.entries(FIELD_TYPES)) {
+    if (e[k] !== undefined && typeof e[k] !== t) return `${k} must be a ${t}`;
   }
-  const ids = new Set<string>();
-  for (const it of items) {
-    if (ids.has(it.id)) throw new Error(`duplicate eval id ${it.id}`);
-    ids.add(it.id);
+  if (e.factor !== undefined && !(FACTOR_KEYS as readonly unknown[]).includes(e.factor)) return `unknown factor ${JSON.stringify(e.factor)}`;
+  if (e.direction !== undefined && e.direction !== 'more' && e.direction !== 'less') return 'direction must be "more" or "less"';
+  return null;
+}
+
+/** Every eval/questions.<set>.jsonl file, validated. Bad lines are skipped and reported, never fatal. */
+export function loadSets(meta: DataMeta, dir = 'eval', only?: string[]): LoadedSets {
+  const out: LoadedSets = { items: [], files: [], problems: [] };
+  const files = readdirSync(dir)
+    .filter((f) => /^questions\.[\w-]+\.jsonl$/.test(f))
+    .sort((a, b) => (a === 'questions.hand.jsonl' ? -1 : b === 'questions.hand.jsonl' ? 1 : a.localeCompare(b)));
+  for (const file of files) {
+    const set = file.split('.')[1]!;
+    if (only && !only.includes(set)) continue;
+    const bytes = readFileSync(join(dir, file));
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const modified = statSync(join(dir, file)).mtime.toISOString();
+    const lines = bytes.toString('utf8').split(/\r?\n/);
+    const seen = new Set<string>();
+    let count = 0;
+    let used = 0;
+    lines.forEach((text, i) => {
+      if (!text.trim()) return;
+      count++;
+      let x: Record<string, unknown>;
+      try {
+        x = JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        out.problems.push(`${file}:${i + 1} is not JSON`);
+        return;
+      }
+      const why = invalid(x, meta);
+      if (why) {
+        out.problems.push(`${file}:${i + 1} (${String(x.id ?? '?')}): ${why}`);
+        return;
+      }
+      const id = x.id as string;
+      if (seen.has(id)) {
+        out.problems.push(`${file}:${i + 1}: duplicate id ${id}`);
+        return;
+      }
+      seen.add(id);
+      const c = x.context as ContextSpec;
+      out.items.push({
+        key: `${set}:${id}`,
+        id,
+        set,
+        question: x.question as string,
+        context: { brand: c.brand, year: c.year, geo: c.geo ?? 'US' },
+        expect: x.expect as Expect,
+        group: `${set}:${typeof x.group === 'string' && x.group ? x.group : id}`,
+        line: i + 1,
+      });
+      used++;
+    });
+    out.files.push({ set, file: `eval/${file}`, lines: count, items: used, sha256, modified });
   }
-  return items;
+  return out;
 }
 
-export function toAskContext(c: EvalContext): AskContext {
-  const scope: AskContext['scope'] = { brand: c.brand, year: c.year };
-  if (c.region) scope.region = c.region;
-  if (c.state) scope.state = c.state;
-  if (c.city) scope.city = c.city;
-  if (c.specialtyGroup) scope.specialtyGroup = c.specialtyGroup;
-  return { scope, weights: c.weights ? parseWeightsKey(c.weights) : DEFAULT_WEIGHTS };
+/** Run `fn` over `items` with at most `limit` in flight; results keep the input order. */
+export async function mapPool<T, R>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]!, i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
 }
 
-export function expectedKind(e: Expect): 'answer' | 'refusal' | 'help' {
-  return 'skill' in e ? 'answer' : 'refusal' in e ? 'refusal' : 'help';
-}
-
-function sameValue(want: string | number, got: unknown): boolean {
-  if (typeof want === 'number') return typeof got === 'number' ? got === want : Number(got) === want;
-  return typeof got === 'string' && got.toLowerCase() === want.toLowerCase();
-}
-
-/** Right kind; for answers the right skill and every expected param (extra params are allowed). */
-export function matches(e: Expect, got: Routed): boolean {
-  if ('skill' in e) {
-    if (got.kind !== 'answer' || got.skill !== e.skill) return false;
-    return Object.entries(e.params).every(([k, v]) => sameValue(v, got.params[k]));
-  }
-  if ('refusal' in e) return got.kind === 'refusal' && got.category === e.refusal;
-  return got.kind === 'help';
-}
-
-/** A canonical string of a routed result, for consistency across runs and paraphrases. */
-export function routedKey(r: Routed): string {
-  if (r.kind === 'answer') {
-    const params = Object.fromEntries(Object.keys(r.params).sort().map((k) => [k, r.params[k]]));
-    return `answer:${r.skill}:${JSON.stringify(params)}`;
-  }
-  if (r.kind === 'refusal') return `refusal:${r.category}`;
-  if (r.kind === 'help') return 'help';
-  return `error:${r.message}`;
-}
-
-export function percentile(xs: number[], p: number): number {
+/** Nearest rank percentile. */
+export function percentile(xs: readonly number[], p: number): number {
   if (!xs.length) return Number.NaN;
   const s = [...xs].sort((a, b) => a - b);
   const i = Math.min(s.length - 1, Math.max(0, Math.ceil((p / 100) * s.length) - 1));
   return s[i]!;
 }
 
-export function pct(n: number, d: number): string {
-  return d === 0 ? 'n/a' : `${((100 * n) / d).toFixed(1)}%`;
+/** A ratio with its parts, so reports can show "41/42 (97.6%)" and the app can show either. */
+export interface Ratio {
+  n: number;
+  d: number;
+  /** n / d, or null when d is 0 */
+  rate: number | null;
+}
+
+export function ratio(n: number, d: number): Ratio {
+  return { n, d, rate: d ? n / d : null };
+}
+
+export function fmtRatio(r: Ratio): string {
+  return r.d ? `${r.n}/${r.d} (${((100 * r.n) / r.d).toFixed(1)}%)` : 'n/a';
+}
+
+export function fmtPct(r: Ratio): string {
+  return r.rate === null ? 'n/a' : `${(100 * r.rate).toFixed(1)}%`;
+}
+
+export function fmtMs(x: number): string {
+  if (!Number.isFinite(x)) return 'n/a';
+  return x >= 1000 ? `${(x / 1000).toFixed(1)} s` : x >= 100 ? `${Math.round(x)} ms` : `${x.toFixed(1)} ms`;
 }

@@ -1,0 +1,393 @@
+{
+  "runDate": "2026-12-18",
+  "generatedAt": "2026-12-18T14:51:04.238Z",
+  "dataVersion": "876655ff1a5b",
+  "runs": 3,
+  "note": "Ratios are { n, d, rate }; rate is null when d is 0. routingAccuracy is run 1 (right kind, skill and expected fields); rightInEveryRun counts questions right in all runs; determinism is the same answer id (and, for the deterministic router, the same narrative) in every run. Other counts are per question for the deterministic router, whose runs are identical, and per (question, run) for the LLM router (see countsPer). The LLM router routes only, so grounding does not apply to it. Details: docs/evals/report.md.",
+  "sets": [
+    {
+      "set": "hand",
+      "label": "the eval author, from the catalog and SPEC 5, after reading the router",
+      "file": "eval/questions.hand.jsonl",
+      "sha256": "b0bc4959c3e72c52b37af35627708ee47da78ecaac74ad30ed4de31c9d81071d",
+      "counts": {
+        "questions": 89,
+        "answers": 66,
+        "refusals": 16,
+        "help": 7,
+        "groups": 11
+      },
+      "deterministic": {
+        "countsPer": "question",
+        "routingAccuracy": {
+          "n": 88,
+          "d": 89,
+          "rate": 0.9887640449438202
+        },
+        "rightInEveryRun": {
+          "n": 88,
+          "d": 89,
+          "rate": 0.9887640449438202
+        },
+        "answerSkillAccuracy": {
+          "n": 65,
+          "d": 66,
+          "rate": 0.9848484848484849
+        },
+        "refusalCategoryAccuracy": {
+          "n": 16,
+          "d": 16,
+          "rate": 1
+        },
+        "refusalPrecision": {
+          "n": 16,
+          "d": 16,
+          "rate": 1
+        },
+        "refusalRecall": {
+          "n": 16,
+          "d": 16,
+          "rate": 1
+        },
+        "refusalByCategory": {
+          "new_rx": {
+            "precision": 1,
+            "recall": 1
+          },
+          "payer": {
+            "precision": 1,
+            "recall": 1
+          },
+          "future_year": {
+            "precision": 1,
+            "recall": 1
+          },
+          "identity": {
+            "precision": 1,
+            "recall": 1
+          },
+          "patient": {
+            "precision": 1,
+            "recall": 1
+          },
+          "other_class": {
+            "precision": 1,
+            "recall": 1
+          },
+          "price": {
+            "precision": 1,
+            "recall": 1
+          },
+          "unknown": {
+            "precision": 1,
+            "recall": 1
+          }
+        },
+        "helpAccuracy": {
+          "n": 7,
+          "d": 7,
+          "rate": 1
+        },
+        "paraphraseConsistency": {
+          "n": 11,
+          "d": 11,
+          "rate": 1
+        },
+        "determinism": {
+          "n": 89,
+          "d": 89,
+          "rate": 1
+        },
+        "latencyMs": {
+          "p50": 33,
+          "p95": 299
+        },
+        "groundingPassRate": {
+          "n": 65,
+          "d": 65,
+          "rate": 1
+        }
+      },
+      "llm": {
+        "model": "claude-opus-5-5",
+        "questionsScored": 89,
+        "countsPer": "question-run",
+        "routingAccuracy": {
+          "n": 89,
+          "d": 89,
+          "rate": 1
+        },
+        "rightInEveryRun": {
+          "n": 88,
+          "d": 89,
+          "rate": 0.9887640449438202
+        },
+        "answerSkillAccuracy": {
+          "n": 198,
+          "d": 198,
+          "rate": 1
+        },
+        "refusalCategoryAccuracy": {
+          "n": 48,
+          "d": 48,
+          "rate": 1
+        },
+        "refusalPrecision": {
+          "n": 48,
+          "d": 48,
+          "rate": 1
+        },
+        "refusalRecall": {
+          "n": 48,
+          "d": 48,
+          "rate": 1
+        },
+        "refusalByCategory": {
+          "new_rx": {
+            "precision": 1,
+            "recall": 1
+          },
+          "payer": {
+            "precision": 1,
+            "recall": 1
+          },
+          "future_year": {
+            "precision": 1,
+            "recall": 1
+          },
+          "identity": {
+            "precision": 1,
+            "recall": 1
+          },
+          "patient": {
+            "precision": 1,
+            "recall": 1
+          },
+          "other_class": {
+            "precision": 1,
+            "recall": 1
+          },
+          "price": {
+            "precision": 1,
+            "recall": 1
+          },
+          "unknown": {
+            "precision": 1,
+            "recall": 1
+          }
+        },
+        "helpAccuracy": {
+          "n": 21,
+          "d": 21,
+          "rate": 1
+        },
+        "paraphraseConsistency": {
+          "n": 11,
+          "d": 11,
+          "rate": 1
+        },
+        "determinism": {
+          "n": 88,
+          "d": 89,
+          "rate": 0.9887640449438202
+        },
+        "latencyMs": {
+          "p50": 2107,
+          "p95": 3139
+        }
+      }
+    },
+    {
+      "set": "blind",
+      "label": "another agent, who never saw the router",
+      "file": "eval/questions.blind.jsonl",
+      "sha256": "25317cc02e310451c9493d267b377b77b5fc97c0d3b5cf5a33598b719481c871",
+      "counts": {
+        "questions": 96,
+        "answers": 67,
+        "refusals": 23,
+        "help": 6,
+        "groups": 10
+      },
+      "deterministic": {
+        "countsPer": "question",
+        "routingAccuracy": {
+          "n": 86,
+          "d": 96,
+          "rate": 0.8958333333333334
+        },
+        "rightInEveryRun": {
+          "n": 86,
+          "d": 96,
+          "rate": 0.8958333333333334
+        },
+        "answerSkillAccuracy": {
+          "n": 62,
+          "d": 67,
+          "rate": 0.9253731343283582
+        },
+        "refusalCategoryAccuracy": {
+          "n": 22,
+          "d": 23,
+          "rate": 0.9565217391304348
+        },
+        "refusalPrecision": {
+          "n": 23,
+          "d": 24,
+          "rate": 0.9583333333333334
+        },
+        "refusalRecall": {
+          "n": 23,
+          "d": 23,
+          "rate": 1
+        },
+        "refusalByCategory": {
+          "new_rx": {
+            "precision": 1,
+            "recall": 1
+          },
+          "payer": {
+            "precision": 0.75,
+            "recall": 1
+          },
+          "future_year": {
+            "precision": 1,
+            "recall": 1
+          },
+          "identity": {
+            "precision": 0.75,
+            "recall": 1
+          },
+          "patient": {
+            "precision": 1,
+            "recall": 1
+          },
+          "other_class": {
+            "precision": 1,
+            "recall": 1
+          },
+          "price": {
+            "precision": 1,
+            "recall": 0.75
+          },
+          "unknown": {
+            "precision": null,
+            "recall": null
+          }
+        },
+        "helpAccuracy": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "paraphraseConsistency": {
+          "n": 8,
+          "d": 10,
+          "rate": 0.8
+        },
+        "determinism": {
+          "n": 96,
+          "d": 96,
+          "rate": 1
+        },
+        "latencyMs": {
+          "p50": 34,
+          "p95": 274
+        },
+        "groundingPassRate": {
+          "n": 64,
+          "d": 64,
+          "rate": 1
+        }
+      },
+      "llm": {
+        "model": "claude-opus-5-5",
+        "questionsScored": 96,
+        "countsPer": "question-run",
+        "routingAccuracy": {
+          "n": 91,
+          "d": 96,
+          "rate": 0.9479166666666666
+        },
+        "rightInEveryRun": {
+          "n": 91,
+          "d": 96,
+          "rate": 0.9479166666666666
+        },
+        "answerSkillAccuracy": {
+          "n": 201,
+          "d": 201,
+          "rate": 1
+        },
+        "refusalCategoryAccuracy": {
+          "n": 66,
+          "d": 69,
+          "rate": 0.9565217391304348
+        },
+        "refusalPrecision": {
+          "n": 66,
+          "d": 72,
+          "rate": 0.9166666666666666
+        },
+        "refusalRecall": {
+          "n": 66,
+          "d": 69,
+          "rate": 0.9565217391304348
+        },
+        "refusalByCategory": {
+          "new_rx": {
+            "precision": 1,
+            "recall": 0.75
+          },
+          "payer": {
+            "precision": 1,
+            "recall": 1
+          },
+          "future_year": {
+            "precision": 1,
+            "recall": 1
+          },
+          "identity": {
+            "precision": 1,
+            "recall": 1
+          },
+          "patient": {
+            "precision": 1,
+            "recall": 1
+          },
+          "other_class": {
+            "precision": 1,
+            "recall": 1
+          },
+          "price": {
+            "precision": 1,
+            "recall": 1
+          },
+          "unknown": {
+            "precision": 0,
+            "recall": null
+          }
+        },
+        "helpAccuracy": {
+          "n": 12,
+          "d": 18,
+          "rate": 0.6666666666666666
+        },
+        "paraphraseConsistency": {
+          "n": 10,
+          "d": 10,
+          "rate": 1
+        },
+        "determinism": {
+          "n": 96,
+          "d": 96,
+          "rate": 1
+        },
+        "latencyMs": {
+          "p50": 2078,
+          "p95": 2920
+        }
+      }
+    }
+  ]
+}

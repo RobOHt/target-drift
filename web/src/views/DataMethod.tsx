@@ -28,12 +28,17 @@ import { useInterval } from '../lib/hooks';
 import { summarize } from '../lib/stats';
 import { productName, useStore } from '../state/store';
 import { PageHeader } from './Placeholder';
+import { useFlags } from '../flags';
+import { EvalSummary } from './ask/EvalSummary';
+import { Backtest } from './whatif/Backtest';
 
 const SECTIONS = [
   { id: 'sources', label: 'Sources' },
   { id: 'caveats', label: 'Caveats' },
   { id: 'coverage', label: 'Coverage' },
   { id: 'definitions', label: 'Definitions' },
+  { id: 'backtest', label: 'Does the score predict?' },
+  { id: 'evals', label: 'How Ask was evaluated' },
   { id: 'privacy', label: 'Names and NPIs' },
   { id: 'performance', label: 'Performance' },
   { id: 'build', label: 'Build' },
@@ -42,6 +47,7 @@ const SECTIONS = [
 export function DataMethod() {
   const app = useApp();
   const store = useStore();
+  const flags = useFlags();
   const { meta } = app;
   const brand = productName(meta, store.state.scope.brand);
   const latest = meta.latestYear;
@@ -77,7 +83,7 @@ export function DataMethod() {
       <div className="method">
         <nav className="method__toc" aria-label="On this page">
           <ul>
-            {SECTIONS.map((s) => (
+            {SECTIONS.filter((s) => s.id !== 'backtest' || flags.backtest).map((s) => (
               <li key={s.id}>
                 <a href={store.hrefFor('data')} onClick={(e) => {
                   e.preventDefault();
@@ -451,6 +457,32 @@ export function DataMethod() {
                 the old list misses.
               </p>
             </div>
+          </section>
+
+          {/* Backtest (flag backtest) */}
+          {flags.backtest ? (
+            <section id="dm-backtest" tabIndex={-1} className="section" aria-labelledby="dm-backtest-h">
+              <h2 id="dm-backtest-h" className="section__title">
+                Does the score predict next year?
+              </h2>
+              <p className="section__lede">
+                Segments describe what happened; the score is meant to point at where the next year&apos;s change will be. This
+                checks it against what actually happened.
+              </p>
+              <Backtest />
+            </section>
+          ) : null}
+
+          {/* Ask evaluation */}
+          <section id="dm-evals" tabIndex={-1} className="section" aria-labelledby="dm-evals-h">
+            <h2 id="dm-evals-h" className="section__title">
+              How Ask was evaluated
+            </h2>
+            <p className="section__lede">
+              Ask routes a question to a fixed skill with rules, not a language model. A written set of questions checks that
+              routing, the refusals and that every number in an answer comes from the data.
+            </p>
+            <EvalSummary />
           </section>
 
           {/* Privacy */}

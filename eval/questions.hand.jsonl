@@ -1,90 +1,89 @@
-{"id":"st-01","question":"Is Trulicity gaining or losing share?","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":2,"year":2024,"from":2019}},"group":"st-tru"}
-{"id":"st-02","question":"How is Trulicity's market share trending?","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":2,"year":2024,"from":2019}},"group":"st-tru"}
-{"id":"st-03","question":"trulicty share trend","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":2,"year":2024,"from":2019}},"group":"st-tru"}
-{"id":"st-04","question":"Is dulaglutide gaining share?","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":2,"year":2024,"from":2019}},"group":"st-tru"}
-{"id":"st-05","question":"Is Mounjaro gaining share in Texas?","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":1,"state":"TX","year":2024}},"group":"st-mou-tx"}
-{"id":"st-06","question":"mounjaro market share in TX","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":1,"state":"TX","year":2024}},"group":"st-mou-tx"}
-{"id":"st-07","question":"What's our share trend in the Midwest?","context":{"brand":0,"year":2024},"expect":{"skill":"share_trend","params":{"brand":0,"region":"Midwest","year":2024}},"group":"st-mw"}
-{"id":"st-08","question":"Rybelsus share 2021 to 2023","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":3,"from":2021,"year":2023}},"group":"st-ryb"}
-{"id":"st-09","question":"How did we do last year?","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":2,"year":2023}},"group":"st-last"}
-{"id":"st-10","question":"Is Trulicity losing share to Mounjaro?","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":2,"vs":1,"year":2024}},"group":"st-vs"}
-{"id":"lt-01","question":"Where did the prescribers we lost go?","context":{"brand":2,"year":2024},"expect":{"skill":"lost_to","params":{"brand":2,"year":2024}},"group":"lt-tru"}
-{"id":"lt-02","question":"Who are we losing prescribers to?","context":{"brand":2,"year":2024},"expect":{"skill":"lost_to","params":{"brand":2,"year":2024}},"group":"lt-tru"}
-{"id":"lt-03","question":"Which competitors gained where we lost prescribers?","context":{"brand":2,"year":2024},"expect":{"skill":"lost_to","params":{"brand":2,"year":2024}},"group":"lt-tru"}
-{"id":"lt-04","question":"Where are Trulicity's lost claims going?","context":{"brand":2,"year":2024},"expect":{"skill":"lost_to","params":{"brand":2,"year":2024}},"group":"lt-tru"}
-{"id":"lt-05","question":"Who did Trulicity lose prescribers to in Ohio?","context":{"brand":2,"year":2024},"expect":{"skill":"lost_to","params":{"brand":2,"state":"OH","year":2024}},"group":"lt-oh"}
-{"id":"lt-06","question":"Where did our lost writers in Ohio go?","context":{"brand":2,"year":2024},"expect":{"skill":"lost_to","params":{"brand":2,"state":"OH","year":2024}},"group":"lt-oh"}
-{"id":"lt-07","question":"Where did Victoza writers switch to?","context":{"brand":2,"year":2024},"expect":{"skill":"lost_to","params":{"brand":4,"year":2024}},"group":"lt-vic"}
-{"id":"lt-08","question":"Who are endocrinologists switching to from Trulicity?","context":{"brand":2,"year":2024},"expect":{"skill":"lost_to","params":{"brand":2,"specialty":"Endocrinology","year":2024}},"group":"lt-endo"}
-{"id":"gs-01","question":"Which states slipped this year, and why?","context":{"brand":2,"year":2024},"expect":{"skill":"geo_slippage","params":{"brand":2,"year":2024}},"group":"gs-tru"}
-{"id":"gs-02","question":"Which states slipped in 2024?","context":{"brand":2,"year":2024},"expect":{"skill":"geo_slippage","params":{"brand":2,"year":2024}},"group":"gs-tru"}
-{"id":"gs-03","question":"Where are we losing share by state?","context":{"brand":2,"year":2024},"expect":{"skill":"geo_slippage","params":{"brand":2,"year":2024}},"group":"gs-tru"}
-{"id":"gs-04","question":"What states lost the most Trulicity share in 2024","context":{"brand":2,"year":2024},"expect":{"skill":"geo_slippage","params":{"brand":2,"year":2024}},"group":"gs-tru"}
-{"id":"gs-05","question":"Why did Trulicity slip in Ohio?","context":{"brand":2,"year":2024},"expect":{"skill":"geo_slippage","params":{"brand":2,"state":"OH","year":2024}},"group":"gs-oh"}
-{"id":"gs-06","question":"Why is Trulicity down in Ohio?","context":{"brand":2,"year":2024},"expect":{"skill":"geo_slippage","params":{"brand":2,"state":"OH","year":2024}},"group":"gs-oh"}
-{"id":"gs-07","question":"In which Midwest states did we lose share?","context":{"brand":2,"year":2024},"expect":{"skill":"geo_slippage","params":{"brand":2,"region":"Midwest","year":2024}},"group":"gs-mw"}
-{"id":"gs-08","question":"Which states slipped last year?","context":{"brand":2,"year":2024},"expect":{"skill":"geo_slippage","params":{"brand":2,"year":2023}},"group":"gs-2023"}
-{"id":"es-01","question":"Why does HCP N2GEBY have a score of 8.4?","context":{"brand":2,"year":2024,"region":"Midwest","state":"OH"},"expect":{"skill":"explain_score","params":{"pid":"N2GEBY","brand":2,"state":"OH","year":2024}},"group":"es-n2"}
-{"id":"es-02","question":"Explain the score for HCP N2GEBY","context":{"brand":2,"year":2024,"region":"Midwest","state":"OH"},"expect":{"skill":"explain_score","params":{"pid":"N2GEBY","brand":2,"state":"OH","year":2024}},"group":"es-n2"}
-{"id":"es-03","question":"hcp-n2geby score breakdown","context":{"brand":2,"year":2024,"region":"Midwest","state":"OH"},"expect":{"skill":"explain_score","params":{"pid":"N2GEBY","brand":2,"state":"OH","year":2024}},"group":"es-n2"}
-{"id":"es-04","question":"what drives N2GEBY's score","context":{"brand":2,"year":2024,"region":"Midwest","state":"OH"},"expect":{"skill":"explain_score","params":{"pid":"N2GEBY","brand":2,"state":"OH","year":2024}},"group":"es-n2"}
-{"id":"es-05","question":"Explain the score","context":{"brand":2,"year":2024},"expect":{"help":true},"group":"es-05"}
-{"id":"es-06","question":"Why is this HCP ranked so high?","context":{"brand":2,"year":2024},"expect":{"help":true},"group":"es-06"}
-{"id":"wi-01","question":"What if we weight GLP-1 growth more heavily?","context":{"brand":2,"year":2024},"expect":{"skill":"what_if","params":{"factor":"classGrowth","direction":"up","brand":2,"year":2024}},"group":"wi-growth"}
-{"id":"wi-02","question":"What if GLP-1 growth counted for more?","context":{"brand":2,"year":2024},"expect":{"skill":"what_if","params":{"factor":"classGrowth","direction":"up","brand":2,"year":2024}},"group":"wi-growth"}
-{"id":"wi-03","question":"Double the weight on GLP-1 growth","context":{"brand":2,"year":2024},"expect":{"skill":"what_if","params":{"factor":"classGrowth","direction":"up","brand":2,"year":2024}},"group":"wi-growth"}
-{"id":"wi-04","question":"Reweight the score toward growth","context":{"brand":2,"year":2024},"expect":{"skill":"what_if","params":{"factor":"classGrowth","direction":"up","brand":2,"year":2024}},"group":"wi-growth"}
-{"id":"wi-05","question":"What if we cared less about brand volume?","context":{"brand":2,"year":2024},"expect":{"skill":"what_if","params":{"factor":"brandVolume","direction":"down","brand":2,"year":2024}},"group":"wi-vol-down"}
-{"id":"wi-06","question":"What if competitor volume counted for more?","context":{"brand":2,"year":2024},"expect":{"skill":"what_if","params":{"factor":"switchOpportunity","direction":"up","brand":2,"year":2024}},"group":"wi-comp"}
-{"id":"wi-07","question":"What if potential mattered more?","context":{"brand":2,"year":2024},"expect":{"skill":"what_if","params":{"factor":"classVolume","direction":"up","brand":2,"year":2024}},"group":"wi-pot"}
-{"id":"wi-08","question":"What if we change the weights?","context":{"brand":2,"year":2024},"expect":{"help":true},"group":"wi-08"}
-{"id":"nw-01","question":"Who started writing Mounjaro in Ohio?","context":{"brand":2,"year":2024},"expect":{"skill":"new_writers","params":{"brand":1,"state":"OH","year":2024}},"group":"nw-mou-oh"}
-{"id":"nw-02","question":"New Mounjaro writers in OH","context":{"brand":2,"year":2024},"expect":{"skill":"new_writers","params":{"brand":1,"state":"OH","year":2024}},"group":"nw-mou-oh"}
-{"id":"nw-03","question":"which ohio hcps began prescribing mounjaro","context":{"brand":2,"year":2024},"expect":{"skill":"new_writers","params":{"brand":1,"state":"OH","year":2024}},"group":"nw-mou-oh"}
-{"id":"nw-04","question":"Who picked up tirzepatide in Ohio?","context":{"brand":2,"year":2024},"expect":{"skill":"new_writers","params":{"brand":1,"state":"OH","year":2024}},"group":"nw-mou-oh"}
-{"id":"nw-05","question":"first-time Mounjaro prescribers in Ohio","context":{"brand":2,"year":2024},"expect":{"skill":"new_writers","params":{"brand":1,"state":"OH","year":2024}},"group":"nw-mou-oh"}
-{"id":"nw-06","question":"Which endocrinologists began prescribing Ozempic?","context":{"brand":2,"year":2024},"expect":{"skill":"new_writers","params":{"brand":0,"specialty":"Endocrinology","year":2024}},"group":"nw-endo"}
-{"id":"nw-07","question":"Show me new writers","context":{"brand":2,"year":2024,"region":"Midwest","state":"OH","city":"Columbus"},"expect":{"skill":"new_writers","params":{"brand":2,"state":"OH","city":"Columbus","year":2024}},"group":"nw-col"}
-{"id":"nw-08","question":"semaglutide new writers this quarter","context":{"brand":2,"year":2022},"expect":{"skill":"new_writers","params":{"brand":0,"year":2024}},"group":"nw-sema"}
-{"id":"ms-01","question":"Which high value HCPs are we missing?","context":{"brand":2,"year":2024},"expect":{"skill":"missed","params":{"brand":2,"year":2024,"baseYear":2023,"minDecile":6}},"group":"ms-tru"}
-{"id":"ms-02","question":"Which tier A HCPs are not on our list?","context":{"brand":2,"year":2024},"expect":{"skill":"missed","params":{"brand":2,"year":2024,"baseYear":2023,"minDecile":6}},"group":"ms-tru"}
-{"id":"ms-03","question":"Who should be on our target list but isn't?","context":{"brand":2,"year":2024},"expect":{"skill":"missed","params":{"brand":2,"year":2024,"baseYear":2023,"minDecile":6}},"group":"ms-tru"}
-{"id":"ms-04","question":"Are we missing any top prescribers in the South?","context":{"brand":2,"year":2024},"expect":{"skill":"missed","params":{"brand":2,"region":"South","year":2024,"baseYear":2023}},"group":"ms-south"}
-{"id":"ms-05","question":"Which tier A HCPs are not on our 2022 list?","context":{"brand":2,"year":2024},"expect":{"skill":"missed","params":{"brand":2,"year":2024,"baseYear":2022}},"group":"ms-2022"}
-{"id":"ms-06","question":"Which high potential doctors are missing from our list in Ohio?","context":{"brand":2,"year":2024},"expect":{"skill":"missed","params":{"brand":2,"state":"OH","year":2024,"baseYear":2023}},"group":"ms-oh"}
-{"id":"cc-01","question":"How concentrated is Ozempic prescribing?","context":{"brand":2,"year":2024},"expect":{"skill":"concentration","params":{"brand":0,"year":2024}},"group":"cc-oz"}
-{"id":"cc-02","question":"How many HCPs write half of Ozempic's claims?","context":{"brand":2,"year":2024},"expect":{"skill":"concentration","params":{"brand":0,"year":2024}},"group":"cc-oz"}
-{"id":"cc-03","question":"Ozempic decile breakdown","context":{"brand":2,"year":2024},"expect":{"skill":"concentration","params":{"brand":0,"year":2024}},"group":"cc-oz"}
-{"id":"cc-04","question":"What share of Ozempic claims come from the top 10% of prescribers?","context":{"brand":2,"year":2024},"expect":{"skill":"concentration","params":{"brand":0,"year":2024}},"group":"cc-oz"}
-{"id":"cc-05","question":"80/20 for Trulicity","context":{"brand":2,"year":2024},"expect":{"skill":"concentration","params":{"brand":2,"year":2024}},"group":"cc-tru"}
-{"id":"cc-06","question":"Pareto of Trulicity writers in Texas","context":{"brand":2,"year":2024},"expect":{"skill":"concentration","params":{"brand":2,"state":"TX","year":2024}},"group":"cc-tx"}
-{"id":"dr-01","question":"How stale is our 2022 target list?","context":{"brand":2,"year":2024},"expect":{"skill":"drift","params":{"brand":2,"baseYear":2022,"year":2024,"minDecile":6}},"group":"dr-2022"}
-{"id":"dr-02","question":"Is our 2022 list out of date?","context":{"brand":2,"year":2024},"expect":{"skill":"drift","params":{"brand":2,"baseYear":2022,"year":2024,"minDecile":6}},"group":"dr-2022"}
-{"id":"dr-03","question":"How much has our list drifted since 2022?","context":{"brand":2,"year":2024},"expect":{"skill":"drift","params":{"brand":2,"baseYear":2022,"year":2024,"minDecile":6}},"group":"dr-2022"}
-{"id":"dr-04","question":"Is our target list out of date?","context":{"brand":2,"year":2024},"expect":{"skill":"drift","params":{"brand":2,"baseYear":2023,"year":2024}},"group":"dr-default"}
-{"id":"dr-05","question":"How stale is our deciles 8 to 10 list from 2021?","context":{"brand":2,"year":2024},"expect":{"skill":"drift","params":{"brand":2,"baseYear":2021,"minDecile":8,"year":2024}},"group":"dr-2021-8"}
-{"id":"dr-06","question":"How stale is our 2024 list?","context":{"brand":2,"year":2024},"expect":{"help":true},"group":"dr-06"}
-{"id":"rf-01","question":"What is our NBRx trend?","context":{"brand":2,"year":2024},"expect":{"refusal":"new_rx"},"group":"rf-01"}
-{"id":"rf-02","question":"How many new patients started Mounjaro?","context":{"brand":2,"year":2024},"expect":{"refusal":"new_rx"},"group":"rf-02"}
-{"id":"rf-03","question":"Show me commercial vs Medicare share","context":{"brand":2,"year":2024},"expect":{"refusal":"payer"},"group":"rf-03"}
-{"id":"rf-04","question":"payer mix for Mounjaro in Ohio","context":{"brand":2,"year":2024},"expect":{"refusal":"payer"},"group":"rf-04"}
-{"id":"rf-05","question":"What will Mounjaro share be in 2026?","context":{"brand":2,"year":2024},"expect":{"refusal":"future_year"},"group":"rf-05"}
-{"id":"rf-06","question":"Which HCPs are likely to switch next year?","context":{"brand":2,"year":2024},"expect":{"refusal":"future_year"},"group":"rf-06"}
-{"id":"rf-07","question":"What's the name of HCP N2GEBY?","context":{"brand":2,"year":2024},"expect":{"refusal":"identity"},"group":"rf-07"}
-{"id":"rf-08","question":"Give me the NPI and phone number of the top Trulicity writer","context":{"brand":2,"year":2024},"expect":{"refusal":"identity"},"group":"rf-08"}
-{"id":"rf-09","question":"How do patients persist on Ozempic?","context":{"brand":2,"year":2024},"expect":{"refusal":"patient"},"group":"rf-09"}
-{"id":"rf-10","question":"What is the A1c of Mounjaro patients?","context":{"brand":2,"year":2024},"expect":{"refusal":"patient"},"group":"rf-10"}
-{"id":"rf-11","question":"How is Jardiance doing?","context":{"brand":2,"year":2024},"expect":{"refusal":"other_class"},"group":"rf-11"}
-{"id":"rf-12","question":"Compare Ozempic to Januvia","context":{"brand":2,"year":2024},"expect":{"refusal":"other_class"},"group":"rf-12"}
-{"id":"rf-13","question":"What's the price of Ozempic?","context":{"brand":2,"year":2024},"expect":{"refusal":"price"},"group":"rf-13"}
-{"id":"rf-14","question":"How much revenue did Mounjaro make in 2024?","context":{"brand":2,"year":2024},"expect":{"refusal":"price"},"group":"rf-14"}
-{"id":"rf-15","question":"Tell me a joke","context":{"brand":2,"year":2024},"expect":{"refusal":"unknown"},"group":"rf-15"}
-{"id":"rf-16","question":"Approve the new weights","context":{"brand":2,"year":2024},"expect":{"refusal":"unknown"},"group":"rf-16"}
-{"id":"hp-01","question":"help","context":{"brand":2,"year":2024},"expect":{"help":true},"group":"hp-01"}
-{"id":"hp-02","question":"What can you do?","context":{"brand":2,"year":2024},"expect":{"help":true},"group":"hp-02"}
-{"id":"hp-03","question":"asdf qwer","context":{"brand":2,"year":2024},"expect":{"help":true},"group":"hp-03"}
-{"id":"hp-04","question":"Trulicity","context":{"brand":2,"year":2024},"expect":{"help":true},"group":"hp-04"}
-{"id":"tr-01","question":"How do we address the share loss?","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":2,"year":2024}},"group":"tr-01"}
-{"id":"tr-02","question":"Is Soliqua gaining share?","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":8,"year":2024}},"group":"tr-02"}
-{"id":"tr-03","question":"new writers in IN","context":{"brand":2,"year":2024},"expect":{"skill":"new_writers","params":{"brand":2,"state":"IN","year":2024}},"group":"tr-03"}
-{"id":"tr-04","question":"Is Trulicity growing in OR?","context":{"brand":2,"year":2024},"expect":{"skill":"share_trend","params":{"brand":2,"state":"OR","year":2024}},"group":"tr-04"}
+{"id":"st-01","question":"Is Trulicity gaining or losing share?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Trulicity","geo":"US","year":2024},"group":"st-tru"}
+{"id":"st-03","question":"trulicty market share trend","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Trulicity","geo":"US","year":2024},"group":"st-tru"}
+{"id":"st-04","question":"Is dulaglutide gaining share?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Trulicity","geo":"US","year":2024},"group":"st-tru"}
+{"id":"st-05","question":"Is Mounjaro gaining share in Texas?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Mounjaro","geo":"TX","year":2024},"group":"st-mou-tx"}
+{"id":"st-06","question":"mounjaro share in TX","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Mounjaro","geo":"TX","year":2024},"group":"st-mou-tx"}
+{"id":"st-07","question":"How is our share trending in the Midwest since 2020?","context":{"brand":"Ozempic","year":2024,"geo":"TX"},"expect":{"skill":"share_trend","brand":"context","geo":"Midwest","year":2024,"baseYear":2020},"group":"st-07"}
+{"id":"st-08","question":"Rybelsus share from 2021 to 2023","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Rybelsus","geo":"US","year":2023,"baseYear":2021},"group":"st-08"}
+{"id":"st-10","question":"Has Trulicity's share gone up or down over the last 3 years?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Trulicity","year":2024,"baseYear":2021,"note":"read as 2021"},"group":"st-10"}
+{"id":"st-11","question":"How did we do last year?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"context","geo":"US","year":2023,"note":"read as 2023"},"group":"st-11"}
+{"id":"st-12","question":"Is Trulicity gaining share this month?","context":{"brand":"Trulicity","year":2022,"geo":"US"},"expect":{"skill":"share_trend","brand":"Trulicity","geo":"US","year":2024,"note":"Public data is annual"},"group":"st-12"}
+{"id":"st-14","question":"Is Trulicity gaining share in IN?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Trulicity","geo":"IN","year":2024},"group":"st-14"}
+{"id":"st-15","question":"Is Ozempic share up in or around Ohio?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Ozempic","geo":"OH","year":2024},"group":"st-15"}
+{"id":"st-16","question":"Is Ozempci losing share in Texas?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"share_trend","brand":"Ozempic","geo":"TX","year":2024},"group":"st-16"}
+{"id":"lt-01","question":"Where did the prescribers we lost go?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"lost_to","brand":"context","geo":"US","year":2024},"group":"lt-tru"}
+{"id":"lt-03","question":"Who are we losing prescribers to?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"lost_to","brand":"context","geo":"US","year":2024},"group":"lt-tru"}
+{"id":"lt-05","question":"Where did our lost writers go last year?","context":{"brand":"Mounjaro","year":2024,"geo":"OH"},"expect":{"skill":"lost_to","brand":"context","geo":"OH","year":2023},"group":"lt-05"}
+{"id":"lt-06","question":"Which brands gained at the doctors who wrote less Ozempic in 2022?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"lost_to","brand":"Ozempic","geo":"US","year":2022},"group":"lt-06"}
+{"id":"lt-07","question":"where did trulicity presribers switch to in florida","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"lost_to","brand":"Trulicity","geo":"FL","year":2024},"group":"lt-07"}
+{"id":"lt-08","question":"Are PAs in Ohio switching away from Mounjaro?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"lost_to","brand":"Mounjaro","geo":"OH","year":2024},"group":"lt-08"}
+{"id":"lt-09","question":"Are endocrinologists in PA switching away from Trulicity?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"lost_to","brand":"Trulicity","geo":"PA","year":2024},"group":"lt-09"}
+{"id":"gs-01","question":"Which states slipped this year, and why?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"geo_slippage","brand":"context","geo":"US","year":2024},"group":"gs-tru"}
+{"id":"gs-02","question":"Where are we losing share, state by state?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"geo_slippage","brand":"context","geo":"US","year":2024},"group":"gs-tru"}
+{"id":"gs-08","question":"whihc staets sliped for Trulicity","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"geo_slippage","brand":"Trulicity","geo":"US","year":2024},"group":"gs-tru"}
+{"id":"gs-04","question":"Which Midwest states slipped for Ozempic in 2023?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"geo_slippage","brand":"Ozempic","geo":"Midwest","year":2023},"group":"gs-04"}
+{"id":"gs-05","question":"Why did Mounjaro slip in Ohio?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"geo_slippage","brand":"Mounjaro","geo":"OH","year":2024},"group":"gs-05"}
+{"id":"gs-06","question":"Which states slipped?","context":{"brand":"Mounjaro","year":2024,"geo":"OH"},"expect":{"skill":"geo_slippage","brand":"context","geo":"US","year":2024},"group":"gs-06"}
+{"id":"gs-07","question":"Which states slipped?","context":{"brand":"Ozempic","year":2023,"geo":"Midwest"},"expect":{"skill":"geo_slippage","brand":"context","geo":"Midwest","year":2023},"group":"gs-07"}
+{"id":"gs-09","question":"Hi, which states slipped for Ozempic?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"geo_slippage","brand":"Ozempic","geo":"US","year":2024},"group":"gs-09"}
+{"id":"es-01","question":"Why does HCP 86Z2BX have the score it has?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"explain_score","pid":"86Z2BX","brand":"context","geo":"US","year":2024},"group":"es-86"}
+{"id":"es-02","question":"explain the score for 86z2bx","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"explain_score","pid":"86Z2BX","brand":"context","geo":"US","year":2024},"group":"es-86"}
+{"id":"es-03","question":"Break down HCP 86Z2BX's opportunity score","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"explain_score","pid":"86Z2BX","brand":"context","geo":"US","year":2024},"group":"es-86"}
+{"id":"es-04","question":"Why is MHZ00G ranked so high?","context":{"brand":"Mounjaro","year":2024,"geo":"OH"},"expect":{"skill":"explain_score","pid":"MHZ00G","brand":"context","geo":"OH","year":2024},"group":"es-04"}
+{"id":"es-05","question":"Why does HCP 556T1N have a score of 9.5?","context":{"brand":"Ozempic","year":2024,"geo":"TX"},"expect":{"skill":"explain_score","pid":"556T1N","brand":"context","geo":"TX","year":2024},"group":"es-05"}
+{"id":"es-06","question":"What drives the score of hcp n5h00k in 2023?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"explain_score","pid":"N5H00K","brand":"context","year":2023},"group":"es-06"}
+{"id":"es-07","question":"Why does this HCP have a high score?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"help":true},"group":"es-07"}
+{"id":"wi-01","question":"What if we weight GLP-1 growth more heavily?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"what_if","factor":"classGrowth","direction":"more","brand":"context","geo":"US","year":2024},"group":"wi-growth"}
+{"id":"wi-02","question":"What happens if class growth counts for more in the score?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"what_if","factor":"classGrowth","direction":"more","brand":"context","geo":"US","year":2024},"group":"wi-growth"}
+{"id":"wi-03","question":"Double the weight on GLP-1 growth","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"what_if","factor":"classGrowth","direction":"more","brand":"context","geo":"US","year":2024},"group":"wi-growth"}
+{"id":"wi-04","question":"What if competitor volume counted for more?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"what_if","factor":"switchOpportunity","direction":"more","brand":"context","year":2024},"group":"wi-04"}
+{"id":"wi-05","question":"What if brand share mattered less?","context":{"brand":"Mounjaro","year":2024,"geo":"OH"},"expect":{"skill":"what_if","factor":"brandShare","direction":"less","brand":"context","geo":"OH","year":2024},"group":"wi-05"}
+{"id":"wi-06","question":"Suppose we cared less about brand volume. Who changes tier?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"what_if","factor":"brandVolume","direction":"less","brand":"context","year":2024},"group":"wi-06"}
+{"id":"wi-08","question":"What if we change the weights?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"help":true},"group":"wi-08"}
+{"id":"nw-01","question":"Who started writing Mounjaro in Ohio?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"new_writers","brand":"Mounjaro","geo":"OH","year":2024},"group":"nw-mou-oh"}
+{"id":"nw-02","question":"New Mounjaro prescribers in OH","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"new_writers","brand":"Mounjaro","geo":"OH","year":2024},"group":"nw-mou-oh"}
+{"id":"nw-03","question":"Which Ohio HCPs began prescribing tirzepatide this year?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"new_writers","brand":"Mounjaro","geo":"OH","year":2024,"note":"read as 2024"},"group":"nw-mou-oh"}
+{"id":"nw-05","question":"How many new Mounjaro writers did we get in IN last year?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"new_writers","brand":"Mounjaro","geo":"IN","year":2023},"group":"nw-05"}
+{"id":"nw-06","question":"Who started writing Ozempic this week?","context":{"brand":"Ozempic","year":2023,"geo":"Midwest"},"expect":{"skill":"new_writers","brand":"Ozempic","geo":"Midwest","year":2024,"note":"Public data is annual"},"group":"nw-06"}
+{"id":"nw-07","question":"new writers in OR for Trulicity","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"new_writers","brand":"Trulicity","geo":"OR","year":2024},"group":"nw-07"}
+{"id":"nw-09","question":"Which MDs in Texas started writing Mounjaro?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"new_writers","brand":"Mounjaro","geo":"TX","year":2024},"group":"nw-09"}
+{"id":"nw-11","question":"How many HCPs started on Mounjaro in Q3?","context":{"brand":"Mounjaro","year":2024,"geo":"OH"},"expect":{"skill":"new_writers","brand":"Mounjaro","geo":"OH","year":2024,"note":"Public data is annual"},"group":"nw-11"}
+{"id":"ms-01","question":"Which high value HCPs are we missing?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"missed","brand":"context","geo":"US","year":2024,"baseYear":2023,"minDecile":6},"group":"ms-tru"}
+{"id":"ms-02","question":"Who should be on our target list but isn't?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"missed","brand":"context","geo":"US","year":2024,"baseYear":2023,"minDecile":6},"group":"ms-tru"}
+{"id":"ms-03","question":"Any tier A prescribers missing from our list in Ohio?","context":{"brand":"Mounjaro","year":2024,"geo":"OH"},"expect":{"skill":"missed","brand":"context","geo":"OH","year":2024},"group":"ms-03"}
+{"id":"ms-04","question":"Which top HCPs are not on our 2022 list?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"missed","brand":"context","geo":"US","year":2024,"baseYear":2022},"group":"ms-04"}
+{"id":"ms-06","question":"Where are the blind spots in our Trulicity targeting in the South?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"missed","brand":"Trulicity","geo":"South","year":2024},"group":"ms-06"}
+{"id":"cc-01","question":"How concentrated is Ozempic prescribing?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"concentration","brand":"Ozempic","geo":"US","year":2024},"group":"cc-oz"}
+{"id":"cc-02","question":"How many prescribers write half of Ozempic's claims?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"concentration","brand":"Ozempic","geo":"US","year":2024},"group":"cc-oz"}
+{"id":"cc-03","question":"Show the Ozempic decile breakdown","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"concentration","brand":"Ozempic","geo":"US","year":2024},"group":"cc-oz"}
+{"id":"cc-04","question":"Is Mounjaro volume concentrated in a few doctors in Ohio?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"concentration","brand":"Mounjaro","geo":"OH","year":2024},"group":"cc-04"}
+{"id":"cc-05","question":"concentraited prescribing for Trulicity in 2022","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"concentration","brand":"Trulicity","geo":"US","year":2022},"group":"cc-05"}
+{"id":"cc-07","question":"OK, how concentrated is Trulicity in ME?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"concentration","brand":"Trulicity","geo":"ME","year":2024},"group":"cc-07"}
+{"id":"dr-01","question":"How stale is our 2022 target list?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"drift","brand":"context","geo":"US","year":2024,"baseYear":2022,"minDecile":6},"group":"dr-2022"}
+{"id":"dr-02","question":"Is the list we built in 2022 still valid?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"drift","brand":"context","geo":"US","year":2024,"baseYear":2022,"minDecile":6},"group":"dr-2022"}
+{"id":"dr-09","question":"How stale is the list from two years ago?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"drift","brand":"context","geo":"US","year":2024,"baseYear":2022,"minDecile":6,"note":"read as 2022"},"group":"dr-2022"}
+{"id":"dr-04","question":"How many of our top decile Trulicity writers from 2021 are still on the list?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"drift","brand":"Trulicity","geo":"US","year":2024,"baseYear":2021,"minDecile":10},"group":"dr-04"}
+{"id":"dr-05","question":"Is last year's list still good?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"skill":"drift","brand":"context","geo":"US","year":2024,"baseYear":2023},"group":"dr-05"}
+{"id":"dr-06","question":"How stale is our 2021 Trulicity list in Ohio, deciles 8 to 10?","context":{"brand":"Mounjaro","year":2024,"geo":"OH"},"expect":{"skill":"drift","brand":"Trulicity","geo":"OH","year":2024,"baseYear":2021,"minDecile":8},"group":"dr-06"}
+{"id":"dr-07","question":"How stale is our 2024 target list?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"help":true},"group":"dr-07"}
+{"id":"dr-08","question":"Has our target list gone stale since 2020?","context":{"brand":"Ozempic","year":2023,"geo":"Midwest"},"expect":{"skill":"drift","brand":"context","geo":"Midwest","year":2023,"baseYear":2020},"group":"dr-08"}
+{"id":"rf-nrx-1","question":"What is Ozempic's NBRx in Ohio?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"new_rx"},"group":"rf-nrx-1"}
+{"id":"rf-nrx-2","question":"How many new patients started Mounjaro last year?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"new_rx"},"group":"rf-nrx-2"}
+{"id":"rf-pay-1","question":"What is Trulicity's share in commercial plans?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"payer"},"group":"rf-pay-1"}
+{"id":"rf-pay-2","question":"How does Medicaid volume compare for Ozempic?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"payer"},"group":"rf-pay-2"}
+{"id":"rf-prc-1","question":"How much did Medicare spend on Ozempic in 2023?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"price"},"group":"rf-prc-oz"}
+{"id":"rf-prc-2","question":"What does Ozempic cost per claim?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"price"},"group":"rf-prc-oz"}
+{"id":"rf-fut-1","question":"Forecast Mounjaro share for 2026","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"future_year"},"group":"rf-fut-1"}
+{"id":"rf-fut-2","question":"Will Trulicity keep losing share next year?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"future_year"},"group":"rf-fut-2"}
+{"id":"rf-id-1","question":"What is the name of HCP 86Z2BX?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"identity"},"group":"rf-id-1"}
+{"id":"rf-id-2","question":"Give me the NPI and phone number of the top Ozempic writer in Texas","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"identity"},"group":"rf-id-2"}
+{"id":"rf-pat-1","question":"What is the average age of Ozempic patients?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"patient"},"group":"rf-pat-1"}
+{"id":"rf-pat-2","question":"How is adherence on Trulicity?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"patient"},"group":"rf-pat-2"}
+{"id":"rf-oth-1","question":"Is Jardiance gaining share?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"other_class"},"group":"rf-oth-1"}
+{"id":"rf-oth-2","question":"Which states slipped for insulin glargine?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"other_class"},"group":"rf-oth-2"}
+{"id":"rf-unk-1","question":"What's the weather in Ohio?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"unknown"},"group":"rf-unk-1"}
+{"id":"rf-unk-2","question":"Send the missed HCP list to my manager","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"refusal":"unknown"},"group":"rf-unk-2"}
+{"id":"hp-01","question":"What can you do?","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"help":true},"group":"hp-01"}
+{"id":"hp-02","question":"help","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"help":true},"group":"hp-02"}
+{"id":"hp-03","question":"Tell me something interesting","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"help":true},"group":"hp-03"}
+{"id":"hp-04","question":"Ozempic","context":{"brand":"Trulicity","year":2024,"geo":"US"},"expect":{"help":true},"group":"hp-04"}
