@@ -191,6 +191,8 @@ export function factorStanding(key: FactorKey, row: HcpFeatures, brandName: stri
   if (key === 'brandVolume' && value === 0) return `this HCP writes no ${brandName}`;
   if (key === 'brandTrend' && value === 0) return `this HCP has no ${brandName} claims in ${year - 1} or ${year}`;
   const percentile = Math.min(100, Math.max(1, Math.round(value)));
+  // the top value's cume_dist is 1, which would print "100th": it is the top percentile
+  if (percentile === 100) return `this HCP is in the top percentile for ${factorPhrase(key, brandName)}`;
   return `this HCP is at the ${fmtOrdinal(percentile)} percentile for ${factorPhrase(key, brandName)}`;
 }
 

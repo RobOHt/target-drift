@@ -9,7 +9,7 @@ import { REPORTING_FLOOR } from '../../engine/model';
 import type { AskContext, Engine } from '../../engine/types';
 import { optNum, type Params } from '../params';
 import { declinersSql, lostToSql } from '../sql';
-import { engineScope, n, placeText, productName, ratio, scopeFilter } from './common';
+import { engineScope, largestRemainder, n, placeText, productName, ratio, scopeFilter } from './common';
 import { captureSql, type SkillResult } from './types';
 
 export interface CompetitorAtDecliners {
@@ -49,6 +49,13 @@ export interface LostToData {
   /** loss matched by no competitor gain at the same HCPs */
   unmatched: number;
   unmatchedShare: number;
+  /** loss matched by the competitors after the top two */
+  othersMatched: number;
+  /**
+   * The parts of the drop a sentence names, as whole percents (fractions) that add up to exactly 100%
+   * (largest remainder): the top competitor, the second (0 when none), the other competitors, unmatched.
+   */
+  shown: { top: number; second: number; others: number; unmatched: number };
   vs: CompetitorAtDecliners | null;
 }
 
@@ -85,6 +92,9 @@ export async function run(engine: Engine, params: Params, _ctx: AskContext): Pro
   const vsId = optNum(params, 'vs');
   const priorWriters = n(value.s.prior_writers);
   const decliners = n(value.s.decliners);
+  const unmatched = Math.max(0, lost - matchedTotal);
+  const othersMatched = gainers.slice(2).reduce((sum, c) => sum + c.matched, 0);
+  const [pTop, pSecond, pOthers, pUnmatched] = largestRemainder([gainers[0]?.matched ?? 0, gainers[1]?.matched ?? 0, othersMatched, unmatched], 100).map((x) => x / 100);
   const data: LostToData = {
     brand,
     brandName: productName(meta, brand),
@@ -104,8 +114,10 @@ export async function run(engine: Engine, params: Params, _ctx: AskContext): Pro
     competitors,
     top: gainers[0] ?? null,
     second: gainers[1] ?? null,
-    unmatched: Math.max(0, lost - matchedTotal),
-    unmatchedShare: ratio(Math.max(0, lost - matchedTotal), lost),
+    unmatched,
+    unmatchedShare: ratio(unmatched, lost),
+    othersMatched,
+    shown: { top: pTop!, second: pSecond!, others: pOthers!, unmatched: pUnmatched! },
     vs: vsId === undefined ? null : competitors.find((c) => c.id === vsId) ?? { id: vsId, name: productName(meta, vsId), change: 0, hcpsGained: 0, matched: 0, matchedShare: 0 },
   };
   return {

@@ -1,15 +1,17 @@
 {
   "runDate": "2026-12-18",
-  "generatedAt": "2026-12-18T14:51:04.238Z",
+  "generatedAt": "2026-12-18T15:57:02.251Z",
   "dataVersion": "876655ff1a5b",
   "runs": 3,
-  "note": "Ratios are { n, d, rate }; rate is null when d is 0. routingAccuracy is run 1 (right kind, skill and expected fields); rightInEveryRun counts questions right in all runs; determinism is the same answer id (and, for the deterministic router, the same narrative) in every run. Other counts are per question for the deterministic router, whose runs are identical, and per (question, run) for the LLM router (see countsPer). The LLM router routes only, so grounding does not apply to it. Details: docs/evals/report.md.",
+  "routerSha256": "0cfd5242a2d6b44f730963d21f7d2cc2e511ec0af832e8a78d3a9e7c3302c12b",
+  "note": "Ratios are { n, d, rate }; rate is null when d is 0. routingAccuracy is run 1 (right kind, skill and expected fields), scored against the current SPEC; routingAccuracyAsWritten scores the files as written. rightInEveryRun counts questions right in all runs; determinism is the same answer id (and, for the deterministic router, the same narrative) in every run. Other counts are per question for the deterministic router, whose runs are identical, and per (question, run) for the LLM router (see countsPer). Set ids: \"blind\" is the first run of the latest blind set, the honest measure of the current rules (eval/questions.blind2.jsonl, written after the fix round); \"first blind\" is the first blind set (eval/questions.blind.jsonl): its first run, before the fix round, is the reference, and its rerun after the fixes, under afterFixes, is not blind. The file field of each entry names its question file. The LLM router routes only, so grounding does not apply to it; hybrid uses the rules when they are sure and the LLM otherwise. Details: docs/evals/report.md.",
   "sets": [
     {
       "set": "hand",
-      "label": "the eval author, from the catalog and SPEC 5, after reading the router",
+      "label": "the eval author, from the catalog and SPEC 5, after reading the router. The regression set, rerun after the fix round and scored against the current SPEC",
       "file": "eval/questions.hand.jsonl",
       "sha256": "b0bc4959c3e72c52b37af35627708ee47da78ecaac74ad30ed4de31c9d81071d",
+      "run": "after fixes",
       "counts": {
         "questions": 89,
         "answers": 66,
@@ -20,33 +22,33 @@
       "deterministic": {
         "countsPer": "question",
         "routingAccuracy": {
-          "n": 88,
+          "n": 89,
           "d": 89,
-          "rate": 0.9887640449438202
+          "rate": 1
         },
         "rightInEveryRun": {
-          "n": 88,
+          "n": 89,
           "d": 89,
-          "rate": 0.9887640449438202
+          "rate": 1
         },
         "answerSkillAccuracy": {
-          "n": 65,
+          "n": 66,
           "d": 66,
-          "rate": 0.9848484848484849
+          "rate": 1
         },
         "refusalCategoryAccuracy": {
-          "n": 16,
-          "d": 16,
+          "n": 14,
+          "d": 14,
           "rate": 1
         },
         "refusalPrecision": {
-          "n": 16,
-          "d": 16,
+          "n": 14,
+          "d": 14,
           "rate": 1
         },
         "refusalRecall": {
-          "n": 16,
-          "d": 16,
+          "n": 14,
+          "d": 14,
           "rate": 1
         },
         "refusalByCategory": {
@@ -79,13 +81,13 @@
             "recall": 1
           },
           "unknown": {
-            "precision": 1,
-            "recall": 1
+            "precision": null,
+            "recall": null
           }
         },
         "helpAccuracy": {
-          "n": 7,
-          "d": 7,
+          "n": 9,
+          "d": 9,
           "rate": 1
         },
         "paraphraseConsistency": {
@@ -99,28 +101,34 @@
           "rate": 1
         },
         "latencyMs": {
-          "p50": 33,
-          "p95": 299
+          "p50": 38,
+          "p95": 291
         },
         "groundingPassRate": {
-          "n": 65,
-          "d": 65,
+          "n": 66,
+          "d": 66,
           "rate": 1
+        },
+        "routingAccuracyAsWritten": {
+          "n": 85,
+          "d": 89,
+          "rate": 0.9550561797752809
         }
       },
       "llm": {
         "model": "claude-opus-5-5",
         "questionsScored": 89,
+        "prompt": "llm-router-v2-semantic",
         "countsPer": "question-run",
         "routingAccuracy": {
-          "n": 89,
+          "n": 85,
           "d": 89,
-          "rate": 1
+          "rate": 0.9550561797752809
         },
         "rightInEveryRun": {
-          "n": 88,
+          "n": 84,
           "d": 89,
-          "rate": 0.9887640449438202
+          "rate": 0.9438202247191011
         },
         "answerSkillAccuracy": {
           "n": 198,
@@ -128,18 +136,18 @@
           "rate": 1
         },
         "refusalCategoryAccuracy": {
-          "n": 48,
-          "d": 48,
+          "n": 42,
+          "d": 42,
           "rate": 1
         },
         "refusalPrecision": {
-          "n": 48,
+          "n": 42,
           "d": 48,
-          "rate": 1
+          "rate": 0.875
         },
         "refusalRecall": {
-          "n": 48,
-          "d": 48,
+          "n": 42,
+          "d": 42,
           "rate": 1
         },
         "refusalByCategory": {
@@ -172,14 +180,14 @@
             "recall": 1
           },
           "unknown": {
-            "precision": 1,
-            "recall": 1
+            "precision": 0,
+            "recall": null
           }
         },
         "helpAccuracy": {
           "n": 21,
-          "d": 21,
-          "rate": 1
+          "d": 27,
+          "rate": 0.7777777777777778
         },
         "paraphraseConsistency": {
           "n": 11,
@@ -195,13 +203,271 @@
           "p50": 2107,
           "p95": 3139
         }
+      },
+      "hybrid": {
+        "rulesFrom": "current",
+        "questionsToModel": 4,
+        "questions": 89,
+        "routingAccuracy": {
+          "n": 89,
+          "d": 89,
+          "rate": 1
+        },
+        "pairsRight": {
+          "n": 267,
+          "d": 267,
+          "rate": 1
+        },
+        "determinism": {
+          "n": 89,
+          "d": 89,
+          "rate": 1
+        },
+        "determinismWithReplyCache": {
+          "n": 89,
+          "d": 89,
+          "rate": 1
+        },
+        "latencyMs": {
+          "rulesP50": 39,
+          "modelP50": 2104
+        }
       }
     },
     {
       "set": "blind",
-      "label": "another agent, who never saw the router",
+      "label": "another agent, after the fix round, who never saw the router or its scores (eval/questions.blind2.jsonl, the second blind set). First run: the honest measure of the current rules on new questions",
+      "file": "eval/questions.blind2.jsonl",
+      "sha256": "f6f3f9b7a7edaaf239355c3788583bfaf21505dadbb22a563fb5503dc6b7965f",
+      "run": "first",
+      "counts": {
+        "questions": 75,
+        "answers": 50,
+        "refusals": 15,
+        "help": 10,
+        "groups": 6
+      },
+      "deterministic": {
+        "countsPer": "question",
+        "routingAccuracy": {
+          "n": 54,
+          "d": 75,
+          "rate": 0.72
+        },
+        "rightInEveryRun": {
+          "n": 54,
+          "d": 75,
+          "rate": 0.72
+        },
+        "answerSkillAccuracy": {
+          "n": 33,
+          "d": 50,
+          "rate": 0.66
+        },
+        "refusalCategoryAccuracy": {
+          "n": 15,
+          "d": 15,
+          "rate": 1
+        },
+        "refusalPrecision": {
+          "n": 15,
+          "d": 21,
+          "rate": 0.7142857142857143
+        },
+        "refusalRecall": {
+          "n": 15,
+          "d": 15,
+          "rate": 1
+        },
+        "refusalByCategory": {
+          "new_rx": {
+            "precision": 0.6666666666666666,
+            "recall": 1
+          },
+          "payer": {
+            "precision": 1,
+            "recall": 1
+          },
+          "future_year": {
+            "precision": 0.5,
+            "recall": 1
+          },
+          "identity": {
+            "precision": 0.5,
+            "recall": 1
+          },
+          "patient": {
+            "precision": 1,
+            "recall": 1
+          },
+          "other_class": {
+            "precision": 0.6666666666666666,
+            "recall": 1
+          },
+          "price": {
+            "precision": 1,
+            "recall": 1
+          },
+          "unknown": {
+            "precision": null,
+            "recall": null
+          }
+        },
+        "helpAccuracy": {
+          "n": 8,
+          "d": 10,
+          "rate": 0.8
+        },
+        "paraphraseConsistency": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "determinism": {
+          "n": 75,
+          "d": 75,
+          "rate": 1
+        },
+        "latencyMs": {
+          "p50": 3,
+          "p95": 258
+        },
+        "groundingPassRate": {
+          "n": 37,
+          "d": 37,
+          "rate": 1
+        },
+        "routingAccuracyAsWritten": {
+          "n": 54,
+          "d": 75,
+          "rate": 0.72
+        }
+      },
+      "llm": {
+        "model": "claude-opus-5-5",
+        "questionsScored": 75,
+        "prompt": "llm-router-v3-spec-2026-12-18",
+        "countsPer": "question-run",
+        "routingAccuracy": {
+          "n": 71,
+          "d": 75,
+          "rate": 0.9466666666666667
+        },
+        "rightInEveryRun": {
+          "n": 71,
+          "d": 75,
+          "rate": 0.9466666666666667
+        },
+        "answerSkillAccuracy": {
+          "n": 141,
+          "d": 150,
+          "rate": 0.94
+        },
+        "refusalCategoryAccuracy": {
+          "n": 45,
+          "d": 45,
+          "rate": 1
+        },
+        "refusalPrecision": {
+          "n": 45,
+          "d": 45,
+          "rate": 1
+        },
+        "refusalRecall": {
+          "n": 45,
+          "d": 45,
+          "rate": 1
+        },
+        "refusalByCategory": {
+          "new_rx": {
+            "precision": 1,
+            "recall": 1
+          },
+          "payer": {
+            "precision": 1,
+            "recall": 1
+          },
+          "future_year": {
+            "precision": 1,
+            "recall": 1
+          },
+          "identity": {
+            "precision": 1,
+            "recall": 1
+          },
+          "patient": {
+            "precision": 1,
+            "recall": 1
+          },
+          "other_class": {
+            "precision": 1,
+            "recall": 1
+          },
+          "price": {
+            "precision": 1,
+            "recall": 1
+          },
+          "unknown": {
+            "precision": null,
+            "recall": null
+          }
+        },
+        "helpAccuracy": {
+          "n": 30,
+          "d": 30,
+          "rate": 1
+        },
+        "paraphraseConsistency": {
+          "n": 6,
+          "d": 6,
+          "rate": 1
+        },
+        "determinism": {
+          "n": 75,
+          "d": 75,
+          "rate": 1
+        },
+        "latencyMs": {
+          "p50": 2079,
+          "p95": 3164
+        }
+      },
+      "hybrid": {
+        "rulesFrom": "current",
+        "questionsToModel": 12,
+        "questions": 75,
+        "routingAccuracy": {
+          "n": 61,
+          "d": 75,
+          "rate": 0.8133333333333334
+        },
+        "pairsRight": {
+          "n": 183,
+          "d": 225,
+          "rate": 0.8133333333333334
+        },
+        "determinism": {
+          "n": 75,
+          "d": 75,
+          "rate": 1
+        },
+        "determinismWithReplyCache": {
+          "n": 75,
+          "d": 75,
+          "rate": 1
+        },
+        "latencyMs": {
+          "rulesP50": 12,
+          "modelP50": 1979
+        }
+      }
+    },
+    {
+      "set": "first blind",
+      "label": "another agent, who never saw the router (eval/questions.blind.jsonl). First run, before the fix round, kept as the reference; the rules were then fixed against its misses",
       "file": "eval/questions.blind.jsonl",
       "sha256": "25317cc02e310451c9493d267b377b77b5fc97c0d3b5cf5a33598b719481c871",
+      "run": "first",
       "counts": {
         "questions": 96,
         "answers": 67,
@@ -303,6 +569,7 @@
       "llm": {
         "model": "claude-opus-5-5",
         "questionsScored": 96,
+        "prompt": "llm-router-v2-semantic",
         "countsPer": "question-run",
         "routingAccuracy": {
           "n": 91,
@@ -386,6 +653,163 @@
         "latencyMs": {
           "p50": 2078,
           "p95": 2920
+        }
+      },
+      "hybrid": {
+        "rulesFrom": "first run",
+        "questionsToModel": 7,
+        "questions": 96,
+        "routingAccuracy": {
+          "n": 86,
+          "d": 96,
+          "rate": 0.8958333333333334
+        },
+        "pairsRight": {
+          "n": 258,
+          "d": 288,
+          "rate": 0.8958333333333334
+        },
+        "determinism": {
+          "n": 96,
+          "d": 96,
+          "rate": 1
+        },
+        "determinismWithReplyCache": {
+          "n": 96,
+          "d": 96,
+          "rate": 1
+        },
+        "latencyMs": {
+          "rulesP50": 39,
+          "modelP50": 2036
+        }
+      },
+      "afterFixes": {
+        "note": "The same file rerun after the fix round. Not blind: the fixes answer its first-run failures.",
+        "deterministic": {
+          "countsPer": "question",
+          "routingAccuracy": {
+            "n": 96,
+            "d": 96,
+            "rate": 1
+          },
+          "rightInEveryRun": {
+            "n": 96,
+            "d": 96,
+            "rate": 1
+          },
+          "answerSkillAccuracy": {
+            "n": 67,
+            "d": 67,
+            "rate": 1
+          },
+          "refusalCategoryAccuracy": {
+            "n": 23,
+            "d": 23,
+            "rate": 1
+          },
+          "refusalPrecision": {
+            "n": 23,
+            "d": 23,
+            "rate": 1
+          },
+          "refusalRecall": {
+            "n": 23,
+            "d": 23,
+            "rate": 1
+          },
+          "refusalByCategory": {
+            "new_rx": {
+              "precision": 1,
+              "recall": 1
+            },
+            "payer": {
+              "precision": 1,
+              "recall": 1
+            },
+            "future_year": {
+              "precision": 1,
+              "recall": 1
+            },
+            "identity": {
+              "precision": 1,
+              "recall": 1
+            },
+            "patient": {
+              "precision": 1,
+              "recall": 1
+            },
+            "other_class": {
+              "precision": 1,
+              "recall": 1
+            },
+            "price": {
+              "precision": 1,
+              "recall": 1
+            },
+            "unknown": {
+              "precision": null,
+              "recall": null
+            }
+          },
+          "helpAccuracy": {
+            "n": 6,
+            "d": 6,
+            "rate": 1
+          },
+          "paraphraseConsistency": {
+            "n": 10,
+            "d": 10,
+            "rate": 1
+          },
+          "determinism": {
+            "n": 96,
+            "d": 96,
+            "rate": 1
+          },
+          "latencyMs": {
+            "p50": 37,
+            "p95": 254
+          },
+          "groundingPassRate": {
+            "n": 67,
+            "d": 67,
+            "rate": 1
+          },
+          "routingAccuracyAsWritten": {
+            "n": 93,
+            "d": 96,
+            "rate": 0.96875
+          }
+        },
+        "hybrid": {
+          "rulesFrom": "current",
+          "questionsToModel": 3,
+          "questions": 96,
+          "routingAccuracy": {
+            "n": 96,
+            "d": 96,
+            "rate": 1
+          },
+          "pairsRight": {
+            "n": 288,
+            "d": 288,
+            "rate": 1
+          },
+          "determinism": {
+            "n": 96,
+            "d": 96,
+            "rate": 1
+          },
+          "determinismWithReplyCache": {
+            "n": 96,
+            "d": 96,
+            "rate": 1
+          },
+          "latencyMs": {
+            "rulesP50": 38,
+            "modelP50": 1914
+          }
         }
       }
     }

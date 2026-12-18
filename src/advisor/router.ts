@@ -1,7 +1,11 @@
 /**
  * Ask, step 4: route a question to one tested skill, deterministically.
  *
- *   normalize -> entities -> refusal rules -> intent scores -> slot rules -> SkillCall
+ *   normalize -> entities -> refusal rules -> help rules -> intent scores -> slot rules -> SkillCall
+ *
+ * Refusals are the data limits of SPEC 5 (the first cue in the question picks the category); the help rules
+ * catch off topic questions, data the app does not have and requests to act (refusals.ts). Relative years
+ * count from the year selected in the app (entities.ts).
  *
  * Intent scores come from the cue table below: for each skill, groups of synonymous phrases, each group
  * worth a fixed number of points and counted at most once, plus a few entity bonuses (a pid points to a score
@@ -19,7 +23,8 @@ import { compileCue, cueMatches, cueWords, type Cue } from './cues';
 import { buildLexicon, extractEntities, type Entities, type Lexicon } from './entities';
 import { normalize, type Normalized } from './normalize';
 import { canonicalParams, weightsKey, type ParamValue } from './params';
-import { detectRefusal, REFUSAL_CUE_TEXTS, type Refusal } from './refusals';
+import { CONSTANTS } from './quote';
+import { detectRefusal, detectUnsupported, REFUSAL_CUE_TEXTS, type Refusal } from './refusals';
 
 // ---------- the cue table ----------
 
@@ -36,17 +41,18 @@ interface CueGroup {
 export const INTENT_CUES: Record<SkillName, CueGroup[]> = {
   share_trend: [
     { w: 5, any: ['gaining or losing', 'losing or gaining', 'share trend', 'share trends', 'share over time', 'share by year', 'trend in share', 'share trending', 'share history', 'share since', 'share change', 'change in share', 'share from <year>'] },
-    { w: 4, any: ['gaining|losing|lost|gained|lose|gain|growing|shrinking|grew|declining|eroding share', 'share gain|gains|loss|losses|rising|falling|dropping|growing|shrinking|declining|fell|rose|dropped|grew|eroding|erosion', 'share of glp1|class|market|claims|category|the class|the market|the category', 'market share', 'share in <state>|<region>', 'our share', '<product> share', 'share of <product>', 'share for <product>'] },
+    { w: 4, any: ['gaining|losing|lost|gained|lose|gain|growing|shrinking|grew|declining|eroding|bleeding|leaking|ceding share', 'share gain|gains|loss|losses|rising|falling|dropping|growing|shrinking|declining|fell|rose|dropped|grew|eroding|erosion', 'share of glp1|class|market|claims|category|the class|the market|the category', 'market share', 'share in <state>|<region>', 'our share', '<product> share', 'share of <product>', 'share for <product>'] },
     { w: 3, any: ['trend', 'trending', 'trends', 'trajectory', 'over time', 'momentum', 'yoy', 'year over year', 'by year', 'each year', 'every year', 'since <year>', 'from <year> to <year>', 'between <year> and <year>'] },
-    { w: 4, any: ['how is|are <product>|we|our ... doing|performing|trending|going', 'how did|has|have <product>|we ... do|done|perform|performed|trend|trended', 'performance of', 'how is <product>', '^ is|are <product>|we growing|declining|shrinking|gaining|losing|falling|rising'] },
+    { w: 4, any: ['how is|are <product>|we|our ... doing|performing|trending|going', 'how did|has|have <product>|we ... do|done|perform|performed|trend|trended', 'performance of', 'how is <product>', '^ is|are <product>|we growing|declining|shrinking|gaining|losing|falling|rising', 'what changed|happened ... <product>', 'what is new|happening ... <product>', 'what is going on ... <product>'] },
     { w: 2, any: ['share'] },
     { w: 1, any: ['gaining', 'losing', 'growing', 'declining', 'grew', 'fell', 'dropped', 'rose', 'up or down', 'down'] },
   ],
   lost_to: [
     { w: 6, any: ['where did ... go', 'where ... went', 'where are ... going', 'where have ... gone', 'where is ... going', 'who are we losing', 'who is ... losing to', 'who did|do|does ... lose|losing ... to', 'to whom', 'who took', 'who is taking', 'who is stealing', 'what did ... switch to', 'what are ... switching to', 'who are ... switching to', 'where are ... switching', 'where did ... switch', 'which competitor|competitors|brand|brands|product|products ... gained|gaining|won|winning|took|taking|benefited|picked'] },
-    { w: 5, any: ['lost to', 'losing to', 'lose to', 'loses to', 'losing share to', 'lost share to', 'lose share to', 'losing prescribers to', 'losing hcps to', 'losing writers to', 'losing ground to', 'switched to', 'switching to', 'switch to', 'switched away', 'switching away', 'switch away', 'moved to', 'moving to', 'went to', 'gone to', 'defected', 'defecting', 'taking our', 'taking share from', 'took share from', 'stealing', 'eating into', 'picked up our'] },
-    { w: 4, any: ['which competitor', 'which competitors', 'what competitor', 'what competitors', 'who gained', 'who is winning', 'who won', 'who benefited', 'who picked up', 'which brand gained', 'which brands gained'] },
-    { w: 3, any: ['prescribers|hcps|writers|doctors|physicians we lost', 'lost prescribers|hcps|writers|doctors|physicians', 'declining prescribers|hcps|writers', 'decliners', 'who dropped', 'who stopped writing|prescribing', 'stopped writing|prescribing', 'dropped <product>', 'switch outs', 'switchers', 'left <product>', 'left us', 'leaving <product>|us'] },
+    { w: 5, any: ['lost to', 'losing to', 'lose to', 'loses to', 'losing share to', 'lost share to', 'lose share to', 'losing prescribers to', 'losing hcps to', 'losing writers to', 'losing ground to', 'switched to', 'switching to', 'switch to', 'switched away', 'switching away', 'switch away', 'moved to', 'moving to', 'went to', 'gone to', 'defected', 'defecting', 'taking our', 'taking share from', 'took share from', 'stealing', 'eating into', 'picked up our', 'losing|lost|lose|loses|bleeding|bleed|bled|leaking|leak|leaked ... to <product>'] },
+    { w: 5, any: ['writing|prescribing|using|write|prescribe|use|writes|prescribes|uses|wrote|prescribed|used ... instead', 'instead of <product>', 'in place of <product>'] },
+    { w: 4, any: ['which competitor', 'which competitors', 'what competitor', 'what competitors', 'who gained', 'who is winning', 'who won', 'who benefited', 'who picked up', 'which brand gained', 'which brands gained', 'losing|bleeding|leaking|shedding prescribers|hcps|writers|doctors|physicians|mds', 'cut|cutting|cuts back on <product>', 'wrote|writing|prescribed|prescribing less <product>'] },
+    { w: 3, any: ['prescribers|hcps|writers|doctors|physicians we lost', 'lost prescribers|hcps|writers|doctors|physicians', 'declining prescribers|hcps|writers', 'decliners', 'who dropped', 'who stopped writing|prescribing', 'stopped writing|prescribing', 'dropped <product>', 'switch outs', 'switchers', 'left <product>', 'left us', 'leaving <product>|us', 'cut|cutting|cuts back', 'wrote|writing|prescribed|prescribing less', 'lapsed'] },
     { w: 2, any: ['competitor', 'competitors', 'competition', 'competing', 'switch', 'switched', 'switching'] },
     { w: 1, any: ['lost', 'losing', 'go', 'went', 'gone'] },
   ],
@@ -66,17 +72,17 @@ export const INTENT_CUES: Record<SkillName, CueGroup[]> = {
     { w: 1, any: ['why'] },
   ],
   what_if: [
-    { w: 6, any: ['what if', 'what happens if', 'what would happen if', 'what would change if', 'what changes if', 'suppose', 'imagine', 'scenario', 'simulate', 'reweight', 'reweighted', 'reweighting', 'upweight', 'downweight', 'deemphasize', 'rebalance the weights|score'] },
+    { w: 6, any: ['what if', 'what happens if', 'what would happen if', 'what would change if', 'what changes if', 'suppose', 'imagine', 'scenario', 'simulate', 'reweight', 'reweighted', 'reweighting', 'upweight', 'downweight', 'deemphasize', 'rebalance the weights|score', 'if we|you|i double|halve|triple|reweight|upweight|downweight'] },
     { w: 5, any: ['weight', 'weights', 'weighting', 'weighted', 'more heavily', 'less heavily', 'more weight', 'less weight', 'heavier weight', 'count|counts|counted more|less', 'count|counts|counted for more|less', 'matter|matters|mattered more|less', 'more important', 'less important', 'emphasize', 'emphasise', 'care more|less about', 'focus more|less on', 'prioritize ... over', 'gave more|less', 'give more|less'] },
     { w: 2, any: ['double', 'doubled', 'doubling', 'halve', 'halved', 'tier changes', 'change tier', 'change tiers', 'move tiers', 'moves tiers', 'who moves', 'tiers change', 'tier movement'] },
   ],
   new_writers: [
-    { w: 6, any: ['new writers', 'new writer', 'new prescribers', 'new prescriber', 'new hcps', 'new hcp', 'new doctors', 'new physicians', 'started writing', 'start writing', 'starting to write', 'started prescribing', 'start prescribing', 'starting to prescribe', 'began writing', 'began prescribing', 'begun writing', 'begun prescribing', 'begin writing', 'begin prescribing', 'first time writers|prescribers|writing|prescribing', 'first time <product>', 'newly writing|prescribing', 'new to <product>', 'new <product> writers|prescribers|hcps', 'new adopters', 'early adopters', 'adopted <product>', 'adopting <product>', 'who adopted', 'just started', 'picked up <product>', 'trying <product>', 'tried <product>', 'first wrote', 'first prescribed', 'for the first time'] },
+    { w: 6, any: ['new writers', 'new writer', 'new prescribers', 'new prescriber', 'new hcps', 'new hcp', 'new doctors', 'new physicians', 'started writing', 'start writing', 'starting to write', 'started prescribing', 'start prescribing', 'starting to prescribe', 'began writing', 'began prescribing', 'begun writing', 'begun prescribing', 'begin writing', 'begin prescribing', 'first time writers|prescribers|writing|prescribing', 'first time <product>', 'newly writing|prescribing', 'new to <product>', 'new <product> writers|prescribers|hcps', 'new adopters', 'early adopters', 'adopted <product>', 'adopting <product>', 'who adopted', 'just started', 'picked up <product>', 'trying <product>', 'tried <product>', 'first wrote', 'first prescribed', 'for the first time', 'started|starting|start|starts|began|begun|begin on <product>', 'starting|initiating <product>'] },
     { w: 3, any: ['started', 'began', 'begun', 'adopt', 'adopted', 'adopters', 'adoption', 'newly', 'first time'] },
     { w: 2, any: ['new'] },
   ],
   missed: [
-    { w: 6, any: ['are we missing', 'we are missing', 'am i missing', 'did we miss', 'missing from', 'not on our|the|my list', 'not on our|the|my target list', 'not in our|the|my list', 'off our|the list', 'left off', 'should be on', 'should we add', 'should i add', 'not targeting', 'not targeted', 'not covering', 'not calling on', 'overlooked', 'overlooking', 'blind spot', 'blind spots', 'gaps in our|the list', 'gap in our|the list', 'missed', 'missing', 'untargeted', 'whitespace', 'white space', 'not on our radar', 'are we ignoring'] },
+    { w: 6, any: ['are we missing', 'we are missing', 'am i missing', 'did we miss', 'missing from', 'not on our|the|my list', 'not on our|the|my target list', 'not in our|the|my list', 'outside|beyond ... list|lists', 'off our|the list', 'left off', 'should be on', 'should we add', 'should i add', 'not targeting', 'not targeted', 'not covering', 'not calling on', 'overlooked', 'overlooking', 'blind spot', 'blind spots', 'gaps in our|the list', 'gap in our|the list', 'missed', 'missing', 'untargeted', 'whitespace', 'white space', 'not on our radar', 'are we ignoring'] },
     { w: 3, any: ['high value', 'high potential', 'tier a', 'top tier', 'best hcps', 'top hcps', 'top prescribers', 'valuable', 'high scoring', 'highest scoring', 'top scoring', 'most valuable', 'biggest opportunities', 'best opportunities'] },
     { w: 2, any: ['add to', 'should add', 'not on', 'opportunity', 'opportunities'] },
   ],
@@ -139,7 +145,11 @@ export function scoreIntents(e: Entities): IntentScore[] {
 
 // ---------- routing ----------
 
-export type HelpReason = 'empty' | 'capabilities' | 'low_confidence' | 'missing_pid' | 'missing_factor' | 'list_year';
+/**
+ * Why a question got help: nothing typed, a question about Ask, no skill above the threshold, a missing slot,
+ * or (SPEC 5, help rather than a refusal) off topic, data the app does not have, or a request to act.
+ */
+export type HelpReason = 'empty' | 'capabilities' | 'low_confidence' | 'missing_pid' | 'missing_factor' | 'list_year' | 'off_topic' | 'no_data' | 'action';
 
 export interface RouteHelp {
   reason: HelpReason;
@@ -175,18 +185,21 @@ export function vocabulary(meta: DataMeta): Set<string> {
   return words;
 }
 
-/** Normalize and extract entities with the router's vocabulary (exported for tests and the eval). */
-export function understand(question: string, meta: DataMeta): { n: Normalized; e: Entities; lex: Lexicon } {
+/**
+ * Normalize and extract entities with the router's vocabulary (exported for tests and the eval). `anchorYear`
+ * is the year selected in the app, which relative years count from; without it, the latest data year.
+ */
+export function understand(question: string, meta: DataMeta, anchorYear?: number): { n: Normalized; e: Entities; lex: Lexicon } {
   const lex = buildLexicon(meta);
   const known = vocabulary(meta);
   const n = normalize(question, known);
-  const e = extractEntities(n, lex, known);
+  const e = extractEntities(n, lex, known, anchorYear);
   return { n, e, lex };
 }
 
 /** Route a question. Pure and deterministic: the same question and context give the same route. */
 export function route(question: string, ctx: AskContext, meta: DataMeta): Route {
-  const { n, e, lex } = understand(question, meta);
+  const { n, e, lex } = understand(question, meta, ctx.scope.year);
   const trace: RouteTrace = { normalized: n.text, fixes: n.fixes, entities: e, scores: [] };
   const brand = lex.productName(e.products.find((p) => p.role === 'brand')?.id ?? ctx.scope.brand);
   const stateName = e.states[0] ? lex.stateName(e.states[0].code) : ctx.scope.state ? lex.stateName(ctx.scope.state) : undefined;
@@ -197,6 +210,10 @@ export function route(question: string, ctx: AskContext, meta: DataMeta): Route 
 
   const refusal = detectRefusal(n, e, ctx, lex);
   if (refusal) return { kind: 'refusal', refusal, trace };
+
+  // off topic, data the app does not have, requests to act: help with the closest questions (SPEC 5)
+  const unsupported = detectUnsupported(n, e, ctx, lex);
+  if (unsupported) return { kind: 'help', trace, help: { reason: unsupported.reason, message: unsupported.message, suggestions: unsupported.suggestions } };
 
   trace.scores = scoreIntents(e);
   const top = trace.scores[0]!;
@@ -277,7 +294,10 @@ interface Years {
   explicit: boolean;
 }
 
-/** Analysis year: an "until" year, else the latest plain year, else (for "this quarter") the latest, else the context. */
+/**
+ * Analysis year: an "until" year, else the latest plain year, else the context year (the year selected in the
+ * app, which a period such as "this quarter" also means, SPEC 5).
+ */
 function years(e: Entities, ctx: AskContext, lex: Lexicon, notes: string[]): Years {
   const of = (role: string) => e.years.filter((y) => y.role === role).map((y) => y.value);
   const until = of('until');
@@ -294,7 +314,6 @@ function years(e: Entities, ctx: AskContext, lex: Lexicon, notes: string[]): Yea
     year = Math.max(...plain);
     explicit = true;
   } else if (e.period) {
-    year = lex.latestYear;
     explicit = true;
   }
   const out: Years = { year, explicit };
@@ -317,6 +336,21 @@ function competitor(e: Entities, brand: number): Raw {
   return c ? { vs: c.id } : {};
 }
 
+/** Skills whose answer compares year Y with Y - 1 (a share trend reads its direction on the last year). */
+const COMPARES_PRIOR: readonly SkillName[] = ['share_trend', 'lost_to', 'geo_slippage', 'explain_score', 'what_if', 'new_writers'];
+
+/**
+ * The note for a period finer than a year (SPEC 5): "Public data is annual, so this uses 2022 against 2021.",
+ * naming the latest public year when the analysis year is not the latest.
+ */
+function periodNote(skill: SkillName, params: Raw, lex: Lexicon): string {
+  const year = typeof params.year === 'number' ? params.year : lex.latestYear;
+  const oneYear = skill === 'share_trend' && params.from === year;
+  const against = COMPARES_PRIOR.includes(skill) && !oneYear && year > lex.firstYear ? ` against ${year - 1}` : '';
+  const latest = year === lex.latestYear ? '' : ` The latest public year is ${lex.latestYear}.`;
+  return `Public data is annual, so this uses ${year}${against}.${latest}`;
+}
+
 type Built = { call: SkillCall } | { help: RouteHelp };
 
 /** Fill a skill's parameters (see catalog.ts for the list per skill). */
@@ -327,7 +361,10 @@ export function buildCall(skill: SkillName, e: Entities, ctx: AskContext, lex: L
   const y = years(e, ctx, lex, notes);
   const weights = weightsKey(ctx.weights);
   const hcpGeo = () => territory(e, ctx, lex, notes, { city: true, contextState: true });
-  const done = (params: Raw): Built => ({ call: { skill, params: canonicalParams(params), notes: dedupe(notes) } });
+  const done = (params: Raw): Built => {
+    if (e.period) notes.push(periodNote(skill, params, lex));
+    return { call: { skill, params: canonicalParams(params), notes: dedupe(notes) } };
+  };
   const ignoreSince = () => {
     if (y.since !== undefined && !e.years.some((m) => m.role === 'since' && m.relative)) {
       notes.push(`This analysis compares one year with the year before, so "since ${y.since}" is not used.`);
@@ -415,7 +452,7 @@ export function buildCall(skill: SkillName, e: Entities, ctx: AskContext, lex: L
         }
       }
       if (base < lex.firstYear) base = lex.firstYear;
-      return done({ brand, year, baseYear: base, minDecile: e.minDecile?.value ?? 6, ...hcpGeo(), ...specialty(e, ctx), weights });
+      return done({ brand, year, baseYear: base, minDecile: e.minDecile?.value ?? CONSTANTS.targetMinDecile, ...hcpGeo(), ...specialty(e, ctx), weights });
     }
   }
 }

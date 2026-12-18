@@ -19,6 +19,8 @@ import type {
   SkillResult,
   WhatIfData,
 } from './skills';
+import { CONSTANTS } from './quote';
+import { largestRemainder } from './skills/common';
 
 export type ValueUnit = 'share' | 'pts' | 'claims' | 'hcps' | 'score';
 
@@ -29,10 +31,14 @@ export interface LineData {
   series: { name: string; values: number[]; emphasis?: boolean }[];
 }
 
-/** kind 'bar': labelled bars of one unit, in display order. Negative values are allowed (pts). */
+/**
+ * kind 'bar': labelled bars of one unit, in display order. Negative values are allowed (pts). `emphasisLabel`
+ * says what the emphasized bars are ("Deciles 6 to 10, the usual target list"); the UI shows it as a legend.
+ */
 export interface BarData {
   unit: ValueUnit;
   bars: { label: string; value: number; emphasis?: boolean }[];
+  emphasisLabel?: string;
 }
 
 /** kind 'stacked': bars split into named parts, `values[i]` belongs to `parts[i]`. */
@@ -72,26 +78,39 @@ function shareTrend(d: ShareTrendData): AnswerVisual {
   const series: LineData['series'] = [{ name: d.brandName, values: d.points.map((p) => p.share), emphasis: true }];
   if (d.vs) series.push({ name: d.vs.name, values: d.vs.shares });
   const data: LineData = { x: d.points.map((p) => p.year), unit: 'share', series };
+  const vs = d.vs;
   return {
     kind: 'line',
-    title: `${d.brandName} share of GLP-1 claims, ${d.place}`,
+    // the title names every line the chart draws
+    title: `${vs ? `${d.brandName} and ${vs.name}` : d.brandName} share of GLP-1 claims, ${d.place}`,
     data,
-    summary: `${d.brandName} share by year ${d.place}: ${d.points.map((p) => `${p.year} ${fmtShare(p.share)}`).join(', ')}.`,
+    summary:
+      `${d.brandName} share by year ${d.place}: ${d.points.map((p) => `${p.year} ${fmtShare(p.share)}`).join(', ')}.` +
+      (vs ? ` ${vs.name}: ${d.points.map((p, i) => `${p.year} ${fmtShare(vs.shares[i] ?? 0)}`).join(', ')}.` : ''),
   };
 }
 
+/** Competitors shown by name in the lost_to chart; the rest share one "Other competitors" bar. */
+const LOST_TO_BARS = 5;
+
 function lostTo(d: LostToData): AnswerVisual | null {
   if (d.decliners === 0) return null;
-  const bars: BarData['bars'] = d.competitors
-    .filter((c) => c.matched > 0)
-    .slice(0, 5)
-    .map((c, i) => ({ label: c.name, value: c.matched, emphasis: i === 0 }));
-  bars.push({ label: 'Not matched', value: d.unmatched });
+  const gainers = d.competitors.filter((c) => c.matched > 0);
+  const shown = gainers.slice(0, LOST_TO_BARS);
+  const others = gainers.slice(LOST_TO_BARS).reduce((s, c) => s + c.matched, 0);
+  const parts = [
+    ...shown.map((c, i) => ({ label: c.name, value: c.matched, emphasis: i === 0 })),
+    ...(others > 0 ? [{ label: 'Other competitors', value: others }] : []),
+    { label: 'Not matched', value: d.unmatched },
+  ];
+  // matched claims are kept in thousandths; whole claims by largest remainder, so the bars add up to the loss
+  const whole = largestRemainder(parts.map((x) => x.value), d.lost);
+  const bars: BarData['bars'] = parts.map((x, i) => ({ ...x, value: whole[i]! }));
   return {
     kind: 'bar',
     title: `${d.brandName} claims lost ${d.place} in ${d.year}, matched to competitor gains`,
     data: { unit: 'claims', bars } satisfies BarData,
-    summary: bars.map((x) => `${x.label} ${fmtInt(x.value)} claims`).join(', ') + '.',
+    summary: `${fmtInt(d.lost)} claims lost: ${bars.map((x) => `${x.label} ${fmtInt(x.value)}`).join(', ')}.`,
   };
 }
 
@@ -112,7 +131,11 @@ function geoSlippage(d: GeoSlippageData): AnswerVisual | null {
   }
   if (!d.ranking.length) return null;
   const worst = d.ranking.slice(0, 10);
-  const data: BarData = { unit: 'pts', bars: worst.map((s, i) => ({ label: s.name, value: s.ds, emphasis: i < d.worst.length })) };
+  const data: BarData = {
+    unit: 'pts',
+    bars: worst.map((s, i) => ({ label: s.name, value: s.ds, emphasis: i < d.worst.length })),
+    ...(d.worst.length ? { emphasisLabel: d.worst.length === 1 ? 'The state the answer explains' : 'The states the answer names' } : {}),
+  };
   return {
     kind: 'bar',
     title: `${d.brandName} share change by state, ${d.year} against ${d.prior}`,
@@ -178,7 +201,11 @@ function missed(d: MissedData): AnswerVisual | null {
 
 function concentration(d: ConcentrationData): AnswerVisual | null {
   if (!d.deciles.length) return null;
-  const data: BarData = { unit: 'hcps', bars: d.deciles.map((x) => ({ label: `D${x.decile}`, value: x.hcps, emphasis: x.decile >= 6 })) };
+  const data: BarData = {
+    unit: 'hcps',
+    bars: d.deciles.map((x) => ({ label: `D${x.decile}`, value: x.hcps, emphasis: x.decile >= CONSTANTS.targetMinDecile })),
+    emphasisLabel: `Deciles ${CONSTANTS.targetMinDecile} to ${CONSTANTS.topDecile}: the writers behind half the claims, the usual target list`,
+  };
   return {
     kind: 'bar',
     title: `${d.brandName} writers per tenth of ${d.year} claims, ${d.place}`,

@@ -9,7 +9,7 @@
 import type { AskContext, Engine } from '../../engine/types';
 import { num, optStr, type Params } from '../params';
 import { slippageSql, stateGainersSql } from '../sql';
-import { n, productName, rankedStates, ratio, rel, stateName } from './common';
+import { n, productName, rankedStates, ratio, rel, shareMove, stateName, type ShareMove } from './common';
 import { captureSql, type SkillResult } from './types';
 
 export interface StateSlip {
@@ -18,6 +18,8 @@ export interface StateSlip {
   s0: number;
   s1: number;
   ds: number;
+  /** s0, s1 and ds rounded as the sentence prints them, so the change is the difference of the shares shown */
+  move: ShareMove;
   b0: number;
   b1: number;
   c0: number;
@@ -110,6 +112,7 @@ export async function run(engine: Engine, params: Params, _ctx: AskContext): Pro
       s0: s.s0,
       s1: s.s1,
       ds: s.ds,
+      move: shareMove(s.s0, s.s1),
       b0: s.b0,
       b1: s.b1,
       c0: s.c0,

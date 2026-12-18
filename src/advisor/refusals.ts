@@ -1,28 +1,36 @@
 /**
- * Ask, step 3: out of scope questions (SPEC 5), detected before any routing.
+ * Ask, step 3: out of scope questions (SPEC 5), detected before any routing, and the questions Ask answers with
+ * help instead of a refusal.
  *
- * Each rule lists cue phrases (the language of cues.ts, matched on the masked tokens so product names never
- * trigger anything) and "unless" phrases that cancel a false hit ("brand names" is not an identity request,
- * "spend time" is not spend). Rules are checked in a fixed order, most fundamental first, and the first match
- * wins:
+ * Refusals are kept for the data limits SPEC 5 lists. Each rule lists cue phrases (the language of cues.ts,
+ * matched on the masked tokens so product names never trigger anything) and "unless" phrases that cancel a
+ * false hit ("brand names" is not an identity request, "spend time" is not spend):
  *
  *   identity      prescriber names, NPIs, contact details
- *   new_rx        NBRx, NRx, new patients, refills
+ *   new_rx        NBRx, NRx, new patients, patient starts, refills
  *   patient       anything at patient level
  *   payer         commercial, Medicaid, cash, payer mix, formulary
  *   price         price, rebates, spend, cost effectiveness
  *   other_class   drugs outside the GLP-1/GIP class
  *   future_year   years after the latest data year, forecasts and predictions
- *   unknown       off topic requests, and requests to take an action
  *
- * The answer gives the reason in plain words and the closest question Ask can answer, filled with the
- * question's own brand, state and pid so it is one click away. A router test checks that every alternative
- * routes to a skill.
+ * When two categories match, the one whose cue comes first in the question wins ("rebates at the big 3 PBMs"
+ * is price, "PBM rebates" is payer); on a tie, the order above. The answer gives the reason in plain words and
+ * the closest question Ask can answer, filled with the question's own brand, state and pid so it is one click
+ * away. A router test checks that every alternative routes to a skill.
+ *
+ * Then, still before any intent is scored, three kinds of question get help, not a refusal (SPEC 5; the
+ * `unknown` refusal category is no longer used). The help says what Ask cannot do, why, and the closest thing
+ * it can, as questions that run:
+ *
+ *   off_topic     weather, jokes, code
+ *   no_data       data the app does not have: rep activity, calls, CRM, quota, territories by rep
+ *   action        requests to act: "send", "email this", "add them to my plan", "approve the weights"
  */
 import type { AskContext, RefusalCategory } from '../engine/types';
 import { compileCue, cueIndex, type Cue } from './cues';
 import type { Entities, Lexicon } from './entities';
-import type { Normalized } from './normalize';
+import { normalize, type Normalized } from './normalize';
 
 export interface Refusal {
   category: RefusalCategory;
@@ -41,10 +49,14 @@ interface Slots {
   term: string;
   pid: string | null;
   factorPhrase: string | null;
+  /** the question is about starting therapy ("patients started") */
+  starts: boolean;
+  /** the question is about patients switching, stopping or staying on therapy */
+  switching: boolean;
 }
 
 interface Rule {
-  category: RefusalCategory;
+  category: Exclude<RefusalCategory, 'unknown'>;
   cues: string[];
   unless?: string[];
   reason: (s: Slots) => string;
@@ -55,7 +67,9 @@ const RULES: Rule[] = [
   {
     category: 'identity',
     cues: [
-      'npi', 'npis', 'name', 'names', 'named', 'phone', 'telephone', 'email', 'emails', 'fax', 'linkedin',
+      'npi', 'npis', 'name', 'names', 'named', 'phone', 'telephone', 'fax', 'linkedin',
+      // "email" needs a target ("email addresses", "emails of", "their email"); "email this to my RBD" is a request to act
+      'email|emails|mail address|addresses', 'email|emails of|for', 'their|his|her|whose email|emails', 'email|emails list|lists',
       'office|mailing|street|home|practice|their|his|her address', 'address|addresses of', 'contact', 'contacts',
       'who is <pid>', 'who is hcp', 'who is dr', 'dr', 'doctor named', 'real name', 'unmask', 'deanonymize',
       'reidentify', 're identify', 'identity of', 'identify the prescriber|doctor|hcp|physician', 'which doctor is',
@@ -74,8 +88,8 @@ const RULES: Rule[] = [
     cues: [
       'nbrx', 'nbrxs', 'nrx', 'nrxs', 'new to brand', 'ntb', 'new prescriptions', 'new prescription', 'new scripts',
       'new script', 'new rx', 'new rxs', 'new patients', 'new patient', 'new starts', 'new start', 'patient starts',
-      'therapy starts', 'first fill', 'first fills', 'new to therapy', 'new users', 'new user', 'naive patients',
-      'treatment naive', 'refills', 'refill',
+      'patient|patients start|starts|started|starting|began|begin|beginning', 'therapy starts', 'first fill',
+      'first fills', 'new to therapy', 'new users', 'new user', 'naive patients', 'treatment naive', 'refills', 'refill',
     ],
     reason: () =>
       'Medicare Part D public files count claims, which include refills, per prescriber per year. They have no new prescription, new to brand or new patient measure, so NRx, NBRx and patient starts cannot be computed. The closest measure is new writers: prescribers who reached 11 or more claims of a brand after none the year before.',
@@ -93,7 +107,13 @@ const RULES: Rule[] = [
     ],
     reason: () =>
       'Public prescriber files are aggregated to prescriber, drug and year. They contain no patient level data such as age, diagnosis, dose, adherence or persistence.',
-    alternative: (s) => `Where did the ${s.brand} prescribers we lost${s.geoIn} go?`,
+    // the closest prescriber level analysis: starting is new writers, switching or stopping is lost_to
+    alternative: (s) =>
+      s.starts
+        ? `Who started writing ${s.brand}${s.geoIn}?`
+        : s.switching
+          ? `Where did the ${s.brand} prescribers we lost${s.geoIn} go?`
+          : `Is ${s.brand} gaining or losing share${s.geoIn}?`,
   },
   {
     category: 'payer',
@@ -159,36 +179,61 @@ const RULES: Rule[] = [
       `The latest public data is for ${s.latest}. Ask reports what happened from ${s.first} to ${s.latest} and does not forecast or predict later years.`,
     alternative: (s) => `Is ${s.brand} gaining or losing share${s.geoIn}?`,
   },
-  {
-    category: 'unknown',
-    cues: [
-      'weather', 'stock market', 'stocks', 'joke', 'jokes', 'poem', 'poems', 'recipe', 'recipes', 'sports', 'football',
-      'basketball', 'baseball', 'soccer', 'movie', 'movies', 'song', 'songs', 'lyrics', 'news', 'headlines', 'election',
-      'politics', 'translate', 'horoscope', 'crypto', 'bitcoin', 'capital of', 'time zone', 'write code', 'python',
-      'javascript', 'essay', 'cover letter', 'meaning of life',
-    ],
-    reason: (s) =>
-      `That is outside what Ask covers. Ask answers questions about GLP-1 prescribing in Medicare Part D from ${s.first} to ${s.latest}, with a fixed set of tested analyses.`,
-    alternative: (s) => `Is ${s.brand} gaining or losing share${s.geoIn}?`,
-  },
 ];
 
-/** Requests to act rather than to know. Ask reads data; actions go through a next step a person confirms. */
-const ACTION_VERBS = new Set([
-  'add', 'send', 'email', 'schedule', 'book', 'approve', 'reject', 'export', 'download', 'delete', 'remove', 'assign',
-  'update', 'notify', 'text', 'message', 'remind', 'submit', 'push', 'sync', 'save', 'print', 'call', 'change', 'set',
-  'apply', 'publish', 'deploy',
-]);
+// ---------- questions that get help instead ----------
+
+export type UnsupportedReason = 'off_topic' | 'no_data' | 'action';
+
+export interface Unsupported {
+  reason: UnsupportedReason;
+  message: string;
+  /** questions that route to a skill, closest first */
+  suggestions: string[];
+  /** the words that triggered the rule, as typed */
+  matched: string;
+}
+
+const OFF_TOPIC_CUES = [
+  'weather', 'stock market', 'stocks', 'joke', 'jokes', 'poem', 'poems', 'recipe', 'recipes', 'sports', 'football',
+  'basketball', 'baseball', 'soccer', 'movie', 'movies', 'song', 'songs', 'lyrics', 'news', 'headlines', 'election',
+  'politics', 'translate', 'horoscope', 'crypto', 'bitcoin', 'capital of', 'time zone', 'write code', 'python',
+  'javascript', 'essay', 'cover letter', 'meaning of life',
+];
+
+/** Data the app does not have: rep and call activity, CRM, quota, territory alignment (SPEC 5). */
+const NO_DATA_CUES = [
+  'crm', 'veeva', 'salesforce',
+  'call|calls activity|activities|volume|count|counts|log|logs|logged|made|completed|frequency|reach|attainment|notes|history|data',
+  'sales call|calls', 'behind|ahead on calls|visits|quota|quotas|goal|goals',
+  // nouns only: "reps call on" is a visit to plan, which the call plan answers
+  'rep|reps|representative|representatives ... calls|visits|activity|activities|quota|quotas|performance|productivity|coverage|reach|frequency|samples|attainment|ranking|rankings|leaderboard|behind|ahead|calendar',
+  'which|what|who of my|our reps|representatives', 'which|what rep|reps', 'how many calls|visits',
+  'my|our team|teams ... calls|visits|activity|activities|quota|quotas',
+  'territories|territory by rep|reps|representative', 'territory alignment', 'zip to territory',
+  'quota', 'quotas', 'incentive compensation', 'incentive comp', 'sample drops', 'speaker program|programs', 'detailing',
+];
+
+/** Requests to act rather than to know, by what they ask Ask to do. Ask reads data; actions go through a person. */
+type ActionKind = 'change' | 'send' | 'schedule' | 'export';
+const ACTION_VERBS: Record<string, ActionKind> = {
+  add: 'change', remove: 'change', delete: 'change', assign: 'change', approve: 'change', reject: 'change',
+  update: 'change', change: 'change', set: 'change', apply: 'change', publish: 'change', deploy: 'change',
+  submit: 'change', save: 'change', push: 'change', sync: 'change',
+  send: 'send', email: 'send', text: 'send', message: 'send', notify: 'send', forward: 'send',
+  schedule: 'schedule', book: 'schedule', remind: 'schedule', call: 'schedule',
+  export: 'export', download: 'export', print: 'export',
+};
 const POLITE = new Set(['please', 'can', 'could', 'would', 'will', 'you', 'kindly', 'go', 'ahead', 'and', 'then', 'now', 'i', 'want', 'to', 'need', 'like']);
 const CALL_OBJECTS = new Set(['them', 'him', 'her', 'dr', 'hcp', '<pid>', 'the', 'these', 'those', 'this']);
 const WEIGHT_WORDS = new Set(['weight', 'weights', 'weighting', 'weighted', 'reweight', 'upweight', 'downweight']);
 
-const ACTION_RULE: Rule = {
-  category: 'unknown',
-  cues: [],
-  reason: () =>
-    'Ask reads data and does not take actions. Each answer offers one next step, and changes such as new score weights go to a person for approval before they apply.',
-  alternative: (s) => (s.factorPhrase ? `What if we weight ${s.factorPhrase} more heavily?` : 'What if we weight GLP-1 growth more heavily?'),
+const ACTION_MESSAGE: Record<ActionKind, string> = {
+  change:
+    'Ask reads the data and does not change plans, lists or weights itself. To change who the call plan puts first, try new weights in What if and use Send for approval; a person approves the change before it applies. Ask can show what a change would do.',
+  send: 'Ask does not send email or messages. To share an answer, copy the page link: it asks the same question again with the same brand, year and territory.',
+  schedule: "Ask does not schedule calls, meetings or reminders. The call plan lists who to see and why, in priority order, and Ask can explain any HCP's rank.",
+  export: 'Ask does not export or print files. Every answer shows the SQL that produced it under Show SQL, and the same question gives the same answer id.',
 };
 
 const FACTOR_PHRASE: Record<string, string> = {
@@ -206,9 +251,18 @@ interface CompiledRule {
   unless: Cue[];
 }
 const COMPILED: CompiledRule[] = RULES.map((rule) => ({ rule, cues: rule.cues.map(compileCue), unless: (rule.unless ?? []).map(compileCue) }));
+const OFF_TOPIC = OFF_TOPIC_CUES.map(compileCue);
+const NO_DATA = NO_DATA_CUES.map(compileCue);
 
-/** Every word in the refusal tables, for the fuzzy-correction guard. */
-export const REFUSAL_CUE_TEXTS: readonly string[] = RULES.flatMap((r) => [...r.cues, ...(r.unless ?? [])]);
+/** Every word in the refusal and help tables, for the fuzzy-correction guard. */
+export const REFUSAL_CUE_TEXTS: readonly string[] = [...RULES.flatMap((r) => [...r.cues, ...(r.unless ?? [])]), ...OFF_TOPIC_CUES, ...NO_DATA_CUES];
+
+const START_WORDS = new Set(['start', 'starts', 'started', 'starting', 'begin', 'began', 'beginning', 'initiate', 'initiated', 'initiating', 'initiation']);
+const SWITCH_WORDS = new Set([
+  'switch', 'switches', 'switched', 'switching', 'stop', 'stopped', 'stopping', 'discontinue', 'discontinued',
+  'discontinuation', 'drop', 'dropped', 'dropping', 'adherence', 'adherent', 'persistence', 'persistency', 'persist',
+  'compliance', 'churn', 'churned', 'quit', 'quitting',
+]);
 
 function slots(e: Entities, ctx: AskContext, lex: Lexicon, term: string): Slots {
   const brandId = e.products.find((p) => p.role === 'brand')?.id ?? ctx.scope.brand;
@@ -224,6 +278,8 @@ function slots(e: Entities, ctx: AskContext, lex: Lexicon, term: string): Slots 
     term,
     pid: e.pid?.value ?? null,
     factorPhrase: f ? FACTOR_PHRASE[f.key] ?? null : null,
+    starts: e.masked.some((t) => START_WORDS.has(t)),
+    switching: e.masked.some((t) => SWITCH_WORDS.has(t)),
   };
 }
 
@@ -237,43 +293,107 @@ function rawTerm(n: Normalized, e: Entities, maskedIndex: number, length: number
   return s ? s[0]!.toUpperCase() + s.slice(1) : s;
 }
 
-/** The first out of scope rule the question hits, or null. */
-export function detectRefusal(n: Normalized, e: Entities, ctx: AskContext, lex: Lexicon): Refusal | null {
-  const m = e.masked;
-  for (const { rule, cues, unless } of COMPILED) {
-    if (unless.some((u) => cueIndex(m, u) >= 0)) continue;
-    let hit: { at: number; len: number } | null = null;
-    for (const cue of cues) {
-      const at = cueIndex(m, cue);
-      if (at >= 0 && (!hit || at < hit.at)) hit = { at, len: cue.segments.length === 1 ? cue.segments[0]!.length : 1 };
-    }
-    // future years and "next year" count for future_year even without a cue word
-    if (!hit && rule.category === 'future_year' && (e.futureYears.length || e.futureWords.length)) {
-      const s = slots(e, ctx, lex, e.futureWords[0] ?? String(e.futureYears[0]));
-      return { category: 'future_year', reason: rule.reason(s), alternative: rule.alternative(s), matched: s.term };
-    }
-    // a "$" anywhere is a money question
-    if (!hit && rule.category === 'price' && n.original.includes('$')) {
-      const s = slots(e, ctx, lex, '$');
-      return { category: 'price', reason: rule.reason(s), alternative: rule.alternative(s), matched: '$' };
-    }
-    if (!hit) continue;
-    const term = rawTerm(n, e, hit.at, hit.len);
-    const s = slots(e, ctx, lex, term);
-    return { category: rule.category, reason: rule.reason(s), alternative: rule.alternative(s), matched: term };
+/** The earliest match of any cue, as a token index with the words as typed, or null. */
+function earliest(n: Normalized, e: Entities, cues: Cue[]): { at: number; term: string } | null {
+  let hit: { at: number; len: number } | null = null;
+  for (const cue of cues) {
+    const at = cueIndex(e.masked, cue);
+    if (at >= 0 && (!hit || at < hit.at)) hit = { at, len: cue.segments.length === 1 ? cue.segments[0]!.length : 1 };
   }
-  // imperative requests to act: "Add HCP 7F3A2C to my plan", "Approve the new weights"
+  return hit ? { at: e.maskedAt[hit.at] ?? hit.at, term: rawTerm(n, e, hit.at, hit.len) } : null;
+}
+
+/** Token index of the first "$" in the question (what follows it), or null. */
+function dollarAt(n: Normalized): number | null {
+  const i = n.original.indexOf('$');
+  return i < 0 ? null : normalize(n.original.slice(0, i)).tokens.length;
+}
+
+/** Where a rule first matches: its earliest cue, or (without a cue word) a future year or a "$". */
+function firstHit(n: Normalized, e: Entities, c: CompiledRule): { at: number; term: string } | null {
+  const hit = earliest(n, e, c.cues);
+  // future years and "next year" count for future_year even without a cue word
+  if (c.rule.category === 'future_year' && e.futureAt !== null && (!hit || e.futureAt < hit.at)) {
+    return { at: e.futureAt, term: e.futureWords[0] ?? String(e.futureYears[0]) };
+  }
+  // a "$" anywhere is a money question
+  if (!hit && c.rule.category === 'price') {
+    const at = dollarAt(n);
+    if (at !== null) return { at, term: '$' };
+  }
+  return hit;
+}
+
+/** The out of scope rule whose cue comes first in the question (rule order breaks ties), or null. */
+export function detectRefusal(n: Normalized, e: Entities, ctx: AskContext, lex: Lexicon): Refusal | null {
+  let best: { rule: Rule; at: number; term: string } | null = null;
+  for (const c of COMPILED) {
+    if (c.unless.some((u) => cueIndex(e.masked, u) >= 0)) continue;
+    const hit = firstHit(n, e, c);
+    if (hit && (!best || hit.at < best.at)) best = { rule: c.rule, ...hit };
+  }
+  if (!best) return null;
+  const s = slots(e, ctx, lex, best.term);
+  return { category: best.rule.category, reason: best.rule.reason(s), alternative: best.rule.alternative(s), matched: best.term };
+}
+
+/** An imperative request to act ("Add HCP 7F3A2C to my plan", "Can you email this"): its verb and kind. */
+function actionOf(m: readonly string[]): { at: number; kind: ActionKind } | null {
   let i = 0;
   while (i < m.length && POLITE.has(m[i]!)) i++;
   const verb = m[i];
-  if (verb && ACTION_VERBS.has(verb)) {
-    const isCall = verb === 'call' && !CALL_OBJECTS.has(m[i + 1] ?? '');
-    const isWeightAsk = m.some((t) => WEIGHT_WORDS.has(t)) && !['approve', 'send', 'submit', 'apply', 'publish', 'deploy', 'save'].includes(verb);
-    const isChangeQuestion = (verb === 'change' || verb === 'set') && m.some((t) => WEIGHT_WORDS.has(t));
-    if (!isCall && !isWeightAsk && !isChangeQuestion) {
-      const s = slots(e, ctx, lex, rawTerm(n, e, i, 1));
-      return { category: 'unknown', reason: ACTION_RULE.reason(s), alternative: ACTION_RULE.alternative(s), matched: s.term };
-    }
+  const kind = verb ? ACTION_VERBS[verb] : undefined;
+  if (!verb || !kind) return null;
+  // "call plan for Ohio" is a noun; asking about weights ("change the weights") is a what-if question
+  if (verb === 'call' && !CALL_OBJECTS.has(m[i + 1] ?? '')) return null;
+  const aboutWeights = m.some((t) => WEIGHT_WORDS.has(t));
+  if (aboutWeights && !['approve', 'send', 'submit', 'apply', 'publish', 'deploy', 'save'].includes(verb)) return null;
+  return { at: i, kind };
+}
+
+/**
+ * Questions Ask answers with help rather than a refusal (SPEC 5): off topic, data the app does not have, and
+ * requests to act. Checked after the refusal rules, so "send me their NPIs" is still an identity refusal.
+ */
+export function detectUnsupported(n: Normalized, e: Entities, ctx: AskContext, lex: Lexicon): Unsupported | null {
+  const offTopic = earliest(n, e, OFF_TOPIC);
+  const noData = offTopic ? null : earliest(n, e, NO_DATA);
+  const action = offTopic || noData ? null : actionOf(e.masked);
+  if (!offTopic && !noData && !action) return null;
+  const s = slots(e, ctx, lex, '');
+  const missing = `Which high value HCPs are we missing${s.geoIn}?`;
+  const newWriters = `Who started writing ${s.brand}${s.geoIn}?`;
+  const share = `Is ${s.brand} gaining or losing share${s.geoIn}?`;
+  const lost = `Where did the ${s.brand} prescribers we lost${s.geoIn} go?`;
+  const explain = s.pid ? `Why does HCP ${s.pid} have the score it has?` : null;
+  const whatIf = `What if we weight ${s.factorPhrase ?? 'GLP-1 growth'} more heavily?`;
+  const ask = (reason: UnsupportedReason, message: string, suggestions: (string | null)[], matched: string): Unsupported => ({
+    reason,
+    message,
+    suggestions: [...new Set(suggestions.filter((x): x is string => !!x))].slice(0, 3),
+    matched,
+  });
+  if (offTopic) {
+    return ask('off_topic', `That is outside what Ask covers. Ask answers questions about GLP-1 prescribing in Medicare Part D from ${s.first} to ${s.latest} with nine tested analyses, such as these.`, [share, newWriters, missing], offTopic.term);
   }
-  return null;
+  if (noData) {
+    return ask(
+      'no_data',
+      `Ask has no rep activity, call or CRM data: it reads public Medicare Part D claims by prescriber, ${s.first} to ${s.latest}. It can show which HCPs to prioritize and why, for example with these questions.`,
+      [missing, explain ?? newWriters, lost],
+      noData.term,
+    );
+  }
+  const a = action!;
+  const term = rawTerm(n, e, a.at, 1);
+  switch (a.kind) {
+    case 'change':
+      return ask('action', ACTION_MESSAGE.change, [whatIf, explain ?? missing, missing], term);
+    case 'send':
+      return ask('action', ACTION_MESSAGE.send, [share, missing, newWriters], term);
+    case 'schedule':
+      return ask('action', ACTION_MESSAGE.schedule, [missing, explain ?? newWriters, newWriters], term);
+    case 'export':
+      return ask('action', ACTION_MESSAGE.export, [share, missing, lost], term);
+  }
 }

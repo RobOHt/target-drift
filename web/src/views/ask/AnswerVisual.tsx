@@ -11,6 +11,7 @@ import { FACTOR_GROUPS, type AnswerVisual as Visual, type DataMeta, type Scope }
 import { useApp } from '../../app-context';
 import { BAR_COLOR, BarChart } from '../../components/charts/BarChart';
 import { FactorBars } from '../../components/charts/FactorBars';
+import { Legend } from '../../components/charts/Legend';
 import { LineChart } from '../../components/charts/LineChart';
 import { StackedBar } from '../../components/charts/StackedBar';
 import { TierMatrix } from '../../components/charts/TierMatrix';
@@ -108,9 +109,13 @@ function VisualBody({ visual, brand, scope }: { visual: Visual; brand: number; s
           color: pid !== null ? productColor(pid, brand) : anyProduct ? REMAINDER_COLOR : neutral(anyEmphasis ? !!b.emphasis : undefined),
         };
       });
+      // what the emphasized bars are ("Deciles 6 to 10, the usual target list"), in their own color
+      const legend =
+        d.emphasisLabel && anyEmphasis && !anyProduct ? <Legend items={[{ id: 'emphasis', label: d.emphasisLabel, color: neutral(true), mark: 'rect' }]} /> : undefined;
       return (
         <BarChart
           title={visual.title}
+          subtitle={legend}
           summary={visual.summary}
           data={data}
           format={formatFor(d.unit)}

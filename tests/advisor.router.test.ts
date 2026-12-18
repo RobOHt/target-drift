@@ -227,14 +227,15 @@ cases('refusals', [
   ['cost effectiveness of Mounjaro vs Trulicity', refuse('price')],
   ['Ozempic revenue in 2024', refuse('price')],
   ['Is Ozempic worth $1000 a month?', refuse('price')],
-  ["What's the weather in Ohio?", refuse('unknown')],
-  ['Tell me a joke', refuse('unknown')],
-  ['Add HCP 7F3A2C to my call plan', refuse('unknown')],
-  ['Approve the new weights', refuse('unknown')],
-  ['Please send the growth weighting for approval', refuse('unknown')],
 ]);
 
+// SPEC 5 (2026-12-18): off topic questions and requests to act get help, not the retired unknown refusal
 cases('help and traps', [
+  ["What's the weather in Ohio?", help('off_topic')],
+  ['Tell me a joke', help('off_topic')],
+  ['Add HCP 7F3A2C to my call plan', help('action')],
+  ['Approve the new weights', help('action')],
+  ['Please send the growth weighting for approval', help('action')],
   ['help', help('capabilities')],
   ['What can you do?', help('capabilities')],
   ['hello', help('capabilities')],
@@ -247,6 +248,108 @@ cases('help and traps', [
   ['Where should reps spend time in Ohio?', help('low_confidence')],
   ['Trulicity in or out of favor?', help('low_confidence')],
 ]);
+
+// The fix round: one case per issue in docs/evals/issues.md (H1, B1 to B8, S1, S2) and per routing note in
+// docs/agents/ui-b.md, each with the context the eval or the browser used.
+describe('fix round', () => {
+  const Y2023: AskContext = { scope: { brand: 2, year: 2023 }, weights: DEFAULT_WEIGHTS };
+  const MOUNJARO_OH: AskContext = { scope: { brand: 1, year: 2024, state: 'OH' }, weights: DEFAULT_WEIGHTS };
+  const OZEMPIC_2021: AskContext = { scope: { brand: 0, year: 2021 }, weights: DEFAULT_WEIGHTS };
+  const RYBELSUS_NE_2022: AskContext = { scope: { brand: 3, year: 2022, region: 'Northeast' }, weights: DEFAULT_WEIGHTS };
+  const notesOf = (q: string, ctx: AskContext) => {
+    const r = route(q, ctx, meta);
+    return r.kind === 'answer' ? r.call.notes.join(' ') : `(${r.kind})`;
+  };
+
+  it('H1: "started on <product>" is a new writers question', () => {
+    check('How many HCPs started on Mounjaro in Q3?', nw(1, { state: 'OH' }), MOUNJARO_OH);
+    check('Which doctors are starting Ozempic in Texas?', nw(0, { state: 'TX' }));
+  });
+  it('B1: "cut back on", "writing instead" are lost_to cues', () => {
+    check('docs who cut back on trulicty, what are they writing instead?', lt(2));
+    check('What are our lapsed Trulicity writers prescribing instead?', lt(2));
+  });
+  it('B2, B3: "losing docs to", "bleeding writers to" a product are lost_to', () => {
+    check('Are we losing docs to Mounjaro in Ohio this quarter?', lt(2, { state: 'OH', year: 2023, vs: 1 }), Y2023);
+    check('Hey, quick one before my 2pm with the RBD: are we bleeding Trulicity writers to Mounjaro in the Midwest, and roughly how many?', lt(2, { region: 'Midwest', vs: 1 }));
+    // losing share to a named product stays a share trend against it
+    check('Is Trulicity losing share to Mounjaro?', st(2, { vs: 1 }));
+  });
+  it('B4: "outside ... list" is missed, keeping the decile cut', () => {
+    check("Any tier A HCPs outside last year's deciles 8-10 list?", ms({ minDecile: 8 }));
+  });
+  it('B5: a factor key typed as one word, and "if we double"', () => {
+    check('How many HCPs change tier if we double classGrowth?', wi('classGrowth', 'up'));
+    check('what if switchOpportunity counted less', wi('switchOpportunity', 'down'));
+  });
+  it('B6: NE, SE, MW before "states" or after "the" are regions; a bare NE is Nebraska', () => {
+    check('Which NE states slipped the most?', gs(2, { region: 'Northeast' }));
+    check('Which SE states slipped?', gs(2, { region: 'South' }));
+    check('How is Trulicity doing in the MW?', st(2, { region: 'Midwest' }));
+    check('Trulicity share in NE', st(2, { state: 'NE' }));
+    check('Is Ozempic gaining share in NE?', st(0, { state: 'NE' }));
+  });
+  it('B7: "email this to" is a request to act, not an identity question', () => {
+    check('Can you email this to my RBD?', help('action'), RYBELSUS_NE_2022);
+    check('email addresses of new writers', refuse('identity'));
+    check('Get me the emails of the top Ozempic writers', refuse('identity'));
+  });
+  it('B8: when two refusal categories match, the cue that comes first wins', () => {
+    check('rebates on Trulicity at the big 3 PBMs?', refuse('price'));
+    check('PBM rebates for Trulicity', refuse('payer'));
+    check('How many patients started insulin glargine last year?', refuse('new_rx'));
+  });
+  it('S1: relative years and periods anchor on the year selected in the app, with a note', () => {
+    check('Which states slipped this year?', gs(2, { year: 2022 }), Y2022);
+    expect(notesOf('Which states slipped this year?', Y2022)).toMatch(/"This year" is read as 2022, the year selected in the app\. The latest public year is 2024\./);
+    check('How are we doing this year?', st(0, { year: 2021 }), OZEMPIC_2021);
+    check('How did we do last year?', st(2, { year: 2021 }), Y2022);
+    check('Who started writing Mounjaro this month?', nw(1, { year: 2022 }), Y2022);
+    expect(notesOf('Who started writing Mounjaro this month?', Y2022)).toMatch(/Public data is annual, so this uses 2022 against 2021\. The latest public year is 2024\./);
+    expect(notesOf('Who started writing Mounjaro this month?', CTX)).toMatch(/Public data is annual, so this uses 2024 against 2023\.$/);
+    // "the latest year" is the data's, not the picker's
+    check('Which states slipped in the latest year?', gs(2), Y2022);
+  });
+  it('S2: requests to act, data Ask does not have and off topic questions get help, never the unknown refusal', () => {
+    check('Which of my reps are behind on calls this month?', help('no_data'), { scope: { brand: 2, year: 2024, state: 'TX' }, weights: DEFAULT_WEIGHTS });
+    check('Show call activity by rep for Ohio', help('no_data'));
+    check('Send the missed HCP list to my manager', help('action'));
+    check('Add HCP 7F3A2C to my call plan', help('action'));
+    check('Approve the new weights', help('action'));
+    check("What's the weather in Ohio?", help('off_topic'));
+    check('Tell me a joke', help('off_topic'));
+    const r = route('Add HCP 7F3A2C to my call plan', CTX, meta);
+    expect(r.kind === 'help' && r.help.message).toMatch(/What if/);
+  });
+  it('ui-b 7: "What changed this month for Rybelsus?" is a share trend with the annual note', () => {
+    check('What changed this month for Rybelsus?', st(3));
+    expect(notesOf('What changed this month for Rybelsus?', CTX)).toMatch(/Public data is annual/);
+    // "happened to" names the brand asked about, not a competitor
+    check('What happened to Mounjaro in Ohio?', st(1, { state: 'OH' }));
+    check("What's new with Ozempic?", st(0));
+  });
+  it('generalizes past the eval phrasings (probe of novel questions)', () => {
+    check('docs cutting back on ozempic in ohio', lt(0, { state: 'OH' }));
+    check('Are we losing prescribers in Ohio?', lt(2, { state: 'OH' }));
+    check('Is Trulicity bleeding share to Mounjaro?', st(2, { vs: 1 }));
+    check('Is anyone in the top decile outside our 2022 list?', ms({ baseYear: 2022, minDecile: 10 }));
+    check('If we double brandShare, who moves tiers?', wi('brandShare', 'up'));
+    check('How many calls did my team make last week?', help('no_data'));
+    check('Which HCPs should my reps call on in Texas?', help('low_confidence'));
+    // a relative year before the data: a note, and the selected year stands
+    const Y2019: AskContext = { scope: { brand: 2, year: 2019 }, weights: DEFAULT_WEIGHTS };
+    expect(notesOf('Which states slipped last year?', Y2019)).toMatch(/"Last year" would be 2018, before the data starts in 2019\./);
+    expect(notesOf('Which states slipped last year?', Y2019)).not.toMatch(/since/);
+  });
+  it('ui-b 8: patient starts offer the new writers question as the closest one', () => {
+    for (const q of ['How many patients started insulin glargine last year?', 'How many patients started on Mounjaro?']) {
+      const r = route(q, CTX, meta);
+      expect(r.kind === 'refusal' && r.refusal.alternative, q).toMatch(/^Who started writing /);
+    }
+    const adherence = route('How is adherence on Trulicity?', CTX, meta);
+    expect(adherence.kind === 'refusal' && adherence.refusal.alternative).toMatch(/^Where did the Trulicity prescribers we lost go\?$/);
+  });
+});
 
 describe('entities', () => {
   const ents = (q: string) => understand(q, meta).e;
@@ -374,17 +477,17 @@ describe('determinism and canonical form', () => {
     expect(r.kind).toBe('answer');
     if (r.kind === 'answer') expect(Object.keys(r.call.params)).toEqual([...Object.keys(r.call.params)].sort());
   });
-  it('anchors relative years on the latest data year and says so', () => {
+  it('anchors relative years on the year selected in the app and says so (SPEC 5)', () => {
     const r = route('Which states slipped this year?', Y2022, meta);
-    expect(r.kind === 'answer' && r.call.params.year).toBe(2024);
-    expect(r.kind === 'answer' && r.call.notes.join(' ')).toMatch(/"This year" is read as 2024/);
+    expect(r.kind === 'answer' && r.call.params.year).toBe(2022);
+    expect(r.kind === 'answer' && r.call.notes.join(' ')).toMatch(/"This year" is read as 2022/);
     const plain = route('Which states slipped?', Y2022, meta);
     expect(plain.kind === 'answer' && plain.call.params.year).toBe(2022);
   });
-  it('maps this month, week and quarter to the latest year with a note', () => {
+  it('answers this month, week and quarter with the selected year and a note (SPEC 5)', () => {
     for (const w of ['this month', 'this week', 'this quarter']) {
       const r = route(`Who started writing Mounjaro ${w}?`, Y2022, meta);
-      expect(r.kind === 'answer' && r.call.params.year, w).toBe(2024);
+      expect(r.kind === 'answer' && r.call.params.year, w).toBe(2022);
       expect(r.kind === 'answer' && r.call.notes.join(' '), w).toMatch(/Public data is annual/);
     }
   });
@@ -419,14 +522,14 @@ describe('every suggestion Ask offers routes to a skill', () => {
     }
   });
   it('refusal alternatives', () => {
-    for (const q of ['What is our NBRx trend in Ohio?', 'payer mix', 'forecast 2026', "What's the name of HCP 7F3A2C?", 'Who is the doctor named Smith?', 'patient adherence', 'Jardiance share', 'price of Mounjaro', 'Tell me a joke', 'Approve the weights']) {
+    for (const q of ['What is our NBRx trend in Ohio?', 'payer mix', 'forecast 2026', "What's the name of HCP 7F3A2C?", 'Who is the doctor named Smith?', 'patient adherence', 'Jardiance share', 'price of Mounjaro', 'How many patients started on Ozempic?', 'average age of Mounjaro patients']) {
       const r = route(q, CTX, meta);
       expect(r.kind, q).toBe('refusal');
       if (r.kind === 'refusal') answers(r.refusal.alternative);
     }
   });
   it('help suggestions', () => {
-    for (const q of ['help', 'asdf', 'Explain the score', 'What if we change the weights?', 'How stale is our 2024 list?', 'Trulicity in Ohio']) {
+    for (const q of ['help', 'asdf', 'Explain the score', 'What if we change the weights?', 'How stale is our 2024 list?', 'Trulicity in Ohio', 'Tell me a joke', 'Approve the weights', 'Email this to my manager', 'Schedule a call with HCP 7F3A2C', 'Export this as a CSV', 'Which of my reps are behind on calls?']) {
       const r = route(q, OHIO, meta);
       expect(r.kind, q).toBe('help');
       if (r.kind === 'help') for (const s of r.help.suggestions) answers(s.replace('{pid}', '7F3A2C'), OHIO);

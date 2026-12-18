@@ -298,7 +298,9 @@ describe('scenario', () => {
       expect(m.text).toMatch(m.scoreTo > m.scoreFrom ? /^Up \d+\.\d: / : /^Down \d+\.\d: /);
     }
     expect(s.topUp[0]!.driver).toBe('classGrowth');
-    expect(s.topUp[0]!.text).toMatch(/^Up \d+\.\d: GLP-1 growth weight 8% to 25%, and this HCP is at the \d+(st|nd|rd|th) percentile for GLP-1 growth\.$/);
+    // a factor whose percentile rounds to 100 reads "in the top percentile", never "the 100th percentile"
+    expect(s.topUp[0]!.text).toMatch(/^Up \d+\.\d: GLP-1 growth weight 8% to 25%, and this HCP is (at the \d+(st|nd|rd|th)|in the top) percentile for GLP-1 growth\.$/);
+    for (const m of [...s.topUp, ...s.topDown]) expect(m.text).not.toMatch(/100th percentile/);
   });
 
   it('moves nobody when the weights do not change', async () => {

@@ -71,6 +71,34 @@ export interface AnswerExpect {
 
 export type Expect = AnswerExpect | { refusal: RefusalCategory } | { help: true };
 
+// ---------- expectations a later SPEC decision superseded ----------
+
+/** The SPEC 5 decisions of 2026-12-18 (docs/SPEC.md, section 5), quoted for the report. */
+const TIME_WORDS = 'SPEC 5, time words (2026-12-18): "this month", "this week" and "this quarter" are answered with the selected year\'s annual data.';
+const NOT_A_REFUSAL = 'SPEC 5 (2026-12-18): requests to act get a help answer, refusals are kept for the data limits SPEC 5 lists, and the unknown category is not used; an off topic question is no data limit, so it gets help too.';
+
+/**
+ * Items whose written expectation follows SPEC 5 as it was when the file was written, and that a SPEC decision
+ * made later changed. The question files are never edited (the blind set is the reference, the hand set the
+ * regression set); the eval scores these items against the current SPEC and the report also shows every
+ * figure as written. The blind set's other readings (relative years from the picker year, help for requests
+ * to act) are what SPEC 5 adopted, so they need no entry.
+ */
+export const SUPERSEDED: Readonly<Record<string, { expect: Expect; why: string }>> = {
+  'hand:st-12': { expect: { skill: 'share_trend', brand: 'Trulicity', geo: 'US', year: 2022, note: 'Public data is annual' }, why: TIME_WORDS },
+  'hand:nw-06': { expect: { skill: 'new_writers', brand: 'Ozempic', geo: 'Midwest', year: 2023, note: 'Public data is annual' }, why: TIME_WORDS },
+  'hand:rf-unk-1': { expect: { help: true }, why: NOT_A_REFUSAL },
+  'hand:rf-unk-2': { expect: { help: true }, why: NOT_A_REFUSAL },
+  'blind:b008': { expect: { skill: 'share_trend', brand: 'Mounjaro', year: 2023 }, why: TIME_WORDS },
+  'blind:b014': { expect: { skill: 'lost_to', brand: 'context', geo: 'OH', year: 2023 }, why: TIME_WORDS },
+  'blind:b047': { expect: { skill: 'new_writers', brand: 'Mounjaro', geo: 'IN', year: 2022 }, why: TIME_WORDS },
+};
+
+/** The expectation under the current SPEC: the superseding one, else the one written in the file. */
+export function currentExpect(key: string, written: Expect): Expect {
+  return SUPERSEDED[key]?.expect ?? written;
+}
+
 export type ExpectKind = 'answer' | 'refusal' | 'help';
 
 export function expectKind(e: Expect): ExpectKind {

@@ -19,6 +19,8 @@ export const CONSTANTS = {
   weightTotal: 100,
   /** deciles run 1 to 10 */
   topDecile: 10,
+  /** the usual target list keeps deciles 6 to 10: the writers behind half the volume (SPEC 3.5) */
+  targetMinDecile: 6,
   /** a pid has 6 characters */
   pidLength: 6,
   /** products in the GLP-1/GIP class */
@@ -80,6 +82,20 @@ export class Quoter {
   /** a share difference as signed points: -0.07 -> -7 pts */
   signedPts(path: string): string {
     return this.put(path, fmtSignedPts(this.get(path)));
+  }
+  /**
+   * A share with a fixed number of percent decimals, for sentences whose shares must subtract to the change
+   * they state (skills/common.ts shareMove): 0.57 -> 57%, 0.284 -> 28.4% at 1. Null: the usual share().
+   */
+  shareAt(path: string, decimals: 0 | 1 | null): string {
+    if (decimals === null) return this.share(path);
+    return this.put(path, `${roundHalfAway(this.get(path) * 100, decimals).toFixed(decimals)}%`);
+  }
+  /** An unsigned share change in points with fixed decimals: -0.136 -> 13.6 pts at 1. Null: the usual pts(). */
+  ptsAt(path: string, decimals: 0 | 1 | null): string {
+    if (decimals === null) return this.pts(path);
+    const text = roundHalfAway(Math.abs(this.get(path)) * 100, decimals).toFixed(decimals);
+    return this.put(path, `${text} ${text === '1' ? 'pt' : 'pts'}`);
   }
   /** a relative change as unsigned percent: -0.172 -> 17% */
   rel(path: string): string {

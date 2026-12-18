@@ -1,17 +1,107 @@
 # Ask: issues found by the eval
 
 Router and narrative problems the eval exposed, each with the question, what a correct answer is, what Ask did,
-and a diagnosis. They are recorded here, not fixed: the eval owner does not edit `src/**`. Fix them in
-`src/advisor/` with a router test each, then rerun `npm run eval`. The blind set's first run numbers in
-`report.md` (file sha256 `25317cc02e31...`) stay the reference; later runs show the effect of a fix.
+and a diagnosis. Diagnoses come from `route()` traces: the masked tokens the cue table sees (entities replaced by
+placeholders) and the top intent scores. The threshold is 4; a top score under it gives help.
 
-Diagnoses come from `route()` traces: the masked tokens the cue table sees (entities replaced by placeholders)
-and the top intent scores. The threshold is 4; a top score under it gives help.
+- **First run** (hand and blind, 2026-12-18 14:51 UTC): H1, B1 to B8, S1, S2 below. All fixed in the fix round,
+  each with a test that failed before the fix. The first run stays the reference (`results.first-run.json`,
+  `report.first-run.md`); the blind set's rerun after the fixes is no longer blind.
+- **Answers that read badly** (`docs/agents/ui-b.md`, 10 notes from the browser): all fixed, each with a test.
+- **Second blind set, first run after the fixes** (blind2, 75 questions): C1 to C21 below, plus two SPEC
+  decisions (S3, S4). **Open**: left for the next round so that blind2's first run stays the honest measure of
+  the fixed router. Fixing them now and rerunning would make blind2 a second tuned set.
 
-No narrative or grounding problem was found: every answer in both sets passed `groundingCheck` in all 3 runs,
-and every question gave the same answer id and narrative in all 3 runs.
+## Status of the first-run issues (fix round, 2026-12-18)
 
-## Summary
+| # | Item | Fix | Test (`tests/advisor.router.test.ts`, "fix round") |
+|---|---|---|---|
+| H1 | hand `nw-11` | new_writers cues `started\|starting\|...\|begin on <product>` and `starting\|initiating <product>` | H1 |
+| B1 | blind `b013` | lost_to: an "instead" group (`writing\|prescribing\|using ... instead`, `instead of <product>`), `cut back` (3) and `cut back on <product>` (4) | B1 |
+| B2, B3 | blind `b014`, `b017` | lost_to `losing\|lost\|bleeding\|leaking ... to <product>` (5) and `losing\|bleeding prescribers\|...\|doctors` (4); "bleeding share" stays a share trend | B2, B3 |
+| B4 | blind `b053` | missed `outside\|beyond ... list` (6); the decile cut is kept | B4 |
+| B5 | blind `b035` | factor keys as one word (`classgrowth`, ...) in the factor table; what_if `if we\|you double\|halve\|...` (6) | B5 |
+| B6 | blind `b023` | entities: NE, SE, MW before states/state/region, or after "the", are the Northeast, South, Midwest; a bare "NE" stays Nebraska | B6 |
+| B7 | blind `b094` | identity needs a target for "email" (`email addresses`, `emails of`, `their email`); "email this to my RBD" reaches the request-to-act rule (help) | B7 |
+| B8 | blind `b088` | refusals: the category whose cue comes first in the question wins; rule order breaks ties (SPEC 5) | B8 |
+| S1 | blind `b010`, `b025` | SPEC 5 decided: relative years and periods count from the year selected in the app, with a note naming the latest public year when it differs | S1 |
+| S2 | blind `b094`, `b095` | SPEC 5 decided: requests to act, data the app lacks (reps, calls, CRM) and off topic questions get help with the closest questions; `unknown` is no longer produced | S2 |
+
+The SPEC decisions also change seven written expectations (hand `st-12`, `nw-06`, `rf-unk-1`, `rf-unk-2`; blind
+`b008`, `b014`, `b047`). The files are not edited; the eval scores those items against the current SPEC
+(`eval/expect.ts`, SUPERSEDED) and the report shows every figure as written too.
+
+## Status of the answers that read badly (`docs/agents/ui-b.md`)
+
+| Note | Fix | Test (`tests/advisor.answers.test.ts`, "fix round") |
+|---|---|---|
+| 1 "Ozempic gained most" | "Among other brands, X gained most", or "No other brand gained as much: X came next" when the asked brand gained more (share trend and a state's why) | 1 |
+| 2 shares that do not subtract | `shareMove`: shares and their change printed at a precision where the change is the difference of the shares (whole percents when that works, else one decimal); "down 13.9 pts against 12.7 pts nationally" | 2 |
+| 3 "took ... more" | "and 2,250 who fell below 11 claims account for another 46,671" | 3 |
+| 4 "100th percentile" | "top percentile" in Ask and in the engine's mover text (`src/engine/narrate.ts`, text only) | 4 |
+| 5 new writers floor caveat | a note: "New means 11 or more claims in 2024 and none visible in 2023. CMS hides counts under 11, ..." | 5 |
+| 6 "2024 to 2024" | a one year trend names one year in its sources | 6 |
+| 7 "this month" got help | share_trend cues `what changed\|happened ... <product>`, `what is new\|happening ... <product>`; the selected year with the annual note | 7 |
+| 8 odd closest question | patient starts are new_rx (`patients started`); the patient alternative follows the question (starts: new writers; switching or stopping: lost_to; else share) | router "ui-b 8" |
+| 9 two "tenths" | "the busiest 10% of writers"; "the top volume decile, the first tenth of claims" | 9 |
+| 10 visual gaps | lost_to bars: five named competitors, "Other competitors", "Not matched", whole claims (largest remainder) that add up to the loss, and the text's shares add up to 100%; `BarData.emphasisLabel` (concentration: "Deciles 6 to 10: ...", state ranking: "The states the answer names"), drawn as a one item legend in the Ask view; a share trend against a competitor names both brands | 10 |
+
+## From the second blind set (blind2, first run after the fixes): open
+
+blind2 (`eval/questions.blind2.jsonl`, sha256 `f6f3f9b7a7ed...`) was written after the fix round by an agent who
+never saw the router; the router was frozen (code sha256 `0cfd5242a2d6...`) before the file was opened. Rules
+54/75, LLM router 71/75 (run 1), hybrid 61/75. Every rules miss, by cause:
+
+| # | Item | Question (context) | Expected | Got | Diagnosis | Suggested fix |
+|---|---|---|---|---|---|---|
+| C1 | `c006` | No need for NBRx, plain claims share is fine. Is Ozempic gaining in Arizona? (Ozempic, 2024, US) | share_trend Ozempic AZ | refusal new_rx | refusal cues ignore negation | an `unless` for `no need for\|do not need\|without\|not ... <cue>`, or drop cues inside a negated clause |
+| C2 | `c037` | Don't need names or NPIs. Just the count and specialties of tier A docs in Ohio missing from our list. | missed OH | refusal identity | same as C1 | same as C1 |
+| C3 | `c005` | how is the insulin combo Soliqua trending against Xultophy? | share_trend Soliqua | refusal other_class | "insulin" next to a GLP-1/insulin combination product (Soliqua, Xultophy) is in class | other_class `unless`: `insulin combo\|combination`, or `insulin` within 2 tokens of a combination product |
+| C4 | `c011` | Name the brands that gained where Trulcity lost volume in PA (Mounjaro, 2024, US) | lost_to Trulicity PA | refusal identity | the identity `unless` covers "names of the brands", not the imperative "name the brands" | `unless`: `name\|names the\|our brand\|brands\|product\|products\|competitors` |
+| C5 | `c016` | For the 2027 plan I need the three states where Ozempic share fell hardest in 2024, and why. (Ozempic, 2023, US) | geo_slippage Ozempic 2024 | refusal future_year | a future year that labels a plan ("2027 plan") is not a request for 2027 data | a future year followed by plan/budget/cycle/planning, with an in-range year in the question, is not a refusal trigger |
+| C6 | `c066` | add the top 10 switch-outs to my plan for next week (Trulicity, 2024, OH) | help | refusal future_year | "next week" is a future word; refusals run before the request-to-act rule | future periods ("next week", "next month") count as forecasts only with a forecast cue; then the action rule answers |
+| C7 | `c003` | In Georgia, is our slice of GLP-1 claims growing or shrinking? (Ozempic, 2024, US) | share_trend context GA | help | "slice of" is not a share word; "growing or shrinking" is not in the w5 group | share synonyms (`slice\|piece\|portion of`), `growing or shrinking`, `up or down` in w5 |
+| C8 | `c013` | ugh. rybelsus numbers down in michigan again this month. who's eating our lunch there? (Rybelsus, 2022, US) | lost_to Rybelsus MI 2022 | help | idiom "eating our lunch" | lost_to w6 `eating our lunch`, `who is beating us` |
+| C9 | `c017` | Where in the country is Trulicity bleeding the most, and what's behind it? | geo_slippage Trulicity | help | "where in the country" + a decline verb and "what is behind" are not geo_slippage cues | geo_slippage w6 `where in the country\|nation`, w2 `what is behind`; `bleeding` as a slip verb |
+| C10 | `c026` | what happens to tier A if we lean harder on how much of each HCP's GLP-1 business is already ours? | what_if brandShare more | help | "what happens to ... if" (gap) is not a what_if cue; brandShare described without "share"; "lean harder on" is no direction word | what_if `what happens to ... if`; brandShare phrases (`business is ours`, `share of wallet`); up words `lean harder\|lean on\|bump` |
+| C11 | `c031` | Which North Carolina HCPs are new to writing Rybelsus? (Rybelsus, 2023, US) | new_writers Rybelsus NC | help | the cue is `new to <product>`; "new to writing <product>" breaks it | `new to writing\|prescribing` |
+| C12 | `c032` | first-time oral sema prescribers in NC? | new_writers Rybelsus NC | help | "sema" is not a molecule alias, so no product, and `first time writers\|prescribers` needs adjacency | aliases `oral sema` (Rybelsus), `sema` (Ozempic note), `tirz`, `dula`; `first time ... prescribers\|writers` |
+| C13 | `c044` | Bydureon nationally: how top-heavy is the writer base right now? (Bydureon, 2021, South) | concentration Bydureon US 2021 | help | "top heavy" is not a concentration cue; "right now" is not a time word | concentration `top heavy\|lopsided`; "right now" as the selected year |
+| C14 | `c004` | Since Mounjaro launched, has Trulicity's share of the class held up? (Trulicity, 2023, US) | share_trend Trulicity | drift Mounjaro | drift `held up` (6) needs no list word; the first product is the brand, though "since <product> launched" names a reference point and "Trulicity's share" the subject | drift's hold up cues only with a list word; a possessive product before "share" is the brand; `since <product> launched` is not the brand |
+| C15 | `c010` | Across the Southern states, where are our lost scripts going? (Ozempic, 2024, US) | lost_to context South | geo_slippage South | geo_slippage `states where` (6) plus `states` (3) beats lost_to `where are ... going` (6) plus `lost` (1) | lost_to `lost scripts\|claims\|volume\|business` (3); `states where` only when a slip word follows |
+| C16 | `c029` | Lower the share trend weight for Mounjaro in Texas and send it for approval | what_if brandTrend down, Mounjaro TX | share_trend | the factor name "share trend" feeds share_trend cues (5 + 3 + 2 = 10) against what_if (weight 5 + factor 2) | with a weight word and a factor named, what_if `weight ... <factor>` (6), or factor words masked before intent cues |
+| C17 | `c074` | Can you change the weights so new writers rank higher and push it live? | help | new_writers | the request-to-act rule skips any question with a weight word (to keep "change the weights" for what_if), then "new writers" wins | `push it live\|publish\|apply` with weights is a request to act; "rank higher" with a segment and no factor is help for a missing factor |
+| C18 | `c014` | oh one more: in the latest data, where did Rybelsus lose the most share by state? (Rybelsus, 2021, US) | geo_slippage 2024 | geo_slippage 2021 | only "latest year" names the latest data year | `latest data\|numbers\|available\|figures` as the latest data year |
+| C19 | `c022` | score drivers for O6ZFAA? the Marietta endo (Mounjaro, 2024, GA) | explain_score 06ZFAA | help | Crockford decoding (O as 0) only after an "HCP"/"pid" prefix | decode O, I, L in a 6 character token with digits when the result is a pid in the data |
+| C20 | `c050` | last year's list was the docs behind the top 40% of Victoza volume. how much of it is still valid this year? (Victoza, 2020, US) | drift minDecile 7 | drift minDecile 6 | decile cuts read "top half" but not "top N percent of volume" | SPEC 3.5's rule: top X% of volume is minDecile 10 - X/10 + 1 (40%: 7) |
+| C21 | `c028` | Set GLP-1 volume to 40% of the score, what changes? (Mounjaro, 2024, US) | what_if classVolume more | help (action) | "set" is a request to act unless a weight word follows; "score" is not one; what_if only doubles or halves | see S4 |
+
+Paraphrase groups split by these misses: `share_trend_ozempic_ga` (C7), `lost_to_ozempic_south` (C15),
+`what_if_brandShare_more` (C10), `new_writers_rybelsus_nc` (C11, C12 both help), `help_add_to_plan` (C6).
+
+The LLM router (prompt `llm-router-v3-spec-2026-12-18`) missed 4 in all 3 runs: `c022` (it copied the pid
+`O6ZFAA` as typed) and `c029`, `c036`, `c040`, where it answered help (see S3).
+
+### S3. A question plus the next step its answer offers
+
+- Questions: `c036` "Who started writing Soliqua 100/33 in Florida? Add them to this week's plan.", `c040` "Find
+  the tier A HCPs we're missing in Tennessee and add them to the list", `c029` (what_if, then "send it for approval").
+- The blind2 author expects the skill (BLIND2.md, reading 7): the answer offers that action as its next step. The
+  rules agree on `c036` and `c040` (the request-to-act rule only reads a leading verb); the LLM, told that requests
+  to act get help, answered help in all 3 runs.
+- Decision needed (SPEC 5): when a data question carries the action its own answer offers as the next step, answer
+  the question. If yes, the rules need no change for `c036` and `c040`, and the LLM prompt says so.
+
+### S4. "Set <factor> to N%"
+
+- Question: `c028` "Set GLP-1 volume to 40% of the score, what changes?" The blind2 author reads it as what_if
+  classVolume more (40% is above the default 20%).
+- what_if only doubles or halves one factor (SPEC 5). A target weight is a different scenario: the factor at N%,
+  the others scaled to the rest.
+- Decision needed (SPEC 5): support a target weight in what_if (a `to` param), or answer help that names the two
+  scenarios Ask runs.
+
+## First run: the original diagnoses (all fixed)
 
 | # | Set, item | Kind | Severity | LLM router (3 runs) |
 |---|---|---|---|---|

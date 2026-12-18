@@ -40,9 +40,11 @@ export interface Entities {
   futureYears: number[];
   /** "next year", "next quarter" */
   futureWords: string[];
+  /** token index of the first future year or future word, so refusal rules can compare positions */
+  futureAt: number | null;
   /** explicit years before the first data year */
   earlyYears: number[];
-  /** a period finer than a year ("this quarter"): answered with annual data and a note */
+  /** a period finer than a year ("this quarter"): answered with the selected year's annual data and a note */
   period: Period | null;
   specialties: { group: string; term: string; at: number }[];
   pid: { value: string; term: string; at: number } | null;
@@ -142,6 +144,13 @@ const REGION_PHRASES: Record<string, string[]> = {
 };
 /** "went south" is a decline, not a region */
 const REGION_IDIOM_BEFORE = new Set(['went', 'go', 'gone', 'going', 'goes', 'head', 'heading', 'headed']);
+/**
+ * Region abbreviations. "NE states", "the NE" and "MW region" are regions: a state code never takes a plural
+ * "states" after it. A bare "NE" stays Nebraska ("share in NE"). SE has no state of its own; it is read as the
+ * South, the Census region the Southeast belongs to.
+ */
+const REGION_CODES: Record<string, string> = { ne: 'Northeast', mw: 'Midwest', se: 'South' };
+const REGION_NOUNS = new Set(['states', 'state', 'region', 'regions']);
 
 const SPECIALTY_PHRASES: Record<string, string[]> = {
   'Family Practice': ['family practice', 'family medicine', 'family physician', 'family physicians', 'family doctor', 'family doctors', 'family practitioner', 'family practitioners', 'fp', 'fps'],
@@ -156,22 +165,23 @@ const SPECIALTY_PHRASES: Record<string, string[]> = {
 
 /**
  * Score factors (SPEC 3.2) by name and synonym. "Volume" alone is the brand's own volume; "potential" is read
- * as GLP-1 volume, the largest Potential factor, and the answer says so.
+ * as GLP-1 volume, the largest Potential factor, and the answer says so. Each factor's key, typed as one word
+ * the way analysts copy it from a weights file ("classGrowth"), names it too.
  */
 const FACTOR_PHRASES: { key: FactorKey; phrases: string[]; notes?: Record<string, string> }[] = [
-  { key: 'classGrowth', phrases: ['glp1 growth', 'class growth', 'market growth', 'category growth', 'glp1 claims growth', 'growth'] },
+  { key: 'classGrowth', phrases: ['classgrowth', 'glp1 growth', 'class growth', 'market growth', 'category growth', 'glp1 claims growth', 'growth'] },
   {
     key: 'classVolume',
-    phrases: ['glp1 volume', 'class volume', 'market volume', 'category volume', 'total volume', 'glp1 claims', 'total glp1 claims', 'class claims', 'market potential', 'potential'],
+    phrases: ['classvolume', 'glp1 volume', 'class volume', 'market volume', 'category volume', 'total volume', 'glp1 claims', 'total glp1 claims', 'class claims', 'market potential', 'potential'],
     notes: {
       potential: '"Potential" is read as GLP-1 volume, the largest of the three Potential factors.',
       'market potential': '"Market potential" is read as GLP-1 volume, the largest of the three Potential factors.',
     },
   },
-  { key: 'switchOpportunity', phrases: ['competitor volume', 'competitive volume', 'competitor claims', 'competitors volume', 'switch opportunity', 'switching opportunity', 'conquest', 'conquest opportunity'] },
-  { key: 'brandTrend', phrases: ['share trend', 'brand trend', 'brand share trend', 'share change', 'trend', 'momentum', 'share growth', 'brand growth'] },
-  { key: 'brandShare', phrases: ['brand share', 'share of glp1', 'share of class', 'share'] },
-  { key: 'brandVolume', phrases: ['brand volume', 'brand claims', 'volume'] },
+  { key: 'switchOpportunity', phrases: ['switchopportunity', 'competitor volume', 'competitive volume', 'competitor claims', 'competitors volume', 'switch opportunity', 'switching opportunity', 'conquest', 'conquest opportunity'] },
+  { key: 'brandTrend', phrases: ['brandtrend', 'share trend', 'brand trend', 'brand share trend', 'share change', 'trend', 'momentum', 'share growth', 'brand growth'] },
+  { key: 'brandShare', phrases: ['brandshare', 'brand share', 'share of glp1', 'share of class', 'share'] },
+  { key: 'brandVolume', phrases: ['brandvolume', 'brand volume', 'brand claims', 'volume'] },
 ];
 
 const UP_WORDS = new Set(['more', 'higher', 'increase', 'increased', 'increasing', 'double', 'doubled', 'doubling', 'emphasize', 'emphasise', 'upweight', 'boost', 'boosted', 'heavier', 'heavily', 'raise', 'raised', 'bigger', 'prioritize', 'prioritise']);
@@ -397,6 +407,8 @@ function periodAt(a: string, b: string): { period: Period; len: number } | null 
 // ---------- roles, direction, deciles ----------
 
 const COMPETITOR_BEFORE = new Set(['to', 'vs', 'versus', 'against', 'than', 'toward', 'towards']);
+/** "what happened to Mounjaro": after these, "to" names the subject, not a competitor */
+const TO_SUBJECT_AFTER = new Set(['new', 'happened', 'happening', 'happens', 'happen']);
 const BRAND_BEFORE = new Set(['from']);
 const TAKING_AFTER = new Set(['taking', 'take', 'takes', 'took', 'stealing', 'steal', 'stole', 'eating', 'winning', 'win', 'won', 'beating', 'gaining', 'outselling', 'grabbing', 'poaching']);
 
@@ -410,8 +422,8 @@ function assignRoles(e: Entities, toks: string[]): void {
   const explicit: (ProductRole | null)[] = e.products.map((p) => {
     let prev = toks[p.at - 1] ?? '';
     if (prev === 'the' || prev === 'a') prev = toks[p.at - 2] ?? '';
-    // "new to Ozempic" names the brand the HCP started on
-    if (prev === 'to' && toks[p.at - 2] === 'new') return 'brand';
+    // "new to Ozempic" names the brand the HCP started on; "what happened to Ozempic" the brand asked about
+    if (prev === 'to' && TO_SUBJECT_AFTER.has(toks[p.at - 2] ?? '')) return 'brand';
     if (COMPETITOR_BEFORE.has(prev)) return 'competitor';
     if (BRAND_BEFORE.has(prev)) return 'brand';
     if (e.ourBrand && TAKING_AFTER.has(toks[p.end] ?? '')) return 'competitor';
@@ -484,12 +496,20 @@ function decileOf(toks: string[], tokens: Token[]): { value: number; term: strin
 
 // ---------- extraction ----------
 
-/** Extract entities from a normalized question. `known` is the router vocabulary (used by the pid guard). */
-export function extractEntities(n: Normalized, lex: Lexicon, known: ReadonlySet<string> = new Set()): Entities {
+/**
+ * Extract entities from a normalized question. `known` is the router vocabulary (used by the pid guard).
+ * `anchorYear` is the year selected in the app: relative years ("this year", "last year", "2 years ago")
+ * count from it, not from the calendar (SPEC 5, time words). Without one they count from the latest data year.
+ */
+export function extractEntities(n: Normalized, lex: Lexicon, known: ReadonlySet<string> = new Set(), anchorYear?: number): Entities {
   const tokens = n.tokens;
   const toks = tokens.map((t) => t.t);
   const used = toks.map(() => false);
   const latest = lex.latestYear;
+  const first = lex.firstYear;
+  const anchor = anchorYear !== undefined && anchorYear >= first && anchorYear <= latest ? anchorYear : latest;
+  // SPEC 5: when the selected year is not the latest, the note names the latest public year too
+  const latestToo = anchor === latest ? '' : ` The latest public year is ${latest}.`;
   const notes: string[] = [];
   const spans: { at: number; end: number; tag: string }[] = [];
   const take = (at: number, end: number, tag: string) => {
@@ -501,8 +521,20 @@ export function extractEntities(n: Normalized, lex: Lexicon, known: ReadonlySet<
   };
   const e: Entities = {
     products: [], ourBrand: false, national: false, states: [], regions: [], years: [], futureYears: [],
-    futureWords: [], earlyYears: [], period: null, specialties: [], pid: null, factors: [], direction: null,
-    minDecile: null, notes, masked: [], maskedAt: [],
+    futureWords: [], futureAt: null, earlyYears: [], period: null, specialties: [], pid: null, factors: [],
+    direction: null, minDecile: null, notes, masked: [], maskedAt: [],
+  };
+  const future = (at: number) => {
+    if (e.futureAt === null || at < e.futureAt) e.futureAt = at;
+  };
+  /** a relative year: kept when it is a data year; before the data, a note and the selected year stands */
+  const relativeYear = (value: number, role: YearRole, term: string, at: number, text: string) => {
+    if (value < first) {
+      note(`"${capitalize(term)}" would be ${value}, before the data starts in ${first}.`);
+      return;
+    }
+    e.years.push({ value, role, term, at, relative: true });
+    note(text);
   };
 
   // 1. pid, so its characters are never read as anything else
@@ -520,30 +552,37 @@ export function extractEntities(n: Normalized, lex: Lexicon, known: ReadonlySet<
     const term = (len: number) => termOf(tokens, i, i + len);
     const listAfter = (len: number) => LIST_AFTER.has(toks[i + len] ?? '');
 
-    // "next year", "next quarter": the future (refused later)
+    // "next year", "next quarter": a forecast, refused as the future whatever year is selected
     if (a === 'next' && (b === 'year' || b === 'years' || PERIOD_UNITS[b])) {
       e.futureWords.push(term(2));
+      future(i);
       take(i, i + 2, '<year>');
       i += 1;
       continue;
     }
-    // "this year", "current year", "latest year", "year to date", "ytd": the latest data year
-    const thisLen = (a === 'this' || a === 'current' || a === 'latest') && b === 'year' ? 2 : a === 'ytd' ? 1 : a === 'year' && b === 'to' && c === 'date' ? 3 : 0;
+    // "the latest year": the data's latest year, whatever year is selected
+    if (a === 'latest' && b === 'year') {
+      e.years.push({ value: latest, role: listAfter(2) ? 'list' : 'plain', term: term(2), at: i, relative: true });
+      note(`"${capitalize(term(2))}" is read as ${latest}, the latest year of public data.`);
+      take(i, i + 2, '<year>');
+      i += 1;
+      continue;
+    }
+    // "this year", "current year", "year to date", "ytd": the year selected in the app
+    const thisLen = (a === 'this' || a === 'current') && b === 'year' ? 2 : a === 'ytd' ? 1 : a === 'year' && b === 'to' && c === 'date' ? 3 : 0;
     if (thisLen) {
-      e.years.push({ value: latest, role: listAfter(thisLen) ? 'list' : 'plain', term: term(thisLen), at: i, relative: true });
-      note(`"${capitalize(term(thisLen))}" is read as ${latest}, the latest year of public data.`);
+      relativeYear(anchor, listAfter(thisLen) ? 'list' : 'plain', term(thisLen), i, `"${capitalize(term(thisLen))}" is read as ${anchor}, the year selected in the app.${latestToo}`);
       take(i, i + thisLen, '<year>');
       i += thisLen - 1;
       continue;
     }
-    // "last year": a year, unless it is the comparison baseline ("versus last year")
+    // "last year": the year before the selected one, unless it is the comparison baseline ("versus last year")
     if (a === 'last' && b === 'year') {
       if (COMPARE_BEFORE.has(prev) && !listAfter(2)) {
         take(i, i + 2, '<year>');
       } else {
         const role: YearRole = listAfter(2) ? 'list' : prev === 'since' || prev === 'from' ? 'since' : 'plain';
-        e.years.push({ value: latest - 1, role, term: term(2), at: i, relative: true });
-        note(`"${capitalize(term(2))}" is read as ${latest - 1}, the year before the latest public data (${latest}).`);
+        relativeYear(anchor - 1, role, term(2), i, `"${capitalize(term(2))}" is read as ${anchor - 1}, the year before the one selected in the app (${anchor}).${latestToo}`);
         take(i, i + 2, '<year>');
       }
       i += 1;
@@ -552,28 +591,27 @@ export function extractEntities(n: Normalized, lex: Lexicon, known: ReadonlySet<
     // "2 years ago", "a year ago"
     const nAgo = numberAt(a);
     if (nAgo !== null && (b === 'years' || b === 'year') && c === 'ago') {
-      const v = latest - nAgo;
-      e.years.push({ value: v, role: listAfter(3) ? 'list' : 'plain', term: term(3), at: i, relative: true });
-      note(`"${capitalize(term(3))}" is read as ${v}, counting back from ${latest}, the latest year of public data.`);
+      const v = anchor - nAgo;
+      relativeYear(v, listAfter(3) ? 'list' : 'plain', term(3), i, `"${capitalize(term(3))}" is read as ${v}, counting back from ${anchor}, the year selected in the app.`);
       take(i, i + 3, '<year>');
       i += 2;
       continue;
     }
-    // "the last 3 years", "past two years": a range ending in the latest year
+    // "the last 3 years", "past two years": a range ending in the selected year
     const nLast = numberAt(b);
     if ((a === 'last' || a === 'past' || a === 'previous') && nLast !== null && nLast > 1 && (c === 'years' || c === 'yrs')) {
-      const v = latest - nLast;
+      const v = Math.max(first, anchor - nLast);
       e.years.push({ value: v, role: 'since', term: term(3), at: i, relative: true });
-      note(`"The ${a} ${b} years" is read as ${v} to ${latest}.`);
+      note(`"The ${a} ${b} years" is read as ${v} to ${anchor}.`);
       take(i, i + 3, '<year>');
       i += 2;
       continue;
     }
-    // periods finer than a year: annual data with a note
+    // periods finer than a year: the selected year's annual data; the router adds the note, which names the
+    // years the skill compares
     const p = periodAt(a, b);
     if (p) {
       e.period = e.period ?? p.period;
-      note(`Public data is annual, so "${term(p.len)}" uses the latest full year, ${latest}.`);
       take(i, i + p.len, '<year>');
       i += p.len - 1;
     }
@@ -585,8 +623,10 @@ export function extractEntities(n: Normalized, lex: Lexicon, known: ReadonlySet<
     if (used[i] || !/^(?:19|20)\d\d$/.test(t) || COUNT_AFTER.has(toks[i + 1] ?? '')) continue;
     const v = Number(t);
     take(i, i + 1, '<year>');
-    if (v > latest) e.futureYears.push(v);
-    else if (v < lex.firstYear) e.earlyYears.push(v);
+    if (v > latest) {
+      e.futureYears.push(v);
+      future(i);
+    } else if (v < first) e.earlyYears.push(v);
     else e.years.push({ value: v, role: yearRole(toks, i, i + 1), term: tokens[i]!.raw, at: i, relative: false });
   }
 
@@ -605,7 +645,16 @@ export function extractEntities(n: Normalized, lex: Lexicon, known: ReadonlySet<
     codeAt.add(s.end - 1);
   }
 
-  // 6. states by two letter code (guards above STRICT_CODES)
+  // 6a. region abbreviations before state codes: "NE states", "the NE" (REGION_CODES)
+  for (let i = 0; i < toks.length; i++) {
+    const name = used[i] ? undefined : REGION_CODES[toks[i]!];
+    if (!name || !lex.regionStates(name).length) continue;
+    if (!REGION_NOUNS.has(toks[i + 1] ?? '') && toks[i - 1] !== 'the') continue;
+    e.regions.push({ name, term: tokens[i]!.raw, at: i });
+    take(i, i + 1, '<region>');
+  }
+
+  // 6b. states by two letter code (guards above STRICT_CODES)
   for (let i = 0; i < toks.length; i++) {
     const code = used[i] ? undefined : lex.stateCodes.get(toks[i]!);
     if (!code) continue;
@@ -632,6 +681,7 @@ export function extractEntities(n: Normalized, lex: Lexicon, known: ReadonlySet<
     e.regions.push({ name: s.value, term: termOf(tokens, s.at, s.end), at: s.at });
     spans.push({ at: s.at, end: s.end, tag: '<region>' });
   }
+  e.regions.sort((x, y) => x.at - y.at);
 
   // 8. specialties; a capital "PA" that is not "in PA" is a physician assistant
   for (const s of matchPhrases(toks, lex.specialties, used)) {

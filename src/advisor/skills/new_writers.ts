@@ -2,6 +2,7 @@
  * new_writers: HCPs in the new_writer segment (b0 = 0 and b1 > 0, SPEC 3.1) in the territory. Because CMS
  * hides cells under 11 claims, "new" means newly visible at 11 or more claims; the answer says so.
  */
+import { REPORTING_FLOOR } from '../../engine/model';
 import type { AskContext, Engine } from '../../engine/types';
 import type { Params } from '../params';
 import { newWritersBySpecialtySql, newWritersSummarySql, newWritersTopSql } from '../sql';
@@ -93,5 +94,12 @@ export async function run(engine: Engine, params: Params, _ctx: AskContext): Pro
     top,
     first: top[0] ?? null,
   };
-  return { skill: 'new_writers', data, sql, notes: [] };
+  return {
+    skill: 'new_writers',
+    data,
+    sql,
+    notes: [
+      `New means ${REPORTING_FLOOR} or more claims in ${year} and none visible in ${year - 1}. CMS hides counts under ${REPORTING_FLOOR}, so some of these HCPs were already writing ${data.brandName} below that floor.`,
+    ],
+  };
 }

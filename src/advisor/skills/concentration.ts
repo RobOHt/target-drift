@@ -14,6 +14,8 @@ import { captureSql, type SkillResult } from './types';
 
 export const HIGHLY_CONCENTRATED = 0.1;
 export const CONCENTRATED = 0.2;
+/** the busiest writers topWritersSql counts as the top tenth: ceil(10% of writers) */
+export const TOP_WRITERS_CUT = 0.1;
 
 export interface DecileRow {
   decile: number;
@@ -40,6 +42,8 @@ export interface ConcentrationData {
   bottomShare: number;
   top1Count: number;
   top1Share: number;
+  /** the cut behind top10Count, as a fraction of writers (0.1) */
+  top10Cut: number;
   top10Count: number;
   top10Share: number;
   verdict: 'highly concentrated' | 'concentrated' | 'broadly spread';
@@ -78,6 +82,7 @@ export async function run(engine: Engine, params: Params, _ctx: AskContext): Pro
     bottomShare: ratio(bottom.hcps, writers),
     top1Count: n(value.t.top1_n),
     top1Share: ratio(n(value.t.top1_claims), tClaims),
+    top10Cut: TOP_WRITERS_CUT,
     top10Count: n(value.t.top10_n),
     top10Share: ratio(n(value.t.top10_claims), tClaims),
     verdict: halfShare < HIGHLY_CONCENTRATED ? 'highly concentrated' : halfShare < CONCENTRATED ? 'concentrated' : 'broadly spread',

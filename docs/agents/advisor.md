@@ -40,8 +40,9 @@ Spec: `docs/SPEC.md` section 5. Contract: `src/engine/types.ts`.
   insulin and "New York" never counts as "new".
 - Router: a table of cue groups per skill, each group counted once; threshold 4; ties go to the more specific
   skill (PRIORITY). Below the threshold the answer is help with suggestions, never a guess.
-- Relative years anchor on the latest data year ("this year" = 2024, "last year" = 2023) with a visible note;
-  "versus last year" is the default comparison and sets nothing. With no time words the context year applies.
+- Relative years anchor on the year selected in the app (SPEC 5, decided 2026-12-18; until then they anchored on
+  the latest data year, see Fix round) with a visible note; "versus last year" is the default comparison and sets
+  nothing. With no time words the context year applies.
 - Context fills brand, year, territory and weights; the question wins over the context. Everything that changes
   the result is a param, so answerId = FNV-1a 64(skill|params|data version) names the answer.
 - Ask imports pure helpers from src/engine (sql.ts builders and lit(), format.ts, model.ts, narrate.ts phrases)
@@ -121,3 +122,59 @@ Next (not done here, outside the eval's scope):
 - Show web/public/evals.json on the Data & method page (UI agent).
 - To rerun the LLM comparison after a router change: `npm run eval` reads the cache (free). After a question
   change: `npx tsx eval/llm-router.ts --runs 3` calls the model only for new prompts.
+
+## Fix round (2026-12-18)
+
+Owner: the Ask agent. Scope: issues.md H1, B1 to B8, S1, S2, the ten notes in `docs/agents/ui-b.md`, and the
+eval after it. Every fix has a test in the "fix round" blocks of `tests/advisor.router.test.ts` and
+`tests/advisor.answers.test.ts`; the 23 tests written first all failed before the fixes and pass now, and one
+more pins cases a probe of 48 novel phrasings found (each fix and how: `docs/evals/issues.md`, status tables).
+
+Code:
+- entities.ts: relative years and periods count from the selected year (`anchorYear`), with notes that name it and,
+  when it is not the latest, the latest public year; "the latest year" stays the data's; "next year" stays a
+  forecast; a relative year before 2019 gives a note. NE, SE, MW before "states" or after "the" are regions (a bare
+  NE stays Nebraska); factor keys as one word; `futureAt`, so refusals can compare positions.
+- refusals.ts: the category whose cue comes first wins; "email" needs a target; patient starts are new_rx and the
+  patient alternative follows the question; `unknown` is gone. Off topic, data the app lacks (reps, calls, CRM,
+  quota, territories by rep) and requests to act get help (`detectUnsupported`) saying what Ask cannot do, why,
+  and the closest questions. Refusals still run first, so "send me their NPIs" is an identity refusal.
+- router.ts: the cues of issues.md and the probe; help reasons off_topic, no_data, action; the period note
+  ("Public data is annual, so this uses 2022 against 2021. The latest public year is 2024.").
+- Narratives: "Among other brands, X gained most" or "No other brand gained as much: X came next"; shares that
+  subtract to the change they state (`shareMove`: whole percents, else one decimal); "down N pts, against M pts
+  nationally"; "account for another"; "top percentile"; the new writers floor note; one year sources; "the
+  busiest 10% of writers"; lost_to shares that add up to 100% (largest remainder).
+- Visuals: lost_to has five named bars, "Other competitors" and "Not matched", in whole claims that add up to
+  the loss; `BarData.emphasisLabel` (drawn as a one item legend in `web/src/views/ask/AnswerVisual.tsx`); a share
+  trend against a competitor names both brands. Engine (`src/engine/narrate.ts`, text only): "in the top
+  percentile" instead of "at the 100th percentile".
+
+Eval:
+- The first run is kept: `docs/evals/results.first-run.json`, `report.first-run.md`, and `routes.first-run.json`
+  (the first-run router's top scores, recorded before any code changed, for the hybrid).
+- `eval/expect.ts` SUPERSEDED: 7 written expectations the SPEC decisions changed (hand st-12, nw-06, rf-unk-1,
+  rf-unk-2; blind b008, b014, b047) are scored against the current SPEC; the report shows every figure as written too.
+- `eval/llm-router.ts`: prompt v3 (`llm-router-v3-spec-2026-12-18`, SPEC 5 as decided) for sets after the first
+  run; hand and blind keep v2 and its 555 cached replies (no new calls).
+- `eval/run.ts`: the blind first run next to its rerun (labelled not blind), blind2, the hybrid router, a hash of
+  the router code checked against the one frozen before blind2 was opened (`0cfd5242a2d6`, 15:41 UTC).
+- `web/public/evals.json`: same shape; the entry with id "blind" is blind2's first run (the app's headline reads
+  that id), "first blind" is the first blind set's first run with its rerun under `afterFixes`.
+
+Results (routing accuracy, current SPEC; as written in brackets):
+
+| | hand | blind, first run | blind, after the fixes (not blind) | blind2, first run |
+|---|---|---|---|---|
+| Rules (the app) | 89/89 (85/89) | 84/96 (86/96) | 96/96 (93/96) | 54/75 |
+| LLM router, run 1 | 85/89 (89/89), v2 | 88/96 (91/96), v2 | same replies | 71/75, v3 |
+| Hybrid, run 1 | 89/89 | 86/96 with first-run rules | 96/96 | 61/75 |
+
+Determinism and grounding: 100% in every set. blind2 is the honest measure after the fixes: the rules generalize
+worse than the first blind run suggested (72% against 87.5%); 13 of their 21 misses were confident (a hybrid cannot
+recover them). Not fixed, on purpose: blind2's misses (issues.md C1 to C21) and two SPEC decisions it raised (S3, a
+question plus its own next step; S4, "set a factor to N%"). Fixing them now would spend blind2 as a blind measure;
+the next round should fix them and get a third blind set.
+
+`npx tsc --noEmit -p tsconfig.json` clean; `npx vitest run` 372 passed (348 before; 24 new); `npm run eval`
+reproduces the figures above from the frozen code and the LLM cache.

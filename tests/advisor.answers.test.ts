@@ -12,10 +12,12 @@ import { groundingCheck, rendersAs } from '../src/advisor/grounding';
 import { route } from '../src/advisor/router';
 import type { GeoSlippageData, LostToData, MissedData, NewWritersData, ShareTrendData, WhatIfData } from '../src/advisor/skills';
 import { isProblem, reweight } from '../src/advisor/skills';
+import type { BarData, LineData } from '../src/advisor/visuals';
 import type { Db } from '../src/engine/db';
 import { createEngine } from '../src/engine/engine';
+import { factorStanding } from '../src/engine/narrate';
 import { openNodeData } from '../src/engine/node-data';
-import { DEFAULT_WEIGHTS, type Answer, type AskContext, type Engine, type SkillName, type Weights } from '../src/engine/types';
+import { DEFAULT_WEIGHTS, type Answer, type AskContext, type Engine, type HcpFeatures, type SkillName, type Weights } from '../src/engine/types';
 
 let db: Db;
 let engine: Engine;
@@ -260,7 +262,7 @@ describe('refusals and help on the engine', () => {
       ['What is the adherence of Ozempic patients?', 'patient'],
       ['How is Jardiance doing?', 'other_class'],
       ['What is the net price of Mounjaro?', 'price'],
-      ['Approve the new weights', 'unknown'],
+      ['rebates on Trulicity at the big 3 PBMs?', 'price'],
     ];
     for (const [q, category] of cases) {
       const { answer: a } = await answer(q, US_TRULICITY);
@@ -279,6 +281,122 @@ describe('refusals and help on the engine', () => {
       expect(a.followUps.length).toBeGreaterThan(0);
       for (const f of a.followUps) expect(route(f, OHIO_MOUNJARO, engine.meta).kind, f).toBe('answer');
       expect(groundingCheck(a).problems).toEqual([]);
+    }
+  });
+});
+
+// The fix round: answers that read badly in the browser (docs/agents/ui-b.md, "Notes for the Ask owner") and
+// the help answers SPEC 5 now asks for. Each case failed before its fix.
+describe('fix round: answers read like an analyst wrote them', () => {
+  const pct = (s: string) => Number(s.replace(/[%,]/g, ''));
+
+  it('1: another brand never "gained most" when the asked brand gained more', async () => {
+    const { answer: a, trace } = await answer('Is Mounjaro gaining share in Ohio?', US_TRULICITY);
+    const d = (trace.outcome as { data: ShareTrendData }).data;
+    expect(d.topGainer && d.lastChange > d.topGainer.change).toBe(true);
+    expect(a.narrative).not.toMatch(/\bOzempic gained most\b/);
+    expect(a.narrative).toMatch(/No other brand gained as much in 2024: Ozempic came next, up \*\*\d+ pts?\*\* to \*\*\d+%\*\*\./);
+    expectWellFormed(a, trace.grounding);
+    // a losing brand still names the top gainer among the others
+    const t = await answer('Is Trulicity gaining or losing share?', US_TRULICITY);
+    expect(t.answer.narrative).toMatch(/Among other brands, \w+ gained most in 2024/);
+  });
+
+  it('2: shares and the change between them subtract; the change reads "down N pts, against M pts nationally"', async () => {
+    for (const q of ['Why did Trulicity slip in Florida?', 'Which states slipped this year, and why?', 'Why did Mounjaro slip in Ohio?']) {
+      const { answer: a, trace } = await answer(q, US_TRULICITY);
+      const m = /from \*\*([\d.]+%)\*\* to \*\*([\d.]+%)\*\*(?: in \d{4})?, (down|up) \*\*([\d.]+) pts?\*\*/.exec(a.narrative);
+      expect(m, a.narrative).not.toBeNull();
+      const [, s0, s1, dir, ds] = m!;
+      expect(Math.abs(pct(s0!) - pct(s1!) - (dir === 'down' ? 1 : -1) * Number(ds)), a.narrative).toBeLessThan(1e-9);
+      expect(a.narrative).not.toMatch(/-\d+(\.\d)? pts against/);
+      expectWellFormed(a, trace.grounding);
+    }
+  });
+
+  it('3: no "took ... more"; the lapsed prescribers "account for another" N claims', async () => {
+    for (const q of ['Why did Trulicity slip in Florida?', 'Which states slipped this year, and why?']) {
+      const { answer: a } = await answer(q, US_TRULICITY);
+      expect(a.narrative).not.toMatch(/\btook\b/);
+      expect(a.narrative).toMatch(/fell below 11 claims account for another \*\*[\d,]+\*\*/);
+    }
+  });
+
+  it('4: a factor at the top reads "top percentile", never "100th percentile" (Ask and the engine)', async () => {
+    const { answer: a, trace } = await answer('Why does HCP 4V0TK7 have the score it has?', US_TRULICITY);
+    expect(a.narrative).not.toMatch(/100th/);
+    expect(a.narrative).toMatch(/\(top percentile\)/);
+    expectWellFormed(a, trace.grounding);
+    const row = { factors: { brandVolume: 99.8, brandTrend: 50, brandShare: 40, classVolume: 98.6, switchOpportunity: 0.2, classGrowth: 100 }, s1: 0.4 } as unknown as HcpFeatures;
+    expect(factorStanding('classGrowth', row, 'Trulicity', 2024)).toBe('this HCP is in the top percentile for GLP-1 growth');
+    expect(factorStanding('brandVolume', row, 'Trulicity', 2024)).toBe('this HCP is in the top percentile for Trulicity volume');
+    expect(factorStanding('classVolume', row, 'Trulicity', 2024)).toBe('this HCP is at the 99th percentile for GLP-1 volume');
+    expect(factorStanding('switchOpportunity', row, 'Trulicity', 2024)).toBe('this HCP is at the 1st percentile for competitor volume');
+  });
+
+  it('5: new writers carry the reporting floor caveat', async () => {
+    const { answer: a } = await answer('Who started writing Trulicity in California?', US_TRULICITY);
+    expect(a.call?.notes.join(' ')).toMatch(/New means 11 or more claims in 2024 and none visible in 2023/);
+  });
+
+  it('6: a one year trend names one year in its sources, never "2024 to 2024"', async () => {
+    const { answer: a } = await answer('How is Zepbound doing?', US_TRULICITY);
+    expect(a.sources).not.toMatch(/(\d{4}) to \1/);
+    expect(a.sources).toMatch(/Geography and Drug, 2024;/);
+  });
+
+  it('7: "this month" is answered with the selected year and the annual note', async () => {
+    const { answer: a, trace } = await answer('What changed this month for Rybelsus?', US_TRULICITY);
+    expect(a.kind).toBe('answer');
+    expect(a.call?.skill).toBe('share_trend');
+    expect(a.call?.notes.join(' ')).toMatch(/Public data is annual, so this uses 2024 against 2023\./);
+    expectWellFormed(a, trace.grounding);
+  });
+
+  it('9: concentration says "the busiest 10% of writers" and uses "tenth" once at most', async () => {
+    const { answer: a, trace } = await answer('How concentrated is Trulicity prescribing?', US_TRULICITY);
+    expect(a.narrative).toMatch(/the busiest \*\*10%\*\* of writers/);
+    expect((a.narrative.match(/tenth/g) ?? []).length).toBeLessThanOrEqual(1);
+    expectWellFormed(a, trace.grounding);
+  });
+
+  it('10: lost_to bars add up to the loss, with an "Other competitors" bar; the shares in the text add to 100%', async () => {
+    const { answer: a, trace } = await answer('Where did the prescribers we lost go?', US_TRULICITY);
+    const d = (trace.outcome as { data: LostToData }).data;
+    const bars = (a.visual!.data as BarData).bars;
+    expect(bars.map((b) => b.label)).toContain('Other competitors');
+    expect(bars.at(-1)!.label).toBe('Not matched');
+    expect(bars.every((b) => Number.isInteger(b.value))).toBe(true);
+    expect(bars.reduce((s, b) => s + b.value, 0)).toBe(d.lost);
+    const m = /match \*\*(\d+)%\*\* of that drop, \w+ \*\*(\d+)%\*\* and the other competitors \*\*(\d+)%\*\*; \*\*(\d+)%\*\* is matched by no competitor gain/.exec(a.narrative);
+    expect(m, a.narrative).not.toBeNull();
+    expect(m!.slice(1, 5).reduce((s, x) => s + Number(x), 0)).toBe(100);
+    expectWellFormed(a, trace.grounding);
+  });
+
+  it('10: emphasized bars say why (emphasisLabel), and a share trend against a competitor names both', async () => {
+    const c = await answer('How concentrated is Trulicity prescribing?', US_TRULICITY);
+    expect((c.answer.visual!.data as BarData).emphasisLabel).toMatch(/^Deciles 6 to 10/);
+    const g = await answer('Which states slipped this year, and why?', US_TRULICITY);
+    expect((g.answer.visual!.data as BarData).emphasisLabel).toBeTruthy();
+    const v = await answer('Is Trulicity losing share to Ozempic?', US_TRULICITY);
+    expect(v.answer.visual!.title).toMatch(/^Trulicity and Ozempic share of GLP-1 claims/);
+    expect((v.answer.visual!.data as LineData).series.map((s) => s.name)).toEqual(['Trulicity', 'Ozempic']);
+  });
+
+  it('S2: requests to act and missing data get grounded help with questions that run', async () => {
+    for (const [q, c] of [
+      ['Can you email this to my RBD?', ctx(3, 2022, { region: 'Northeast' })],
+      ['Which of my reps are behind on calls this month?', ctx(2, 2024, { state: 'TX' })],
+      ['Add HCP 7F3A2C to my call plan', US_TRULICITY],
+      ["What's the weather in Ohio?", US_TRULICITY],
+    ] as [string, AskContext][]) {
+      const { answer: a } = await answer(q, c);
+      expect(a.kind, q).toBe('help');
+      expect(a.refusal).toBeUndefined();
+      expect(a.followUps.length, q).toBeGreaterThan(0);
+      for (const f of a.followUps) expect(route(f, c, engine.meta).kind, `${q} -> ${f}`).toBe('answer');
+      expect(groundingCheck(a).problems, q).toEqual([]);
     }
   });
 });

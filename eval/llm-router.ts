@@ -15,9 +15,16 @@
  * prompt), so reruns are free and run i of a question is its own call. A rate limit or auth error stops the
  * batch; the summary says how many calls completed.
  *
+ * Two prompt versions. v2 (llm-router-v2-semantic) states SPEC 5 as it was at the first eval run ("this year"
+ * is the latest data year; requests to act are the unknown refusal); the hand and blind sets keep its cached
+ * replies, so their comparison stays the first run's. v3 (llm-router-v3-spec-2026-12-18) states SPEC 5 as decided
+ * on 2026-12-18 (relative years and periods from the year selected in the app; requests to act, data the app
+ * does not have and off topic questions get help; no unknown category; the first cue wins between two refusal
+ * categories) and is used for sets written after that decision. PROMPT_FOR_SET picks one per set.
+ *
  *   npx tsx eval/llm-router.ts --limit 3 --runs 1       prove the wiring on 3 questions
  *   npx tsx eval/llm-router.ts --runs 3                 every question in every set, 3 runs (cached ones skipped)
- *   options: --sets hand,blind  --model <id>  --concurrency 4  --timeout 120000
+ *   options: --sets hand,blind  --model <id>  --concurrency 4  --timeout 120000  --prompt v2|v3
  */
 import { spawn } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -29,7 +36,14 @@ import type { AskContext, DataMeta } from '../src/engine/types';
 import { check, describeRouted, REFUSAL_CATEGORIES, semanticToRouted, SKILL_NAMES, toAskContext, type Routed, type SemanticReply } from './expect';
 import { loadSets, mapPool, percentile, type EvalItem } from './lib';
 
-export const PROMPT_VERSION = 'llm-router-v2-semantic';
+export type PromptKey = 'v2' | 'v3';
+export const PROMPT_VERSIONS: Record<PromptKey, string> = { v2: 'llm-router-v2-semantic', v3: 'llm-router-v3-spec-2026-12-18' };
+/** the first run's prompt; the hand and blind sets are scored from its cached replies */
+export const PROMPT_VERSION = PROMPT_VERSIONS.v2;
+/** v2 for the sets of the first run, v3 (SPEC 5 as decided on 2026-12-18) for every later set */
+export function promptForSet(set: string): PromptKey {
+  return set === 'hand' || set === 'blind' ? 'v2' : 'v3';
+}
 export const CACHE_DIR = join('eval', '.cache', 'llm');
 export const BATCH_LOG = join(CACHE_DIR, 'batches.jsonl');
 const CLAUDE_BIN = process.env.CLAUDE_BIN ?? 'claude';
@@ -72,9 +86,12 @@ const FACTORS: [string, string][] = [
   ['classGrowth', 'GLP-1 growth: growth of the HCP\'s class claims ("class growth", "market growth")'],
 ];
 
-export function systemPrompt(meta: DataMeta): string {
+export function systemPrompt(meta: DataMeta, key: PromptKey = 'v2'): string {
   const first = Math.min(...meta.years);
   const latest = meta.latestYear;
+  const v3 = key === 'v3';
+  // v3: SPEC 5 retired the unknown category; actions, missing data and off topic questions get help
+  const categories = v3 ? REFUSAL_CATEGORIES.filter((c) => c !== 'unknown') : REFUSAL_CATEGORIES;
   const slots = { brand: 'Trulicity', state: 'Ohio', listYear: latest - 2, pid: '7F3A2C' };
   const skills = SKILLS.map((s) => {
     const fields: string[] = [];
@@ -98,14 +115,19 @@ export function systemPrompt(meta: DataMeta): string {
     skills,
     '',
     '## Out of scope: refusal categories',
-    ...REFUSAL_CATEGORIES.map((c) => `- ${c}: ${REFUSALS[c]}`),
+    ...categories.map((c) => `- ${c}: ${REFUSALS[c]}`),
     '',
     '## Help',
-    'Reply {"help": true} when the question is about Ask itself ("what can you do?"), when it is too vague to pick one skill, or when a skill lacks a required input: explain_score needs a pid; what_if needs a factor; drift and missed need a list year earlier than the analysis year.',
+    v3
+      ? 'Reply {"help": true} when the question is about Ask itself ("what can you do?"), when it is too vague to pick one skill, when a skill lacks a required input (explain_score needs a pid; what_if needs a factor; drift and missed need a list year earlier than the analysis year), when it asks Ask to take an action (send, email, add, approve, export, schedule), when it asks about data the app does not have (rep activity, calls, CRM, territories by rep), or when it is off topic.'
+      : 'Reply {"help": true} when the question is about Ask itself ("what can you do?"), when it is too vague to pick one skill, or when a skill lacks a required input: explain_score needs a pid; what_if needs a factor; drift and missed need a list year earlier than the analysis year.',
     '',
     '## Rules',
     '- The context gives the user\'s brand, year and territory (geo), set in the app\'s pickers. Use them for whatever the question does not name; the question wins over the context.',
-    `- "this year" is ${latest}, the latest year of data; "last year" is ${latest - 1}; "N years ago" counts back from ${latest}. "This month", "this week", "this quarter" and similar are answered with ${latest} (the data is annual). "Versus last year" is the normal comparison and changes nothing.`,
+    v3
+      ? `- Relative time words count from the context year, the year selected in the app: "this year" is the context year, "last year" the year before it, "N years ago" counts back from it. "This month", "this week", "this quarter" and similar are answered with the context year (the data is annual). "The latest year" is ${latest}. "Versus last year" is the normal comparison and changes nothing.`
+      : `- "this year" is ${latest}, the latest year of data; "last year" is ${latest - 1}; "N years ago" counts back from ${latest}. "This month", "this week", "this quarter" and similar are answered with ${latest} (the data is annual). "Versus last year" is the normal comparison and changes nothing.`,
+    ...(v3 ? ['- When a question matches two refusal categories, use the one whose words come first in the question.'] : []),
     '- A molecule alone means its main brand: semaglutide = Ozempic, tirzepatide = Mounjaro, dulaglutide = Trulicity, liraglutide = Victoza, exenatide = Byetta, lixisenatide = Adlyxin.',
     '- "nationally", "the US", "all states" mean geo "US".',
     '',
@@ -312,10 +334,13 @@ export interface LlmOptions {
   timeoutMs?: number;
   /** read the cache only; a missing entry is reported, not called */
   offline?: boolean;
+  /** the prompt version for an item's set (default: promptForSet) */
+  prompt?: PromptKey;
 }
 
-export function promptHash(system: string, prompt: string, model: string | undefined): string {
-  return fnv1a64(JSON.stringify({ v: PROMPT_VERSION, model: model ?? 'default', system, prompt })).toString(16).padStart(16, '0');
+/** The cache key: model, prompt version, instructions and question (v2 keys are the first run's, unchanged). */
+export function promptHash(system: string, prompt: string, model: string | undefined, key: PromptKey = 'v2'): string {
+  return fnv1a64(JSON.stringify({ v: PROMPT_VERSIONS[key], model: model ?? 'default', system, prompt })).toString(16).padStart(16, '0');
 }
 
 export function cacheFile(hash: string, run: number): string {
@@ -328,9 +353,10 @@ export let stopReason: string | null = null;
 /** Route one question with the LLM. Run i is its own call and cache entry. */
 export async function llmRoute(question: string, ctx: AskContext, meta: DataMeta, run: number, opts: LlmOptions = {}): Promise<LlmCall> {
   const model = opts.model ?? DEFAULT_MODEL;
-  const system = systemPrompt(meta);
+  const key = opts.prompt ?? 'v2';
+  const system = systemPrompt(meta, key);
   const prompt = userPrompt(question, ctx, meta);
-  const hash = promptHash(system, prompt, model);
+  const hash = promptHash(system, prompt, model, key);
   const file = cacheFile(hash, run);
   if (existsSync(file)) {
     const c = JSON.parse(readFileSync(file, 'utf8')) as CacheEntry;
@@ -366,7 +392,7 @@ export async function llmRoute(question: string, ctx: AskContext, meta: DataMeta
   if (!last || !parsed) return { ...missing(errors.join(' | ')), attempts };
   const reply = 'reply' in parsed ? parsed.reply : null;
   const entry: CacheEntry = {
-    promptVersion: PROMPT_VERSION,
+    promptVersion: PROMPT_VERSIONS[key],
     promptHash: hash,
     run,
     modelFlag: model ?? null,
@@ -402,6 +428,7 @@ export interface BatchSummary {
   concurrency: number;
   model: string | null;
   modelFlag: string | null;
+  /** the prompt versions used, comma separated when sets differ */
   promptVersion: string;
   /** calls answered from the cache */
   cached: number;
@@ -427,7 +454,7 @@ export async function routeBatch(items: EvalItem[], meta: DataMeta, runs: number
   let doneCount = 0;
   const results = await mapPool(pairs, concurrency, async ({ it, run }) => {
     const ctx = toAskContext(it.context, meta);
-    const r = await llmRoute(it.question, ctx, meta, run, opts);
+    const r = await llmRoute(it.question, ctx, meta, run, { ...opts, prompt: opts.prompt ?? promptForSet(it.set) });
     doneCount++;
     if (opts.log && !r.cached) {
       const ok = check(it.expect, r.routed, ctx, meta, false).pass;
@@ -453,7 +480,7 @@ export async function routeBatch(items: EvalItem[], meta: DataMeta, runs: number
     concurrency,
     model: all.find((r) => r.model)?.model ?? null,
     modelFlag: opts.model ?? DEFAULT_MODEL ?? null,
-    promptVersion: PROMPT_VERSION,
+    promptVersion: [...new Set(items.map((i) => PROMPT_VERSIONS[opts.prompt ?? promptForSet(i.set)]))].join(','),
     cached: all.filter((r) => r.cached).length,
     called: made.length,
     retries: made.reduce((s, r) => s + Math.max(0, r.attempts - 1), 0),
@@ -480,12 +507,15 @@ async function main(): Promise<void> {
   const timeoutMs = Number(arg('timeout') ?? 120_000);
   const model = arg('model') ?? DEFAULT_MODEL;
   const only = arg('sets')?.split(',');
+  const promptArg = arg('prompt');
+  const prompt = promptArg === 'v2' || promptArg === 'v3' ? promptArg : undefined;
   const meta = JSON.parse(readFileSync('web/public/data/meta.json', 'utf8')) as DataMeta;
   const loaded = loadSets(meta, 'eval', only);
   for (const p of loaded.problems) console.warn(`skipped ${p}`);
   const items = loaded.items.slice(0, limit);
-  console.log(`LLM router: ${items.length} questions x ${runs} runs, concurrency ${concurrency}, model ${model ?? 'CLI default'}, prompt ${PROMPT_VERSION}`);
-  const { calls, summary } = await routeBatch(items, meta, runs, { model, timeoutMs, concurrency, log: (s) => console.log(s) });
+  const versions = [...new Set(items.map((i) => PROMPT_VERSIONS[prompt ?? promptForSet(i.set)]))].join(', ');
+  console.log(`LLM router: ${items.length} questions x ${runs} runs, concurrency ${concurrency}, model ${model ?? 'CLI default'}, prompt ${versions}`);
+  const { calls, summary } = await routeBatch(items, meta, runs, { model, timeoutMs, concurrency, ...(prompt ? { prompt } : {}), log: (s) => console.log(s) });
   if (summary.called > 0 || summary.failed > 0) {
     mkdirSync(CACHE_DIR, { recursive: true });
     appendFileSync(BATCH_LOG, JSON.stringify(summary) + '\n', 'utf8');

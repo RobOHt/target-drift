@@ -7,6 +7,7 @@
  * questions. Follow-ups are written to route back to a skill (a router test checks the ones generated over
  * the answer test suite).
  */
+import { roundHalfAway } from '../engine/format';
 import type { DataMeta, NextStep, Scope, SkillCall, SkillName } from '../engine/types';
 import { optStr, type Params } from './params';
 import { bold as b, Quoter, type Num } from './quote';
@@ -36,6 +37,9 @@ export interface Composed {
 
 /** Relative changes within 1% read as flat (SPEC 3.4). */
 const FLAT = 0.01;
+
+/** A percentile factor at or above this rounds to 100: it reads "top percentile". */
+const TOP_PERCENTILE = 99.5;
 
 /** "fell **17%**", "grew **28%**", "held flat" */
 function changed(q: Quoter, path: string): string {
@@ -125,7 +129,13 @@ function shareTrendTail(d: ShareTrendData, q: Quoter, p: Params, meta: DataMeta,
     const vsMove = Math.abs(d.vs.lastChange) < 0.005 ? `flat in ${q.year('data.year')}` : `${d.vs.lastChange < 0 ? 'down' : 'up'} ${b(q.pts('data.vs.lastChange'))} in ${q.year('data.year')}`;
     parts.push(`${d.vs.name} went from ${b(q.share('data.vs.first'))} to ${b(q.share('data.vs.last'))} over the same years, ${vsMove}.`);
   } else if (d.topGainer) {
-    parts.push(`${d.topGainer.name} gained most in ${q.year('data.year')}, up ${b(q.pts('data.topGainer.change'))} to ${b(q.share('data.topGainer.share'))}.`);
+    // topGainer is the best of the other brands; when the asked brand gained more, say so rather than "gained most"
+    const gain = `up ${b(q.pts('data.topGainer.change'))} to ${b(q.share('data.topGainer.share'))}`;
+    parts.push(
+      d.points.length > 1 && d.lastChange > d.topGainer.change
+        ? `No other brand gained as much in ${q.year('data.year')}: ${d.topGainer.name} came next, ${gain}.`
+        : `Among other brands, ${d.topGainer.name} gained most in ${q.year('data.year')}, ${gain}.`,
+    );
   }
 
   const where = inState(p, meta);
@@ -144,7 +154,7 @@ function shareTrendTail(d: ShareTrendData, q: Quoter, p: Params, meta: DataMeta,
     progress: `Compared ${d.brandName}'s share of GLP-1 claims ${d.place}, ${d.from === d.year ? d.year : `${d.from} to ${d.year}`}`,
     narrative: parts.join(' '),
     numbers: q.numbers,
-    sources: geoSource(meta, `${d.from} to ${d.year}`),
+    sources: geoSource(meta, d.from === d.year ? `${d.year}` : `${d.from} to ${d.year}`),
     nextStep: {
       label: segment === 'new_writer' ? 'Open the new writers in the call plan' : 'Open the switch outs in the call plan',
       action: { type: 'open_call_plan', scope: planScope(p), segments: [segment] },
@@ -168,8 +178,12 @@ function lostTo(r: SkillResult<LostToData>, p: Params, meta: DataMeta): Composed
       `${b(q.int('data.decliners'))} ${who} wrote less ${d.brandName} in ${q.year('data.year')} than in ${q.year('data.prior')}, ${b(q.int('data.lost'))} fewer claims; ${b(q.int('data.lapsedHcps'))} of them fell below ${q.constant('floor')} claims.`,
     );
     if (d.top) {
-      const second = d.second ? `, ${d.second.name} ${b(q.share('data.second.matchedShare'))}` : '';
-      parts.push(`Gains by ${d.top.name} at the same prescribers match ${b(q.share('data.top.matchedShare'))} of that drop${second}; ${b(q.share('data.unmatchedShare'))} is matched by no competitor gain.`);
+      // whole percents that add up to 100: top, second, the other competitors, unmatched (skills/lost_to.ts shown)
+      const named: string[] = [];
+      if (d.second && d.shown.second > 0) named.push(`${d.second.name} ${b(q.share('data.shown.second'))}`);
+      if (d.shown.others > 0) named.push(`the other competitors ${b(q.share('data.shown.others'))}`);
+      const rest = named.length === 2 ? `, ${named[0]} and ${named[1]}` : named.length === 1 ? ` and ${named[0]}` : '';
+      parts.push(`Gains by ${d.top.name} at the same prescribers match ${b(q.share('data.shown.top'))} of that drop${rest}; ${b(q.share('data.shown.unmatched'))} is matched by no competitor gain.`);
       parts.push(`${d.top.name} grew at ${b(q.int('data.top.hcpsGained'))} of these prescribers.`);
       if (d.vs && d.vs.id !== d.top.id && d.vs.id !== d.second?.id) {
         parts.push(`${d.vs.name} gains match ${b(q.share('data.vs.matchedShare'))}.`);
@@ -201,15 +215,41 @@ function stateWhy(q: Quoter, d: GeoSlippageData, path: string, s: NonNullable<Ge
   const out: string[] = [];
   out.push(`In ${s.name}, ${d.brandName} claims ${changed(q, `${path}.brandGrowth`)} while GLP-1 claims ${changed(q, `${path}.classGrowth`)}.`);
   if (s.lost > 0) {
-    out.push(
-      `Prescribers who wrote less ${d.brandName} cut ${b(q.int(`${path}.shrinkLost`))} claims and ${b(q.int(`${path}.lapsedHcps`))} who fell below ${q.constant('floor')} claims took ${b(q.int(`${path}.lapsedLost`))} more.`,
-    );
+    // the loss in two parts that add up: prescribers who wrote less, and prescribers who fell under the floor
+    const shrink = s.shrinkLost > 0 ? `Prescribers who wrote less ${d.brandName} cut ${b(q.int(`${path}.shrinkLost`))} claims` : '';
+    const who = `${b(q.int(`${path}.lapsedHcps`))} ${shrink ? '' : `${noun(s.lapsedHcps, 'prescriber', 'prescribers')} `}who fell below ${q.constant('floor')} claims ${noun(s.lapsedHcps, 'accounts', 'account')} for`;
+    const lapsed = s.lapsedLost > 0 ? `${who} ${shrink ? 'another ' : ''}${b(q.int(`${path}.lapsedLost`))}${shrink ? '' : ' lost claims'}` : '';
+    out.push(shrink && lapsed ? `${shrink}, and ${lapsed}.` : `${shrink || lapsed}.`);
     if (s.competitorChange > 0) out.push(`Competitors gained ${b(q.int(`${path}.competitorChange`))} claims at those same prescribers.`);
   }
   if (s.topGainer && s.topGainer.ds > 0) {
-    out.push(`${s.topGainer.name} gained most share there, up ${b(q.pts(`${path}.topGainer.ds`))} to ${b(q.share(`${path}.topGainer.s1`))}.`);
+    // the top gainer among the other brands; when this brand rose more, say so rather than "gained most"
+    const gain = `up ${b(q.pts(`${path}.topGainer.ds`))} to ${b(q.share(`${path}.topGainer.s1`))}`;
+    if (s.ds > s.topGainer.ds) out.push(`No other brand gained as much share there: ${s.topGainer.name} came next, ${gain}.`);
+    else out.push(`${s.ds > 0 ? 'Among other brands, ' : ''}${s.topGainer.name} gained most share there, ${gain}.`);
   }
   return out;
+}
+
+/**
+ * "fell from **28.4%** to **14.8%** in 2024, down **13.6 pts**": the shares and the change as skills/common.ts
+ * shareMove rounded them, so the change is the difference of the shares printed.
+ */
+function moveText(q: Quoter, path: string, s: NonNullable<GeoSlippageData['focus']>, inYear: string): string {
+  const m = s.move;
+  const verb = m.ds < 0 ? 'fell' : m.ds > 0 ? 'rose' : 'went';
+  const by = m.ds === 0 ? 'unchanged' : `${m.ds < 0 ? 'down' : 'up'} ${b(q.ptsAt(`${path}.move.ds`, m.decimals))}`;
+  return `${verb} from ${b(q.shareAt(`${path}.move.s0`, m.decimals))} to ${b(q.shareAt(`${path}.move.s1`, m.decimals))}${inYear}, ${by}`;
+}
+
+/** The national move next to a state's, at the state's precision: "against 12.8 pts nationally". */
+function nationalText(q: Quoter, d: GeoSlippageData, s: NonNullable<GeoSlippageData['focus']>): string {
+  const dec = s.move.decimals;
+  const nd = d.national.ds;
+  if (roundHalfAway(Math.abs(nd) * 100, dec ?? 1) === 0) return ' while it held flat nationally';
+  const pts = b(q.ptsAt('data.national.ds', dec));
+  if (Math.sign(nd) === Math.sign(s.move.ds)) return ` against ${pts} nationally`;
+  return ` while it ${nd < 0 ? 'fell' : 'rose'} ${pts} nationally`;
 }
 
 function geoSlippage(r: SkillResult<GeoSlippageData>, p: Params, meta: DataMeta): Composed {
@@ -221,23 +261,22 @@ function geoSlippage(r: SkillResult<GeoSlippageData>, p: Params, meta: DataMeta)
   if (d.focus) {
     const f = d.focus;
     target = f;
-    const verb = f.ds < 0 ? 'fell' : 'rose';
     const rank = f.ds < 0 && f.rank > 0 ? `, the ${b(q.ordinal('data.focus.rank'))} largest drop of ${b(q.int('data.compared'))} states` : '';
-    parts.push(
-      `${d.brandName} share in ${f.name} ${verb} from ${b(q.share('data.focus.s0'))} to ${b(q.share('data.focus.s1'))} in ${q.year('data.year')}, ${b(q.signedPts('data.focus.ds'))} against ${b(q.signedPts('data.national.ds'))} nationally${rank}.`,
-    );
+    parts.push(`${d.brandName} share in ${f.name} ${moveText(q, 'data.focus', f, ` in ${q.year('data.year')}`)}${nationalText(q, d, f)}${rank}.`);
     parts.push(...stateWhy(q, d, 'data.focus', f));
   } else if (d.slipped === 0) {
     parts.push(`${d.brandName} share rose or held in all ${b(q.int('data.compared'))} states${regionText} in ${q.year('data.year')}; none slipped.`);
   } else {
-    const worse = d.national.ds < 0 && d.worseThanNational > 0 ? `, and ${b(q.int('data.worseThanNational'))} fell more than the national ${b(q.pts('data.national.ds'))}` : '';
+    const worse = d.national.ds < 0 && d.worseThanNational > 0 ? `, and ${b(q.int('data.worseThanNational'))} fell more than the national drop of ${b(q.pts('data.national.ds'))}` : '';
     const count = d.slipped === d.compared ? `all ${b(q.int('data.compared'))}` : `${b(q.int('data.slipped'))} of ${b(q.int('data.compared'))}`;
     parts.push(`${d.brandName} share fell in ${count} states${regionText} in ${q.year('data.year')}${worse}.`);
     const [w0, w1, w2] = d.worst;
     if (w0) {
       target = w0;
-      const next = w1 ? `, then ${w1.name} (${b(q.signedPts('data.worst[1].ds'))})${w2 ? ` and ${w2.name} (${b(q.signedPts('data.worst[2].ds'))})` : ''}` : '';
-      parts.push(`${w0.name} fell most, from ${b(q.share('data.worst[0].s0'))} to ${b(q.share('data.worst[0].s1'))}${next}.`);
+      // the next states at the same precision as the first, so "fell most" reads true
+      const dec = w0.move.decimals;
+      const next = w1 ? `, then ${w1.name} (down ${b(q.ptsAt('data.worst[1].ds', dec))})${w2 ? ` and ${w2.name} (down ${b(q.ptsAt('data.worst[2].ds', dec))})` : ''}` : '';
+      parts.push(`${w0.name} ${moveText(q, 'data.worst[0]', w0, '').replace(/^fell/, 'fell most,')}${next}.`);
       parts.push(...stateWhy(q, d, 'data.worst[0]', w0));
     }
   }
@@ -278,7 +317,9 @@ function explainScore(r: SkillResult<ExplainScoreData>, p: Params, meta: DataMet
   parts.push(`HCP ${d.pid} (${d.specialty}, ${d.city}, ${d.state}) scores ${b(q.score('data.score'))} for ${d.brandName} in ${q.year('data.year')}, tier ${d.tier}.`);
   const factorText = (i: number) => {
     const f = d.factors[i]!;
-    const detail = f.percentile ? `${q.percentile(`data.factors[${i}].value`)} percentile` : `${q.share('data.s1')} of its GLP-1 claims`;
+    // a percentile that rounds to 100 (cume_dist of the top value is 1) reads "top percentile", never "100th"
+    const rank = f.value >= TOP_PERCENTILE ? 'top percentile' : `${q.percentile(`data.factors[${i}].value`)} percentile`;
+    const detail = f.percentile ? rank : `${q.share('data.s1')} of its GLP-1 claims`;
     return `${f.phrase}, ${b(q.score(`data.factors[${i}].contribution`))} points (${detail})`;
   };
   if (d.factors.length >= 2) parts.push(`The largest parts are ${factorText(0)}, and ${factorText(1)}.`);
@@ -425,12 +466,13 @@ function concentration(r: SkillResult<ConcentrationData>, p: Params, meta: DataM
       `Only ${b(q.int('data.writers'))} ${noun(d.writers, 'HCP', 'HCPs')}${among}${where} wrote ${d.brandName} at ${q.constant('floor')} or more claims in ${q.year('data.year')}, too few for volume deciles to say much.`,
     );
   } else {
+    // writers are counted in percent ("the busiest 10% of writers"), claims in deciles ("the top volume decile")
     parts.push(
-      `${d.brandName} prescribing${among}${where} is ${d.verdict}: ${b(q.int('data.halfHcps'))} of its ${b(q.int('data.writers'))} writers (${b(q.share('data.halfShare'))}) wrote half of its ${q.year('data.year')} claims, and the busiest tenth, ${b(q.int('data.top10Count'))} writers, wrote ${b(q.share('data.top10Share'))}.`,
+      `${d.brandName} prescribing${among}${where} is ${d.verdict}: ${b(q.int('data.halfHcps'))} of its ${b(q.int('data.writers'))} writers (${b(q.share('data.halfShare'))}) wrote half of its ${q.year('data.year')} claims, and the busiest ${b(q.share('data.top10Cut'))} of writers, ${b(q.int('data.top10Count'))} HCPs, wrote ${b(q.share('data.top10Share'))}.`,
     );
-    parts.push(`The first tenth of claims came from just ${b(q.int('data.top.hcps'))} HCPs (${b(q.share('data.topShare'))} of writers), each with at least ${b(q.int('data.top.minClaims'))} claims.`);
+    parts.push(`The top volume decile, the first tenth of claims, came from just ${b(q.int('data.top.hcps'))} HCPs (${b(q.share('data.topShare'))} of writers), each with at least ${b(q.int('data.top.minClaims'))} claims.`);
     const range = d.bottom.minClaims === d.bottom.maxClaims ? `${q.int('data.bottom.minClaims')} claims each` : `${q.int('data.bottom.minClaims')} to ${q.int('data.bottom.maxClaims')} claims each`;
-    parts.push(`The last tenth came from ${b(q.int('data.bottom.hcps'))} writers (${b(q.share('data.bottomShare'))}) with ${range}.`);
+    parts.push(`The bottom decile came from ${b(q.int('data.bottom.hcps'))} writers (${b(q.share('data.bottomShare'))}), with ${range}.`);
   }
   const area = inState(p, meta);
   return {

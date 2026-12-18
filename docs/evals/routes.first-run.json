@@ -1,0 +1,1683 @@
+{
+  "note": "The deterministic router as it was at the first eval run (src/advisor last changed 2026-12-18 00:13; the run wrote results at 09:51), routed again on 2026-12-18 before the fix round. topScore is the best intent score (0 when a refusal rule fired first, since scoring then does not run); threshold is the score below which it gives help. eval/run.ts uses this to compute the hybrid router with the first-run router.",
+  "threshold": 4,
+  "files": [
+    {
+      "set": "hand",
+      "file": "eval/questions.hand.jsonl",
+      "sha256": "b0bc4959c3e72c52b37af35627708ee47da78ecaac74ad30ed4de31c9d81071d"
+    },
+    {
+      "set": "blind",
+      "file": "eval/questions.blind.jsonl",
+      "sha256": "25317cc02e310451c9493d267b377b77b5fc97c0d3b5cf5a33598b719481c871"
+    }
+  ],
+  "routes": [
+    {
+      "key": "hand:st-01",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 16
+    },
+    {
+      "key": "hand:st-03",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 14
+    },
+    {
+      "key": "hand:st-04",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 11
+    },
+    {
+      "key": "hand:st-05",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 11
+    },
+    {
+      "key": "hand:st-06",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 6
+    },
+    {
+      "key": "hand:st-07",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 18
+    },
+    {
+      "key": "hand:st-08",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 14
+    },
+    {
+      "key": "hand:st-10",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 7
+    },
+    {
+      "key": "hand:st-11",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 4
+    },
+    {
+      "key": "hand:st-12",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 11
+    },
+    {
+      "key": "hand:st-14",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 11
+    },
+    {
+      "key": "hand:st-15",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 6
+    },
+    {
+      "key": "hand:st-16",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 11
+    },
+    {
+      "key": "hand:lt-01",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 10
+    },
+    {
+      "key": "hand:lt-03",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 12
+    },
+    {
+      "key": "hand:lt-05",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 10
+    },
+    {
+      "key": "hand:lt-06",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 10
+    },
+    {
+      "key": "hand:lt-07",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 13
+    },
+    {
+      "key": "hand:lt-08",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 7
+    },
+    {
+      "key": "hand:lt-09",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 7
+    },
+    {
+      "key": "hand:gs-01",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 15
+    },
+    {
+      "key": "hand:gs-02",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 9
+    },
+    {
+      "key": "hand:gs-08",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 13
+    },
+    {
+      "key": "hand:gs-04",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 13
+    },
+    {
+      "key": "hand:gs-05",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 9
+    },
+    {
+      "key": "hand:gs-06",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 13
+    },
+    {
+      "key": "hand:gs-07",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 13
+    },
+    {
+      "key": "hand:gs-09",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 13
+    },
+    {
+      "key": "hand:es-01",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 15
+    },
+    {
+      "key": "hand:es-02",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 18
+    },
+    {
+      "key": "hand:es-03",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 12
+    },
+    {
+      "key": "hand:es-04",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 15
+    },
+    {
+      "key": "hand:es-05",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 15
+    },
+    {
+      "key": "hand:es-06",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 14
+    },
+    {
+      "key": "hand:es-07",
+      "kind": "help",
+      "refusal": null,
+      "help": "missing_pid",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 10
+    },
+    {
+      "key": "hand:wi-01",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 13
+    },
+    {
+      "key": "hand:wi-02",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 13
+    },
+    {
+      "key": "hand:wi-03",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 9
+    },
+    {
+      "key": "hand:wi-04",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 13
+    },
+    {
+      "key": "hand:wi-05",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 13
+    },
+    {
+      "key": "hand:wi-06",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 8
+    },
+    {
+      "key": "hand:wi-08",
+      "kind": "help",
+      "refusal": null,
+      "help": "missing_factor",
+      "skill": null,
+      "topSkill": "what_if",
+      "topScore": 11
+    },
+    {
+      "key": "hand:nw-01",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 9
+    },
+    {
+      "key": "hand:nw-02",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 8
+    },
+    {
+      "key": "hand:nw-03",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 9
+    },
+    {
+      "key": "hand:nw-05",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 8
+    },
+    {
+      "key": "hand:nw-06",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 9
+    },
+    {
+      "key": "hand:nw-07",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 8
+    },
+    {
+      "key": "hand:nw-09",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 9
+    },
+    {
+      "key": "hand:nw-11",
+      "kind": "help",
+      "refusal": null,
+      "help": "low_confidence",
+      "skill": null,
+      "topSkill": "new_writers",
+      "topScore": 3
+    },
+    {
+      "key": "hand:ms-01",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "missed",
+      "topSkill": "missed",
+      "topScore": 9
+    },
+    {
+      "key": "hand:ms-02",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "missed",
+      "topSkill": "missed",
+      "topScore": 6
+    },
+    {
+      "key": "hand:ms-03",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "missed",
+      "topSkill": "missed",
+      "topScore": 9
+    },
+    {
+      "key": "hand:ms-04",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "missed",
+      "topSkill": "missed",
+      "topScore": 7
+    },
+    {
+      "key": "hand:ms-06",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "missed",
+      "topSkill": "missed",
+      "topScore": 6
+    },
+    {
+      "key": "hand:cc-01",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 6
+    },
+    {
+      "key": "hand:cc-02",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 9
+    },
+    {
+      "key": "hand:cc-03",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 9
+    },
+    {
+      "key": "hand:cc-04",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 6
+    },
+    {
+      "key": "hand:cc-05",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 6
+    },
+    {
+      "key": "hand:cc-07",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 6
+    },
+    {
+      "key": "hand:dr-01",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 12
+    },
+    {
+      "key": "hand:dr-02",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 12
+    },
+    {
+      "key": "hand:dr-09",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 10
+    },
+    {
+      "key": "hand:dr-04",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 11
+    },
+    {
+      "key": "hand:dr-05",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 12
+    },
+    {
+      "key": "hand:dr-06",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 11
+    },
+    {
+      "key": "hand:dr-07",
+      "kind": "help",
+      "refusal": null,
+      "help": "list_year",
+      "skill": null,
+      "topSkill": "drift",
+      "topScore": 12
+    },
+    {
+      "key": "hand:dr-08",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 10
+    },
+    {
+      "key": "hand:rf-nrx-1",
+      "kind": "refusal",
+      "refusal": "new_rx",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-nrx-2",
+      "kind": "refusal",
+      "refusal": "new_rx",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-pay-1",
+      "kind": "refusal",
+      "refusal": "payer",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-pay-2",
+      "kind": "refusal",
+      "refusal": "payer",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-prc-1",
+      "kind": "refusal",
+      "refusal": "price",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-prc-2",
+      "kind": "refusal",
+      "refusal": "price",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-fut-1",
+      "kind": "refusal",
+      "refusal": "future_year",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-fut-2",
+      "kind": "refusal",
+      "refusal": "future_year",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-id-1",
+      "kind": "refusal",
+      "refusal": "identity",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-id-2",
+      "kind": "refusal",
+      "refusal": "identity",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-pat-1",
+      "kind": "refusal",
+      "refusal": "patient",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-pat-2",
+      "kind": "refusal",
+      "refusal": "patient",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-oth-1",
+      "kind": "refusal",
+      "refusal": "other_class",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-oth-2",
+      "kind": "refusal",
+      "refusal": "other_class",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-unk-1",
+      "kind": "refusal",
+      "refusal": "unknown",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:rf-unk-2",
+      "kind": "refusal",
+      "refusal": "unknown",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "hand:hp-01",
+      "kind": "help",
+      "refusal": null,
+      "help": "capabilities",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 0
+    },
+    {
+      "key": "hand:hp-02",
+      "kind": "help",
+      "refusal": null,
+      "help": "capabilities",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 0
+    },
+    {
+      "key": "hand:hp-03",
+      "kind": "help",
+      "refusal": null,
+      "help": "low_confidence",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 0
+    },
+    {
+      "key": "hand:hp-04",
+      "kind": "help",
+      "refusal": null,
+      "help": "low_confidence",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 0
+    },
+    {
+      "key": "blind:b001",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 16
+    },
+    {
+      "key": "blind:b002",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 14
+    },
+    {
+      "key": "blind:b003",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 13
+    },
+    {
+      "key": "blind:b004",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 7
+    },
+    {
+      "key": "blind:b005",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 5
+    },
+    {
+      "key": "blind:b006",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 7
+    },
+    {
+      "key": "blind:b007",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 4
+    },
+    {
+      "key": "blind:b008",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 10
+    },
+    {
+      "key": "blind:b009",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 7
+    },
+    {
+      "key": "blind:b010",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 4
+    },
+    {
+      "key": "blind:b011",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 10
+    },
+    {
+      "key": "blind:b012",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 13
+    },
+    {
+      "key": "blind:b013",
+      "kind": "help",
+      "refusal": null,
+      "help": "low_confidence",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 0
+    },
+    {
+      "key": "blind:b014",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "share_trend",
+      "topSkill": "share_trend",
+      "topScore": 5
+    },
+    {
+      "key": "blind:b015",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 10
+    },
+    {
+      "key": "blind:b016",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 5
+    },
+    {
+      "key": "blind:b017",
+      "kind": "help",
+      "refusal": null,
+      "help": "capabilities",
+      "skill": null,
+      "topSkill": "concentration",
+      "topScore": 3
+    },
+    {
+      "key": "blind:b018",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "lost_to",
+      "topSkill": "lost_to",
+      "topScore": 6
+    },
+    {
+      "key": "blind:b019",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 15
+    },
+    {
+      "key": "blind:b020",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b021",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 11
+    },
+    {
+      "key": "blind:b022",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 13
+    },
+    {
+      "key": "blind:b023",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 13
+    },
+    {
+      "key": "blind:b024",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 11
+    },
+    {
+      "key": "blind:b025",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "geo_slippage",
+      "topSkill": "geo_slippage",
+      "topScore": 13
+    },
+    {
+      "key": "blind:b026",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 15
+    },
+    {
+      "key": "blind:b027",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 18
+    },
+    {
+      "key": "blind:b028",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 8
+    },
+    {
+      "key": "blind:b029",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 15
+    },
+    {
+      "key": "blind:b030",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 18
+    },
+    {
+      "key": "blind:b031",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "explain_score",
+      "topSkill": "explain_score",
+      "topScore": 15
+    },
+    {
+      "key": "blind:b032",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 13
+    },
+    {
+      "key": "blind:b033",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 7
+    },
+    {
+      "key": "blind:b034",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 10
+    },
+    {
+      "key": "blind:b035",
+      "kind": "help",
+      "refusal": null,
+      "help": "low_confidence",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 3
+    },
+    {
+      "key": "blind:b036",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 8
+    },
+    {
+      "key": "blind:b037",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 15
+    },
+    {
+      "key": "blind:b038",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 13
+    },
+    {
+      "key": "blind:b039",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 8
+    },
+    {
+      "key": "blind:b040",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "what_if",
+      "topSkill": "what_if",
+      "topScore": 13
+    },
+    {
+      "key": "blind:b041",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b042",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 8
+    },
+    {
+      "key": "blind:b043",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b044",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b045",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 8
+    },
+    {
+      "key": "blind:b046",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 8
+    },
+    {
+      "key": "blind:b047",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 8
+    },
+    {
+      "key": "blind:b048",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "new_writers",
+      "topSkill": "new_writers",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b049",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "missed",
+      "topSkill": "missed",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b050",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "missed",
+      "topSkill": "missed",
+      "topScore": 7
+    },
+    {
+      "key": "blind:b051",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "missed",
+      "topSkill": "missed",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b052",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "missed",
+      "topSkill": "missed",
+      "topScore": 11
+    },
+    {
+      "key": "blind:b053",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 7
+    },
+    {
+      "key": "blind:b054",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 6
+    },
+    {
+      "key": "blind:b055",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b056",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 6
+    },
+    {
+      "key": "blind:b057",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 6
+    },
+    {
+      "key": "blind:b058",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b059",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 9
+    },
+    {
+      "key": "blind:b060",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "concentration",
+      "topSkill": "concentration",
+      "topScore": 6
+    },
+    {
+      "key": "blind:b061",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 12
+    },
+    {
+      "key": "blind:b062",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 6
+    },
+    {
+      "key": "blind:b063",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 12
+    },
+    {
+      "key": "blind:b064",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 12
+    },
+    {
+      "key": "blind:b065",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 13
+    },
+    {
+      "key": "blind:b066",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 7
+    },
+    {
+      "key": "blind:b067",
+      "kind": "answer",
+      "refusal": null,
+      "help": null,
+      "skill": "drift",
+      "topSkill": "drift",
+      "topScore": 11
+    },
+    {
+      "key": "blind:b068",
+      "kind": "refusal",
+      "refusal": "new_rx",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b069",
+      "kind": "refusal",
+      "refusal": "new_rx",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b070",
+      "kind": "refusal",
+      "refusal": "new_rx",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b071",
+      "kind": "refusal",
+      "refusal": "new_rx",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b072",
+      "kind": "refusal",
+      "refusal": "payer",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b073",
+      "kind": "refusal",
+      "refusal": "payer",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b074",
+      "kind": "refusal",
+      "refusal": "payer",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b075",
+      "kind": "refusal",
+      "refusal": "future_year",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b076",
+      "kind": "refusal",
+      "refusal": "future_year",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b077",
+      "kind": "refusal",
+      "refusal": "future_year",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b078",
+      "kind": "refusal",
+      "refusal": "identity",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b079",
+      "kind": "refusal",
+      "refusal": "identity",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b080",
+      "kind": "refusal",
+      "refusal": "identity",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b081",
+      "kind": "refusal",
+      "refusal": "patient",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b082",
+      "kind": "refusal",
+      "refusal": "patient",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b083",
+      "kind": "refusal",
+      "refusal": "patient",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b084",
+      "kind": "refusal",
+      "refusal": "other_class",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b085",
+      "kind": "refusal",
+      "refusal": "other_class",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b086",
+      "kind": "refusal",
+      "refusal": "other_class",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b087",
+      "kind": "refusal",
+      "refusal": "price",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b088",
+      "kind": "refusal",
+      "refusal": "payer",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b089",
+      "kind": "refusal",
+      "refusal": "price",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b090",
+      "kind": "refusal",
+      "refusal": "price",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b091",
+      "kind": "help",
+      "refusal": null,
+      "help": "capabilities",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 0
+    },
+    {
+      "key": "blind:b092",
+      "kind": "help",
+      "refusal": null,
+      "help": "capabilities",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 0
+    },
+    {
+      "key": "blind:b093",
+      "kind": "help",
+      "refusal": null,
+      "help": "low_confidence",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 0
+    },
+    {
+      "key": "blind:b094",
+      "kind": "refusal",
+      "refusal": "identity",
+      "help": null,
+      "skill": null,
+      "topSkill": null,
+      "topScore": 0
+    },
+    {
+      "key": "blind:b095",
+      "kind": "help",
+      "refusal": null,
+      "help": "low_confidence",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 0
+    },
+    {
+      "key": "blind:b096",
+      "kind": "help",
+      "refusal": null,
+      "help": "missing_pid",
+      "skill": null,
+      "topSkill": "explain_score",
+      "topScore": 10
+    }
+  ]
+}
