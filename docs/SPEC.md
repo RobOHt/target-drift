@@ -105,7 +105,7 @@ Formatting (`src/engine/format.ts`, unit tested): integers with thousands separa
 
 ### 3.5 Deciles and lists
 
-Cumulative volume deciles for brand B in year T: order B writers by claims desc (ties: hcp_id); `before` = share of B volume written by HCPs ranked above; `decile = 10 - floor(before * 10)`. Decile 10 is the few writers behind the first 10% of volume. A list `{ kind: 'deciles', baseYear, minDecile }` is every B writer in baseYear with `decile >= minDecile` (minDecile 6 means the writers behind the top half of volume). A list `{ kind: 'npis', hcpIds }` comes from a user's uploaded NPIs (matched in browser through `npi_hash`).
+Cumulative volume deciles for brand B in year T: order B writers by claims desc (ties: hcp_id); `before` = share of B volume written by HCPs ranked above; `decile = 10 - floor(before * 10)`. The cut for a decile usually falls inside a group of HCPs with the same claims (for Trulicity, 243 of 414 HCPs at 65 claims make the 2023 deciles 6 to 10 list), so membership at the margin depends on the tie rule; the hcp_id rule makes it reproducible, and other orders move retention by at most about 1 in 1,000 list members (13,259 to 13,280 of 18,682). Decile 10 is the few writers behind the first 10% of volume. A list `{ kind: 'deciles', baseYear, minDecile }` is every B writer in baseYear with `decile >= minDecile` (minDecile 6 means the writers behind the top half of volume). A list `{ kind: 'npis', hcpIds }` comes from a user's uploaded NPIs (matched in browser through `npi_hash`).
 
 ### 3.6 Drift report (list versus year Y)
 
@@ -126,7 +126,9 @@ Inputs: brand, year, scope filter, `from` weights, `to` weights. For every curre
 
 ### 3.8 Backtest
 
-Rank HCPs as of year T (features T vs T-1) and measure T+1 outcomes, for T = 2023 (and 2022): growth capture at K (K = 10% of current B writers plus untapped HCPs) is the share of all positive B claim changes from T to T+1 that falls in the top K. Compare score order, priority order, a static B volume order, and random (K / N). Report per brand for Ozempic, Mounjaro, Trulicity, Rybelsus. Also loss capture at K for Trulicity using priority among risk segments versus static volume.
+Rank HCPs as of year T (features T vs T-1) and measure T+1 outcomes, for T = 2023 (and 2022): growth capture at K (K = 10% of current B writers plus untapped HCPs) is the share of all positive B claim changes from T to T+1 that falls in the top K. Compare score order, priority order, a static B volume order, and random. Report per brand for Ozempic, Mounjaro, Trulicity, Rybelsus. Also loss capture at K for Trulicity using priority among risk segments versus static volume.
+
+The random baseline is `K / N x (the pool's share of the change)`, not `K / N` (corrected 2026-12-18 by the engine work): HCPs outside the pool (non writers in T) add a large share of next year's growth, so K random pool members capture K / N of the pool's part only. With the naive K / N, "random" beat every ordering for Trulicity, which was an artifact of the baseline.
 
 ## 4. Engine (`src/engine`)
 
@@ -160,7 +162,11 @@ Skills (`params` all optional except where noted; brand defaults to context bran
 | `concentration` | How concentrated is Ozempic prescribing? | deciles in Y | none |
 | `drift` | How stale is our 2022 target list? | drift report | open Drift |
 
-Out of scope, answered with the reason and the closest supported question: NBRx, NRx, new patients; commercial, Medicaid, cash, payer mix; years after 2024; prescriber names, NPI lookups, contact details; patient level questions; other drug classes; price, rebates, cost effectiveness. "This month", "this week" and "this quarter" are answered with the latest annual data and a visible note, not refused.
+Out of scope, answered with the reason and the closest supported question: NBRx, NRx, new patients; commercial, Medicaid, cash, payer mix; years after 2024; prescriber names, NPI lookups, contact details; patient level questions; other drug classes; price, rebates, cost effectiveness. When a question matches two categories, the category whose cue comes first in the question wins.
+
+Time words (decided 2026-12-18 after the blind set): relative years anchor on the year selected in the app, not on the calendar, because that is the year the user is looking at. "This year" is the selected year, "last year" the one before; "this month", "this week" and "this quarter" are answered with the selected year's annual data and a visible note ("Public data is annual, so this uses 2022 against 2021."). When the selected year is not the latest, the note says the latest public year too.
+
+Requests to act ("email this to my manager", "add them to my plan", "schedule a call") and questions about data the app does not have (rep activity, calls, CRM, territories by rep) get a help answer, not a refusal: it says what Ask cannot do, why, and the closest thing it can (for example, What if and Send for approval for a plan change). Refusals are kept for the data limits listed above; the `unknown` category is not used.
 
 Every answer has: the question, a progress line with timing, a narrative whose numbers all come from the skill result (an eval checks this), a small visual, a sources line, an `answerId` (FNV-1a 64 of skill, canonical params and data version, shown as 8 hex chars), the SQL that ran, a suggested next step with one action, and up to three follow up questions.
 
