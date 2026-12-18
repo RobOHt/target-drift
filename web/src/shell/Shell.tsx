@@ -7,8 +7,12 @@ import type { BootResult } from '../lib/boot';
 import { buildTerritoryIndex, loadPlaces, type Place, territoryFromScope, territoryLabel } from '../lib/territory';
 import { VIEWS } from '../state/route';
 import { productName, StoreProvider, useStore } from '../state/store';
+import { AskView } from '../views/Ask';
+import { CallPlanView } from '../views/CallPlan';
 import { DataMethod } from '../views/DataMethod';
-import { NotFound, PlaceholderView, ViewOff } from '../views/Placeholder';
+import { DriftView } from '../views/Drift';
+import { WhatIfView } from '../views/WhatIf';
+import { NotFound, ViewOff } from '../views/Placeholder';
 import { ApprovalsDrawer } from './ApprovalsDrawer';
 import { DiagnosticsDrawer } from './DiagnosticsDrawer';
 import { TopBar } from './TopBar';
@@ -82,7 +86,11 @@ function ShellInner({ data }: { data: AppData }) {
   if (view === 'data') content = <DataMethod />;
   else if (view === 'not-found') content = <NotFound path={store.state.path} />;
   else if (def?.flag && !flags[def.flag]) content = <ViewOff label={def.label} flag={def.flag} />;
-  else content = <PlaceholderView view={view} />;
+  else if (view === 'drift') content = <DriftView />;
+  else if (view === 'call-plan') content = <CallPlanView />;
+  else if (view === 'what-if') content = <WhatIfView />;
+  else if (view === 'ask') content = <AskView />;
+  else content = <NotFound path={store.state.path} />;
 
   return (
     <div className="app" data-testid="app-ready" data-view={view} data-cities={data.places ? 'ready' : 'loading'}>
